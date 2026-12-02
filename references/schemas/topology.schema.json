@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/optics/topology.schema.json",
+  "title": "Optical topology templates",
+  "type": "object",
+  "required": ["meta", "templates"],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": ["schema_version", "units"],
+      "properties": {
+        "schema_version": {"type": "string"},
+        "units": {"const": "mm"},
+        "node_fields": {"type": "object"},
+        "beam_note": {"type": "string"}
+      },
+      "additionalProperties": true
+    },
+    "templates": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/template"}
+    }
+  },
+  "$defs": {
+    "vec3": {
+      "type": "array",
+      "items": {"type": "number"},
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "node": {
+      "type": "object",
+      "required": ["id", "component", "position"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[A-Za-z0-9_]+$"},
+        "component": {"type": "string"},
+        "role": {"type": "string"},
+        "position": {"$ref": "#/$defs/vec3"},
+        "rotation_deg": {"$ref": "#/$defs/vec3"},
+        "handedness": {"enum": ["rh", "lh"]}
+      },
+      "additionalProperties": true
+    },
+    "beam": {
+      "type": "object",
+      "required": ["id", "from", "from_port", "to", "to_port", "band"],
+      "properties": {
+        "id": {"type": "string"},
+        "from": {"type": "string"},
+        "from_port": {"type": "string"},
+        "to": {"type": "string"},
+        "to_port": {"type": "string"},
+        "band": {"enum": ["UV", "VIS", "NIR", "MIR", "THZ"]},
+        "wavelength_nm": {"type": ["number", "null"]},
+        "note": {"type": "string"}
+      },
+      "additionalProperties": true
+    },
+    "template": {
+      "type": "object",
+      "required": ["id", "name", "prompt", "nodes", "beams"],
+      "properties": {
+        "id": {"type": "string"},
+        "name": {"type": "string"},
+        "name_zh": {"type": "string"},
+        "prompt": {"type": "string"},
+        "nodes": {"type": "array", "minItems": 2,
+                  "items": {"$ref": "#/$defs/node"}},
+        "beams": {"type": "array", "minItems": 1,
+                  "items": {"$ref": "#/$defs/beam"}}
+      },
+      "additionalProperties": true
+    }
+  }
+}

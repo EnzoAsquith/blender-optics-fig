@@ -1,0 +1,25 @@
+# Annotations for topology-driven THz-TDS (specs/thz_tds.yaml)
+mode: callout
+callouts:
+  - { n: 1, anchor: L }
+  - { n: 2, anchor: BS }
+  - { n: 3, anchor: EM }
+  - { n: 4, anchor: OAP1 }
+  - { n: 4, anchor: OAP2 }
+  - { n: 4, anchor: OAP3 }
+  - { n: 4, anchor: OAP4 }
+  - { n: 5, anchor: S }
+  - { n: 6, anchor: DL }
+  - { n: 7, anchor: M }
+  - { n: 7, anchor: M2 }
+  - { n: 7, anchor: M3 }
+  - { n: 8, anchor: D }
+legend:
+  - { n: 1, text: "Femtosecond laser (800 nm)" }
+  - { n: 2, text: "Beamsplitter cube" }
+  - { n: 3, text: "THz emitter (PCA)" }
+  - { n: 4, text: "Off-axis parabolic mirror" }
+  - { n: 5, text: "Multilayer sample" }
+  - { n: 6, text: "Optical delay line" }
+  - { n: 7, text: "Steering mirror" }
+  - { n: 8, text: "THz detector (PCA)" }

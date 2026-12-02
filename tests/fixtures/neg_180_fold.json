@@ -1,0 +1,28 @@
+{
+  "meta": {
+    "title": "Negative fixtures for layout_solver (must FAIL with a specific reason code)",
+    "note": "这些模板故意做成物理上不可实现，用来证明检查器真的会报错，而不是只会说 OK。"
+  },
+  "templates": [
+    {
+      "id": "neg_180_fold",
+      "name": "negative fixture: flat fold mirror asked to return the beam into the laser's own output port (180 deg)",
+      "prompt": "单片折转镜把 +X 入射光原路送回激光器出光口 —— 折转镜无法实现 180° 折转（回射应由角锥棱镜承担），必须报 E_PORT_DIR。",
+      "nodes": [
+        { "id": "L", "component": "laser_source", "position": [0, 0, 0] },
+        { "id": "M", "component": "mirror_flat_45", "position": [100, 0, 0] }
+      ],
+      "beams": [
+        {
+          "id": "b_in", "from": "L", "from_port": "out",
+          "to": "M", "to_port": "in", "band": "NIR", "wavelength_nm": 800
+        },
+        {
+          "id": "b_back", "from": "M", "from_port": "reflect",
+          "to": "L", "to_port": "out", "band": "NIR", "wavelength_nm": 800
+        }
+      ],
+      "expect": { "exit_code": 2, "reason": "E_PORT_DIR" }
+    }
+  ]
+}

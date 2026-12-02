@@ -1,0 +1,9 @@
+# Host Python >= 3.12 dependencies
+# Rendering requires Blender >= 5.0 (tested on Blender 5.1.0), discoverable via PATH or BLENDER_EXE.
+# Blender bundles its own bpy/mathutils/numpy runtime; install these packages in your host Python environment.
+
+numpy>=2.0,<3.0       # 3D vector geometry, layout solver, Gaussian beam optics
+pillow>=11.0          # Image hashing, cropping, and visual quality checks
+matplotlib>=3.9       # Vector PDF/SVG annotations and corpus statistics plots
+PyMuPDF>=1.24         # PDF true-text overlap/font-size checks and 2D schematic extraction
+PyYAML>=6.0           # Declarative figure spec and label YAML parsing

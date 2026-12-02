@@ -1,0 +1,18 @@
+# Fig.1 器件叠层图标注（direct 模式，配合 specs/fig1_anchors.json 使用）
+# v1.1：改 direct 模式 + 显式坐标。v1.0 用编号+图例，且锚点与图例错了一层
+# （2 指 PhC 却写 LN，5 指衬底却写 Pump）；现在文字直接贴层，坐标与锚点一一对应。
+mode: direct
+
+direct:
+  - { anchor: pc_mid,  text: '$\mathrm{SiO_2/Ta_2O_5}$ 1D PhC (10 pairs)',
+      side: right, x: 0.655, y: 0.545 }
+  - { anchor: ln_mid,  text: '$\mathrm{LiNbO_3}$ (60 nm)',
+      side: right, x: 0.655, y: 0.452 }
+  - { anchor: au_mid,  text: 'Au (30 nm)',
+      side: right, x: 0.655, y: 0.402 }
+  - { anchor: sub_mid, text: 'Fused silica substrate',
+      side: right, x: 0.655, y: 0.336 }
+  - { anchor: pump_label, text: 'fs pump',
+      side: left, x: 0.196, y: 0.730, color: '#C0392B', bold: true }
+  - { anchor: thz_label,  text: 'THz',
+      side: right, x: 0.575, y: 0.806, color: '#C46A00', bold: true }

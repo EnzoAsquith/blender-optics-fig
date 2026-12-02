@@ -1,0 +1,12 @@
+{
+  "_comment": "B2 视觉检查阈值配置（checks/visual.py 读取）。修改任何阈值需在 REPORT.md 说明理由。",
+  "max_label_iou": 0.01,
+  "min_font_pt": 5.0,
+  "min_whitespace_ratio": 0.15,
+  "max_whitespace_ratio": 0.90,
+  "max_delta_e": 3.0,
+  "min_ssim": 0.90,
+  "ssim_max_dim": 1024,
+  "white_lum_threshold": 245,
+  "delta_e_sample_grid": 16
+}

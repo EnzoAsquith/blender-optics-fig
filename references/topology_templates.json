@@ -1,0 +1,914 @@
+{
+  "meta": {
+    "title": "经典光路拓扑模板 / Topology Templates (5 canonical setups)",
+    "version": "1.0.0",
+    "units": "mm",
+    "convention": "右手系，+Z 上，主光轴 +X。positions 为示意坐标（mm），精确折转几何由渲染器根据 ports + 元件变换求解。",
+    "role_override_note": "节点 component 为几何原型(见 components_spec.json)；role 为语义功能与标签。未在 20 元件中的专用器件(THz 发射/探测器、非线性晶体、光栅、电光晶体)用最接近原型 + role 标注。",
+    "beam_note": "beam.band ∈ {UV,VIS,NIR,MIR,THZ}（全大写）；可见/近红外给 wavelength_nm，THZ 给 band=THZ 且 wavelength_nm=null。不可见波段一律伪彩并需图注说明。",
+    "schema_version": "1.1.0",
+    "node_fields": {
+      "position": "元件原点在场景中的 mm 坐标",
+      "rotation_deg": "可选，绕局部轴的欧拉角（度），在 position 之后、端口求解之前应用",
+      "handedness": "仅 oap_mirror 使用：'rh' | 'lh'",
+      "role": "语义功能（标签用），不改变几何"
+    },
+    "layout_note": "positions 为示意坐标（layout_status='illustrative'）：端口图（nodes+beams+ports）是契约，坐标只表达相对位置，不保证每条 beam 的几何方向与两端端口严格一致。要让坐标也严格自洽，需按 beam 方向重新排布（见 README 的“几何化”步骤）。"
+  },
+  "templates": [
+    {
+      "id": "thz_tds",
+      "name": "Terahertz time-domain spectroscopy (THz-TDS)",
+      "name_zh": "太赫兹时域光谱",
+      "prompt": "绘制一套透射式太赫兹时域光谱(THz-TDS)装置：飞秒激光(800 nm)经分束镜分为泵浦臂与探测臂；泵浦臂驱动光电导天线(THz 发射器)产生太赫兹脉冲，经 4 个离轴抛物面镜(OAP)完成『准直→聚焦到样品→收集→聚焦到探测器』的 8f 折叠光路；探测臂经光学延迟线控制门控时刻，汇入 THz 探测器实现相干采样。THz 光束用伪彩(紫/品红)且图注说明，800 nm 用深红伪彩。极简科研风，纯白背景。",
+      "nodes": [
+        {
+          "id": "L",
+          "component": "laser_source",
+          "role": "fs laser 800 nm",
+          "position": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "BS",
+          "component": "bs_cube",
+          "role": "beamsplitter",
+          "position": [
+            80,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "DL",
+          "component": "delay_line",
+          "role": "optical delay (probe)",
+          "position": [
+            80,
+            140,
+            0
+          ]
+        },
+        {
+          "id": "M",
+          "component": "mirror_flat_45",
+          "role": "probe fold to detector",
+          "position": [
+            560,
+            140,
+            0
+          ]
+        },
+        {
+          "id": "EM",
+          "component": "thz_emitter_pca",
+          "role": "THz emitter (PCA, 800 nm)",
+          "position": [
+            200,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "OAP1",
+          "component": "oap_mirror",
+          "role": "collimate",
+          "position": [
+            300,
+            0,
+            0
+          ],
+          "handedness": "rh"
+        },
+        {
+          "id": "OAP2",
+          "component": "oap_mirror",
+          "role": "focus to sample",
+          "position": [
+            300,
+            0,
+            170
+          ],
+          "handedness": "rh"
+        },
+        {
+          "id": "S",
+          "component": "multilayer_sample",
+          "role": "sample (multilayer)",
+          "position": [
+            390,
+            0,
+            170
+          ]
+        },
+        {
+          "id": "OAP3",
+          "component": "oap_mirror",
+          "role": "collect",
+          "position": [
+            480,
+            0,
+            170
+          ],
+          "handedness": "lh"
+        },
+        {
+          "id": "OAP4",
+          "component": "oap_mirror",
+          "role": "focus to detector",
+          "position": [
+            480,
+            0,
+            0
+          ],
+          "handedness": "lh"
+        },
+        {
+          "id": "D",
+          "component": "detector_photodiode",
+          "role": "THz detector (PCA)",
+          "position": [
+            580,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "M2",
+          "component": "mirror_flat_45",
+          "role": "probe fold +Y -> +X",
+          "position": [
+            560,
+            140,
+            60
+          ]
+        },
+        {
+          "id": "M3",
+          "component": "mirror_flat_45",
+          "role": "probe fold +X -> -Y",
+          "position": [
+            620,
+            0,
+            60
+          ]
+        }
+      ],
+      "beams": [
+        {
+          "id": "b_pump",
+          "from": "L",
+          "from_port": "out",
+          "to": "BS",
+          "to_port": "in",
+          "band": "NIR",
+          "wavelength_nm": 800
+        },
+        {
+          "id": "b_probe_in",
+          "from": "BS",
+          "from_port": "reflect",
+          "to": "DL",
+          "to_port": "in",
+          "band": "NIR",
+          "wavelength_nm": 800
+        },
+        {
+          "id": "b_probe_out",
+          "from": "DL",
+          "from_port": "out",
+          "to": "M",
+          "to_port": "in",
+          "band": "NIR",
+          "wavelength_nm": 800
+        },
+        {
+          "id": "b_gate",
+          "from": "M",
+          "from_port": "reflect",
+          "to": "M2",
+          "to_port": "in",
+          "band": "NIR",
+          "wavelength_nm": 800,
+          "note": "探测臂离开折转镜，先进入 M2"
+        },
+        {
+          "id": "b_excite",
+          "from": "BS",
+          "from_port": "transmit",
+          "to": "EM",
+          "to_port": "in",
+          "band": "NIR",
+          "wavelength_nm": 800
+        },
+        {
+          "id": "b_thz1",
+          "from": "EM",
+          "from_port": "out",
+          "to": "OAP1",
+          "to_port": "focus",
+          "band": "THZ",
+          "wavelength_nm": null
+        },
+        {
+          "id": "b_thz2",
+          "from": "OAP1",
+          "from_port": "collimated",
+          "to": "OAP2",
+          "to_port": "collimated",
+          "band": "THZ",
+          "wavelength_nm": null
+        },
+        {
+          "id": "b_thz3",
+          "from": "OAP2",
+          "from_port": "focus",
+          "to": "S",
+          "to_port": "sample_plane",
+          "band": "THZ",
+          "wavelength_nm": null
+        },
+        {
+          "id": "b_thz4",
+          "from": "S",
+          "from_port": "sample_plane",
+          "to": "OAP3",
+          "to_port": "focus",
+          "band": "THZ",
+          "wavelength_nm": null
+        },
+        {
+          "id": "b_thz5",
+          "from": "OAP3",
+          "from_port": "collimated",
+          "to": "OAP4",
+          "to_port": "collimated",
+          "band": "THZ",
+          "wavelength_nm": null
+        },
+        {
+          "id": "b_thz6",
+          "from": "OAP4",
+          "from_port": "focus",
+          "to": "D",
+          "to_port": "in",
+          "band": "THZ",
+          "wavelength_nm": null
+        },
+        {
+          "id": "b_gate2",
+          "from": "M2",
+          "from_port": "reflect",
+          "to": "M3",
+          "to_port": "in",
+          "band": "NIR",
+          "wavelength_nm": 800
+        },
+        {
+          "id": "b_gate3",
+          "from": "M3",
+          "from_port": "reflect",
+          "to": "D",
+          "to_port": "gate",
+          "band": "NIR",
+          "wavelength_nm": 800,
+          "note": "门控探测光与 THz 在探测器上共点（EO 取样）"
+        }
+      ],
+      "layout_status": "illustrative",
+      "meta_note": "探测臂 M2/M3 为 2026-12-01 补齐：原拓扑要求单片镜完成 180° 折转，物理不可实现。"
+    },
+    {
+      "id": "angle_resolved_micro_spectroscopy",
+      "name": "Angle-resolved micro-spectroscopy (back-focal-plane imaging)",
+      "name_zh": "角分辨微区光谱（后焦面成像）",
+      "prompt": "绘制角分辨微区光谱装置：单色/宽带激光经分束镜与物镜聚焦到样品微区；样品反射/散射光沿原路返回，经物镜后在后焦面(back focal plane)形成角分辨分布，再由后焦面成像透镜成像到光谱仪入射狭缝。后焦面每个环对应一个出射角。极简科研风，纯白背景，物镜聚焦锥按 NA 精确绘制。",
+      "nodes": [
+        {
+          "id": "L",
+          "component": "laser_source",
+          "role": "probe laser (532 nm)",
+          "position": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "BS",
+          "component": "bs_cube",
+          "role": "pick-off for back reflection",
+          "position": [
+            60,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "OBJ",
+          "component": "objective_lens",
+          "role": "objective NA 0.75",
+          "position": [
+            150,
+            0,
+            60
+          ]
+        },
+        {
+          "id": "S",
+          "component": "sample_stage",
+          "role": "sample",
+          "position": [
+            150,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "L_BFP",
+          "component": "lens_biconvex",
+          "role": "BFP imaging lens",
+          "position": [
+            60,
+            0,
+            120
+          ]
+        },
+        {
+          "id": "SPEC",
+          "component": "spectrometer",
+          "role": "angle-resolved spectrometer",
+          "position": [
+            0,
+            0,
+            170
+          ]
+        }
+      ],
+      "beams": [
+        {
+          "id": "b_in",
+          "from": "L",
+          "from_port": "out",
+          "to": "BS",
+          "to_port": "in",
+          "band": "VIS",
+          "wavelength_nm": 532
+        },
+        {
+          "id": "b_to_obj",
+          "from": "BS",
+          "from_port": "transmit",
+          "to": "OBJ",
+          "to_port": "entrance_pupil",
+          "band": "VIS",
+          "wavelength_nm": 532
+        },
+        {
+          "id": "b_focus",
+          "from": "OBJ",
+          "from_port": "nose",
+          "to": "S",
+          "to_port": "sample_plane",
+          "band": "VIS",
+          "wavelength_nm": 532,
+          "note": "NA 聚焦锥"
+        },
+        {
+          "id": "b_return",
+          "from": "S",
+          "from_port": "sample_plane",
+          "to": "OBJ",
+          "to_port": "nose",
+          "band": "VIS",
+          "wavelength_nm": 532,
+          "note": "反射/散射原路返回"
+        },
+        {
+          "id": "b_bfp",
+          "from": "OBJ",
+          "from_port": "entrance_pupil",
+          "to": "BS",
+          "to_port": "transmit",
+          "band": "VIS",
+          "wavelength_nm": 532
+        },
+        {
+          "id": "b_collect",
+          "from": "BS",
+          "from_port": "reflect",
+          "to": "L_BFP",
+          "to_port": "in",
+          "band": "VIS",
+          "wavelength_nm": 532,
+          "note": "后焦面成像臂"
+        },
+        {
+          "id": "b_spec",
+          "from": "L_BFP",
+          "from_port": "out",
+          "to": "SPEC",
+          "to_port": "in",
+          "band": "VIS",
+          "wavelength_nm": 532
+        }
+      ],
+      "layout_status": "illustrative"
+    },
+    {
+      "id": "confocal_collection",
+      "name": "Confocal / epi-fluorescence microscopy collection",
+      "name_zh": "共聚焦 / 显微收集光路",
+      "prompt": "绘制共聚焦(落射式)显微收集光路：激发光经针孔空间滤波后由二向色镜反射进入物镜聚焦到样品；样品荧光/散射沿原路返回，波长长于激发，穿过二向色镜后经收集透镜聚焦到共焦针孔，再由探测器接收。激发用绿色(532 nm)、荧光用黄绿(561 nm)伪彩并图注。极简科研风，纯白背景。",
+      "nodes": [
+        {
+          "id": "L",
+          "component": "laser_source",
+          "role": "excitation 532 nm",
+          "position": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "P1",
+          "component": "pinhole",
+          "role": "spatial-filter pinhole (exc.)",
+          "position": [
+            50,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "DM",
+          "component": "dichroic_mirror",
+          "role": "dichroic (long-pass)",
+          "position": [
+            110,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "OBJ",
+          "component": "objective_lens",
+          "role": "objective",
+          "position": [
+            190,
+            0,
+            50
+          ]
+        },
+        {
+          "id": "S",
+          "component": "sample_stage",
+          "role": "sample",
+          "position": [
+            190,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "L_TUBE",
+          "component": "lens_biconvex",
+          "role": "tube/collection lens",
+          "position": [
+            110,
+            0,
+            -90
+          ]
+        },
+        {
+          "id": "P2",
+          "component": "pinhole",
+          "role": "confocal pinhole",
+          "position": [
+            110,
+            0,
+            -150
+          ]
+        },
+        {
+          "id": "D",
+          "component": "detector_photodiode",
+          "role": "PMT / APD",
+          "position": [
+            110,
+            0,
+            -210
+          ]
+        }
+      ],
+      "beams": [
+        {
+          "id": "b_exc1",
+          "from": "L",
+          "from_port": "out",
+          "to": "P1",
+          "to_port": "in",
+          "band": "VIS",
+          "wavelength_nm": 532
+        },
+        {
+          "id": "b_exc2",
+          "from": "P1",
+          "from_port": "out",
+          "to": "DM",
+          "to_port": "in",
+          "band": "VIS",
+          "wavelength_nm": 532
+        },
+        {
+          "id": "b_exc3",
+          "from": "DM",
+          "from_port": "reflect",
+          "to": "OBJ",
+          "to_port": "entrance_pupil",
+          "band": "VIS",
+          "wavelength_nm": 532
+        },
+        {
+          "id": "b_exc4",
+          "from": "OBJ",
+          "from_port": "nose",
+          "to": "S",
+          "to_port": "sample_plane",
+          "band": "VIS",
+          "wavelength_nm": 532
+        },
+        {
+          "id": "b_em1",
+          "from": "S",
+          "from_port": "sample_plane",
+          "to": "OBJ",
+          "to_port": "nose",
+          "band": "VIS",
+          "wavelength_nm": 561,
+          "note": "荧光/散射，长波"
+        },
+        {
+          "id": "b_em2",
+          "from": "OBJ",
+          "from_port": "entrance_pupil",
+          "to": "DM",
+          "to_port": "reflect",
+          "band": "VIS",
+          "wavelength_nm": 561,
+          "note": "荧光沿原路返回、穿过二向色片继续沿同一轴线出射（二向色片“透射臂”与“反射臂”共面，几何上同在 reflect 轴线上）"
+        },
+        {
+          "id": "b_em3",
+          "from": "DM",
+          "from_port": "reflect",
+          "to": "L_TUBE",
+          "to_port": "in",
+          "band": "VIS",
+          "wavelength_nm": 561,
+          "note": "同上：收集臂自二向色片背面出射"
+        },
+        {
+          "id": "b_em4",
+          "from": "L_TUBE",
+          "from_port": "out",
+          "to": "P2",
+          "to_port": "in",
+          "band": "VIS",
+          "wavelength_nm": 561
+        },
+        {
+          "id": "b_det",
+          "from": "P2",
+          "from_port": "out",
+          "to": "D",
+          "to_port": "in",
+          "band": "VIS",
+          "wavelength_nm": 561
+        }
+      ],
+      "layout_status": "illustrative",
+      "meta_note": "b_em2/b_em3 于 2026-12-01 由 transmit 改为 reflect：45° 二向色片上，返回的荧光沿反射面法向穿过镀膜，与反射臂同一条轴线；原写法要求同一端口同时沿 +X 与 +Z 出射。"
+    },
+    {
+      "id": "reflective_pump_probe",
+      "name": "Reflective pump-probe spectroscopy",
+      "name_zh": "反射式泵浦-探测光路",
+      "prompt": "绘制反射式泵浦-探测装置：泵浦光(800 nm)与经二次谐波倍频的探测光(400 nm)由二向色镜合束，经物镜共线聚焦到样品表面；两束光之间的时间延迟由探测臂上的光学延迟线调节；样品反射光原路返回，经物镜后由分束镜分出，经滤波后进入探测器，配合锁相测量差分反射变化。泵浦深红、探测紫/蓝伪彩并图注。极简科研风，纯白背景。",
+      "nodes": [
+        {
+          "id": "PUMP",
+          "component": "laser_source",
+          "role": "pump 800 nm",
+          "position": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "SHG",
+          "component": "laser_source",
+          "role": "probe 400 nm (SHG)",
+          "position": [
+            0,
+            90,
+            0
+          ]
+        },
+        {
+          "id": "DL",
+          "component": "delay_line",
+          "role": "probe delay τ",
+          "position": [
+            90,
+            90,
+            0
+          ]
+        },
+        {
+          "id": "DM",
+          "component": "dichroic_mirror",
+          "role": "combiner (dichroic)",
+          "position": [
+            120,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "OBJ",
+          "component": "objective_lens",
+          "role": "objective",
+          "position": [
+            220,
+            0,
+            50
+          ]
+        },
+        {
+          "id": "S",
+          "component": "sample_stage",
+          "role": "sample (reflective)",
+          "position": [
+            220,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "BS",
+          "component": "bs_plate",
+          "role": "reflection pick-off",
+          "position": [
+            120,
+            0,
+            -60
+          ]
+        },
+        {
+          "id": "D",
+          "component": "detector_photodiode",
+          "role": "reflected signal detector",
+          "position": [
+            120,
+            0,
+            -140
+          ]
+        },
+        {
+          "id": "M2",
+          "component": "mirror_flat_45",
+          "role": "probe fold to combiner",
+          "position": [
+            105,
+            90,
+            0
+          ]
+        }
+      ],
+      "beams": [
+        {
+          "id": "b_probe_shg",
+          "from": "SHG",
+          "from_port": "out",
+          "to": "DL",
+          "to_port": "in",
+          "band": "VIS",
+          "wavelength_nm": 400
+        },
+        {
+          "id": "b_probe_comb",
+          "from": "DL",
+          "from_port": "out",
+          "to": "M2",
+          "to_port": "in",
+          "band": "VIS",
+          "wavelength_nm": 400,
+          "note": "延迟线出射 +X，经 M2 折向合束二向色镜"
+        },
+        {
+          "id": "b_pump_comb",
+          "from": "PUMP",
+          "from_port": "out",
+          "to": "DM",
+          "to_port": "in",
+          "band": "NIR",
+          "wavelength_nm": 800
+        },
+        {
+          "id": "b_comb",
+          "from": "DM",
+          "from_port": "transmit",
+          "to": "OBJ",
+          "to_port": "entrance_pupil",
+          "band": "NIR",
+          "wavelength_nm": null,
+          "note": "合束共线"
+        },
+        {
+          "id": "b_focus",
+          "from": "OBJ",
+          "from_port": "nose",
+          "to": "S",
+          "to_port": "sample_plane",
+          "band": "NIR",
+          "wavelength_nm": null
+        },
+        {
+          "id": "b_refl",
+          "from": "S",
+          "from_port": "sample_plane",
+          "to": "OBJ",
+          "to_port": "nose",
+          "band": "NIR",
+          "wavelength_nm": null,
+          "note": "反射返回"
+        },
+        {
+          "id": "b_refl_dm",
+          "from": "OBJ",
+          "from_port": "entrance_pupil",
+          "to": "DM",
+          "to_port": "transmit",
+          "band": "NIR",
+          "wavelength_nm": null,
+          "note": "返回光穿过二向色镜（长波透射）"
+        },
+        {
+          "id": "b_refl_bs",
+          "from": "DM",
+          "from_port": "transmit",
+          "to": "BS",
+          "to_port": "in",
+          "band": "NIR",
+          "wavelength_nm": null
+        },
+        {
+          "id": "b_det",
+          "from": "BS",
+          "from_port": "reflect",
+          "to": "D",
+          "to_port": "in",
+          "band": "NIR",
+          "wavelength_nm": null
+        },
+        {
+          "id": "b_probe_m2",
+          "from": "M2",
+          "from_port": "reflect",
+          "to": "DM",
+          "to_port": "reflect",
+          "band": "VIS",
+          "wavelength_nm": 400,
+          "note": "探测臂汇入合束镜"
+        }
+      ],
+      "layout_status": "illustrative",
+      "meta_note": "探测臂 M2 为 2026-12-01 补齐：延迟线为直通件，无法把 +X 光折向垂直的合束臂。"
+    },
+    {
+      "id": "metal_photonic_crystal_reflection",
+      "name": "Metal / photonic-crystal angle-resolved reflection measurement",
+      "name_zh": "金属 / 光子晶体角分辨反射测量",
+      "prompt": "绘制金属或光子晶体结构的角分辨反射测量光路：准直激光(或宽带光源经单色仪)经转向镜以可变入射角 θ 照射样品表面；探测器绕样品旋转测量镜面反射与各级衍射(如表面等离激元/光子带隙共振)；通过旋转样品台或探测器实现角度扫描。极简科研风，纯白背景，标注入射角 θ 与探测角。",
+      "nodes": [
+        {
+          "id": "SRC",
+          "component": "laser_source",
+          "role": "probe laser / monochromator",
+          "position": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "COL",
+          "component": "lens_plano_convex",
+          "role": "collimator",
+          "position": [
+            60,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "M1",
+          "component": "mirror_flat_45",
+          "role": "steering mirror (angle θ)",
+          "position": [
+            130,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "S",
+          "component": "sample_stage",
+          "role": "metal / photonic crystal",
+          "position": [
+            130,
+            100,
+            0
+          ]
+        },
+        {
+          "id": "M2",
+          "component": "mirror_flat_45",
+          "role": "collection mirror",
+          "position": [
+            200,
+            130,
+            0
+          ]
+        },
+        {
+          "id": "D",
+          "component": "detector_photodiode",
+          "role": "reflection detector (angle scan)",
+          "position": [
+            200,
+            200,
+            0
+          ]
+        }
+      ],
+      "beams": [
+        {
+          "id": "b_src",
+          "from": "SRC",
+          "from_port": "out",
+          "to": "COL",
+          "to_port": "in",
+          "band": "VIS",
+          "wavelength_nm": 633
+        },
+        {
+          "id": "b_coll",
+          "from": "COL",
+          "from_port": "out",
+          "to": "M1",
+          "to_port": "in",
+          "band": "VIS",
+          "wavelength_nm": 633
+        },
+        {
+          "id": "b_inc",
+          "from": "M1",
+          "from_port": "reflect",
+          "to": "S",
+          "to_port": "sample_plane",
+          "band": "VIS",
+          "wavelength_nm": 633,
+          "note": "入射角 θ"
+        },
+        {
+          "id": "b_spec",
+          "from": "S",
+          "from_port": "sample_plane",
+          "to": "M2",
+          "to_port": "in",
+          "band": "VIS",
+          "wavelength_nm": 633,
+          "note": "镜面反射/衍射"
+        },
+        {
+          "id": "b_det",
+          "from": "M2",
+          "from_port": "reflect",
+          "to": "D",
+          "to_port": "in",
+          "band": "VIS",
+          "wavelength_nm": 633
+        }
+      ],
+      "meta_note": "M1/M2 的姿态由 (入射方向, 反射方向) 反解，节点只需给位置；样品按可变入射角 θ 摆放时，把 rotation_deg 写在 sample 节点上。",
+      "layout_status": "illustrative"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+# Example figure export manifest (copy to local/specs/paper_figures.yaml for private projects)
+# Override export destination via --target or environment variable THESIS_EXPORT_DIR.
+# English captions must be <= 120 words.
+default_target: "./out/paper_exported"
+
+figures:
+  - number: "Fig. 1"
+    id: "fig1_device"
+    title_en: "Device architecture and multilayer stack geometry"
+    title_zh: "器件结构与多层叠层几何示意"
+    files:
+      pdf_85mm: "../out/fig1_device/fig1_device_85mm.pdf"
+      png_85mm: "../out/fig1_device/fig1_device_85mm.png"
+    caption_en: >-
+      Schematic of the sputter-deposited polycrystalline LiNbO3 (poly-LN) terahertz emitter.
+      A 60-nm poly-LN film serving as the optical-rectification medium is sandwiched between a
+      30-nm Au back mirror and a 10-pair SiO2/Ta2O5 one-dimensional photonic crystal (1D PhC,
+      ~2 um) on a fused-silica substrate. Layer thicknesses are not to scale; the chip footprint
+      is 8 x 8 mm^2.
+    caption_zh: >-
+      磁控溅射多晶 LiNbO3（poly-LN）薄膜（60 nm）作为光整流非线性介质，夹在 30 nm Au 背镜与
+      10 对 SiO2/Ta2O5 一维光子晶体（1D PhC，约 2 µm）之间，整体位于熔融石英衬底上。各层厚度非等比绘制；
+      芯片横向尺寸为 8 × 8 mm²。
+
+  - number: "Fig. 2"
+    id: "pump_probe_demo"
+    title_en: "Three-dimensional layout of the reflective pump-probe setup"
+    title_zh: "反射式泵浦-探测光学系统三维光路"
+    files:
+      pdf_174mm: "../out/fig_pump_probe_demo/pump_probe_174mm.pdf"
+      png_174mm: "../out/fig_pump_probe_demo/pump_probe_174mm.png"
+    caption_en: >-
+      Three-dimensional schematic of the reflective pump-probe spectroscopy setup. An 800-nm
+      pump beam (1) and a frequency-doubled 400-nm probe beam (2) routed through an optical
+      delay line (3) and steering mirror (4) are combined by a dichroic mirror (5) and focused
+      collinearly onto the sample (7) by a high-NA objective (6). Reflected signal is picked off
+      by a beamsplitter (8) into a photodiode detector (9). Component positions are not to scale.
+    caption_zh: >-
+      反射式泵浦-探测光谱系统三维光路示意。800 nm 泵浦光（1）与经光学延迟线（3）及折转镜（4）的
+      400 nm 倍频探测光（2）经二向色镜（5）合束，通过高数值孔径物镜（6）共线聚焦至样品（7），反射信号
+      经分束镜（8）导入光电探测器（9）。元件位置与间距非等比绘制。

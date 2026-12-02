@@ -1,0 +1,12 @@
+# Annotations for self-contained multilayer stack (specs/fig1_device.yaml)
+mode: direct
+
+direct:
+  - { anchor: "SiO2/Ta2O5 1D PhC", text: '$\mathrm{SiO_2/Ta_2O_5}$ 1D PhC (10 pairs)',
+      side: right, x: 0.68, y: 0.64 }
+  - { anchor: "active chi2 film",  text: '$\mathrm{LiNbO_3}$ (60 nm)',
+      side: right, x: 0.68, y: 0.49 }
+  - { anchor: "back mirror",       text: 'Au (30 nm)',
+      side: right, x: 0.68, y: 0.41 }
+  - { anchor: "substrate",         text: 'Fused silica substrate',
+      side: right, x: 0.68, y: 0.31 }

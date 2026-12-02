@@ -1,0 +1,20 @@
+{
+  "description": "Self-contained regression evaluation manifest: 5 topology templates + 2 end-to-end figures",
+  "templates": [
+    "thz_tds",
+    "angle_resolved_micro_spectroscopy",
+    "confocal_collection",
+    "reflective_pump_probe",
+    "metal_photonic_crystal_reflection"
+  ],
+  "figures": [
+    {
+      "id": "pump_probe_demo",
+      "spec": "../../specs/pump_probe_demo.yaml"
+    },
+    {
+      "id": "fig1_device_stack",
+      "spec": "../../specs/fig1_device.yaml"
+    }
+  ]
+}

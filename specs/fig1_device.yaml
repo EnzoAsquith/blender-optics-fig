@@ -1,0 +1,38 @@
+# Fig.1 Multilayer Photonic Crystal THz Emitter (Self-contained stack mode)
+# For custom external .blend workflows, place private configs under local/specs/
+id: fig1_device
+title: "Multilayer Photonic Crystal THz Emitter (Stack)"
+description: "Fused silica / Au / poly-LiNbO3 / 10-pair SiO2-Ta2O5 1D PhC multilayer stack"
+
+source:
+  mode: stack
+  exploded: 0.03
+  to_scale: false
+  footprint: [8.0, 8.0]
+
+scene:
+  engine: CYCLES
+  samples: 8
+  seed: 42
+  resolution: [1200, 800]
+  view_transform: Standard
+  transparent_bg: false
+  denoise: false
+
+camera:
+  preset: keep
+
+annotation:
+  labels: "fig1_stack_labels.yaml"
+  width_mm: 85.0
+  font_pt: 5.8
+  dpi: 300
+
+output:
+  dir: "out/fig1_device"
+  stem: "fig1_device_85mm"
+  formats: ["png", "pdf", "svg"]
+
+checks:
+  physics: false
+  visual: true

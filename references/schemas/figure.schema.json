@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Optics 3D Figure Specification (A5)",
+  "type": "object",
+  "required": ["id", "source", "scene", "output"],
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "title": { "type": "string" },
+    "description": { "type": "string" },
+    "source": {
+      "type": "object",
+      "required": ["mode"],
+      "properties": {
+        "mode": { "type": "string", "enum": ["topology", "stack", "golden_blend"] },
+        "template": { "type": "string" },
+        "topology": { "type": "string", "description": "Path to external topology JSON (single template or {templates:[...]})" },
+        "lod": { "type": "string", "enum": ["schematic", "hero"] },
+        "table": { "type": "boolean" },
+        "posts": { "type": "boolean" },
+        "blend": { "type": "string" },
+        "anchors": { "type": "string" },
+        "layers": { "type": "array" },
+        "exploded": { "type": "number", "minimum": 0 },
+        "to_scale": { "type": "boolean" },
+        "footprint": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }
+      }
+    },
+    "scene": {
+      "type": "object",
+      "required": ["engine", "resolution"],
+      "properties": {
+        "engine": { "type": "string", "enum": ["BLENDER_EEVEE", "CYCLES"] },
+        "samples": { "type": "integer", "minimum": 1 },
+        "seed": { "type": "integer", "minimum": 0 },
+        "resolution": { "type": "array", "items": { "type": "integer", "minimum": 64 }, "minItems": 2, "maxItems": 2 },
+        "view_transform": { "type": "string", "enum": ["Standard", "AgX"] },
+        "transparent_bg": { "type": "boolean" },
+        "denoise": { "type": "boolean" }
+      }
+    },
+    "camera": {
+      "type": "object",
+      "properties": {
+        "preset": { "type": "string", "enum": ["A", "B", "C", "keep"] },
+        "lens": { "type": "number" },
+        "ortho_scale": { "type": "number" },
+        "azimuth_deg": { "type": "number" },
+        "elevation_deg": { "type": "number" },
+        "distance": { "type": "number" },
+        "target": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+        "shift": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }
+      }
+    },
+    "beams": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string" },
+          "material": { "type": "string" },
+          "wavelength_nm": { "type": "number" },
+          "color_hex": { "type": "string" },
+          "emission_strength": { "type": "number" },
+          "radius_mm": { "type": "number" }
+        }
+      }
+    },
+    "annotation": {
+      "type": "object",
+      "properties": {
+        "labels": { "type": "string" },
+        "width_mm": { "type": "number", "minimum": 20 },
+        "height_mm": { "type": "number", "minimum": 20 },
+        "font_pt": { "type": "number", "minimum": 3 },
+        "dpi": { "type": "integer", "minimum": 72 }
+      }
+    },
+    "output": {
+      "type": "object",
+      "required": ["dir", "stem"],
+      "properties": {
+        "dir": { "type": "string" },
+        "stem": { "type": "string" },
+        "formats": { "type": "array", "items": { "type": "string", "enum": ["png", "pdf", "svg"] } }
+      }
+    },
+    "checks": {
+      "type": "object",
+      "properties": {
+        "physics": { "type": "boolean" },
+        "visual": { "type": "boolean" },
+        "layout_template": { "type": "string" },
+        "reference_image": { "type": "string" },
+        "reference_pdf": { "type": "string" },
+        "color_sample_points": { "type": "array" }
+      }
+    }
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local/optics/layout.schema.json",
+  "title": "Solved 3D layout (layout_solver.py output)",
+  "description": "一个拓扑模板解算后的世界坐标布局。所有坐标为 mm，右手系，+Z 上。",
+  "type": "object",
+  "required": ["template", "units", "feasible", "conflicts", "nodes", "beams"],
+  "properties": {
+    "template": { "type": "string" },
+    "units": { "const": "mm" },
+    "tolerances": {
+      "type": "object",
+      "properties": {
+        "angle_deg": { "type": "number", "exclusiveMinimum": 0 },
+        "min_gap_mm": { "type": "number", "minimum": 0 },
+        "min_leg_mm": { "type": "number", "minimum": 0 }
+      }
+    },
+    "solver": {
+      "type": "object",
+      "properties": {
+        "method": { "type": "string" },
+        "objectives": { "type": "integer", "minimum": 0 },
+        "score": { "type": ["number", "null"] }
+      }
+    },
+    "feasible": { "type": "boolean" },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["code"],
+        "properties": {
+          "code": {
+            "enum": ["E_PORT_DIR", "E_CYCLE", "E_OVERLAP", "E_NO_PATH", "E_UNKNOWN"]
+          },
+          "node": { "type": "string" },
+          "beam": { "type": "string" },
+          "port": { "type": "string" },
+          "angle_deg": { "type": "number" },
+          "gap_mm": { "type": "number" },
+          "nodes": { "type": "array", "items": { "type": "string" } },
+          "detail": { "type": "string" }
+        }
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "component", "placed"],
+        "properties": {
+          "id": { "type": "string" },
+          "component": { "type": "string" },
+          "placed": { "type": "boolean" },
+          "role": { "type": "string" },
+          "handedness": { "enum": ["rh", "lh"] },
+          "position": { "$ref": "#/$defs/vec3" },
+          "rotation_deg": { "$ref": "#/$defs/vec3" },
+          "rotation_matrix": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": { "$ref": "#/$defs/vec3" }
+          },
+          "aabb": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": { "$ref": "#/$defs/vec3" }
+          },
+          "ports": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "required": ["pos", "dir", "kind"],
+              "properties": {
+                "pos": { "$ref": "#/$defs/vec3" },
+                "dir": { "$ref": "#/$defs/unit3" },
+                "kind": { "enum": ["propagation", "normal", "axis"] }
+              }
+            }
+          }
+        }
+      }
+    },
+    "beams": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "from", "from_port", "to", "to_port", "dir", "length"],
+        "properties": {
+          "id": { "type": "string" },
+          "from": { "type": "string" },
+          "from_port": { "type": "string" },
+          "to": { "type": "string" },
+          "to_port": { "type": "string" },
+          "band": { "enum": ["UV", "VIS", "NIR", "MIR", "THZ"] },
+          "wavelength_nm": { "type": ["number", "null"] },
+          "from_pos": { "$ref": "#/$defs/vec3" },
+          "to_pos": { "$ref": "#/$defs/vec3" },
+          "dir": { "$ref": "#/$defs/unit3" },
+          "length": { "type": "number", "exclusiveMinimum": 0 }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "vec3": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": { "type": "number" }
+    },
+    "unit3": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": { "type": "number", "minimum": -1.0, "maximum": 1.0 }
+    }
+  }
+}

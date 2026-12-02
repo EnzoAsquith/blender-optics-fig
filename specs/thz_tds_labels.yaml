@@ -1,0 +1,35 @@
+# THz-TDS 3D Optical Path Annotations (optics_kb.pipeline.annotate, callout mode)
+mode: callout
+callouts:
+  - { n: 1, anchor: Laser, x: 0.312, y: 0.922, side: center }
+  - { n: 2, anchor: BS, x: 0.132, y: 0.592, side: center }
+  - { n: 3, anchor: M0, x: 0.104, y: 0.805, side: center }
+  - { n: 3, anchor: M1, x: 0.175, y: 0.382, side: center }
+  - { n: 3, anchor: M2, x: 0.424, y: 0.546, side: center }
+  - { n: 3, anchor: M3, x: 0.376, y: 0.342, side: center }
+  - { n: 4, anchor: L1, x: 0.345, y: 0.405, side: center }
+  - { n: 4, anchor: L2, x: 0.492, y: 0.512, side: center }
+  - { n: 5, anchor: Sample, x: 0.556, y: 0.532, side: center }
+  - { n: 6, anchor: OAP1, x: 0.676, y: 0.456, side: center }
+  - { n: 6, anchor: OAP2, x: 0.506, y: 0.794, side: center }
+  - { n: 7, anchor: ZnTe, x: 0.568, y: 0.822, side: center }
+  - { n: 8, anchor: QWP, x: 0.628, y: 0.848, side: center }
+  - { n: 9, anchor: WP, x: 0.688, y: 0.875, side: center }
+  - { n: 10, anchor: PD, x: 0.846, y: 0.888, side: center }
+  - { n: 11, anchor: Delay, x: 0.435, y: 0.705, side: center }
+  - { n: 12, anchor: THz, x: 0.638, y: 0.588, side: center }
+  - { n: "Pump", anchor: Pump, x: 0.254, y: 0.365, side: center }
+  - { n: "Probe", anchor: Probe, x: 0.252, y: 0.632, side: center }
+legend:
+  - { n: 1, text: "Ti:sapphire amplifier (800 nm, 40 fs, 1 kHz)" }
+  - { n: 2, text: "Beam splitter" }
+  - { n: 3, text: "Steering mirror" }
+  - { n: 4, text: "Focusing / relay lens" }
+  - { n: 5, text: "Sample: sputtered poly-LN" }
+  - { n: 6, text: "Off-axis parabolic mirror (OAP2 w/ central hole)" }
+  - { n: 7, text: "ZnTe crystal (EO sampling)" }
+  - { n: 8, text: "Quarter-wave plate (QWP)" }
+  - { n: 9, text: "Wollaston prism" }
+  - { n: 10, text: "Balanced photodiodes" }
+  - { n: 11, text: "Motorised optical delay stage" }
+  - { n: 12, text: "THz beam (false-color blue; 800 nm false-color red)" }

@@ -1,0 +1,53 @@
+# THz-TDS 3D Optical Path (Self-contained topology-driven spec)
+# For custom external .blend workflows, place private configs under local/specs/
+id: thz_tds
+title: "THz-TDS 3D Optical Path (Topology-Driven)"
+description: "Transmission THz-TDS setup solved from data/topology_templates.json"
+
+source:
+  mode: topology
+  template: thz_tds
+  lod: schematic
+  table: true
+  posts: true
+
+scene:
+  engine: BLENDER_EEVEE
+  samples: 16
+  seed: 42
+  resolution: [1400, 933]
+  view_transform: Standard
+  transparent_bg: false
+
+camera:
+  azimuth_deg: -28.0
+  elevation_deg: 30.0
+  auto_fit: true
+  margin: 0.08
+
+beams:
+  - name: pump_probe
+    band: NIR
+    material: BeamCore_800nm
+    wavelength_nm: 800
+    emission_strength: 1.6
+  - name: thz
+    band: THZ
+    material: BeamCore_THz
+    wavelength_nm: 300000
+    emission_strength: 1.5
+
+annotation:
+  labels: "thz_tds_topo_labels.yaml"
+  width_mm: 174.0
+  font_pt: 6.2
+  dpi: 300
+
+output:
+  dir: "out/fig_thz_tds"
+  stem: "thz_tds_174mm"
+  formats: ["png", "pdf", "svg"]
+
+checks:
+  physics: true
+  visual: true

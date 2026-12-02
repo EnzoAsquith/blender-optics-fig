@@ -1,0 +1,40 @@
+{
+  "description": "人工版 THz-TDS 参考图（op_path_174mm / build_thz_tds_v9.py）的真值元件集合与连接关系",
+  "source_doc": "THz-TDS 16-component reference topology ground truth",
+  "nodes": [
+    { "id": "L",    "component": "laser_source",        "label_n": 1,  "role": "Ti:sapphire amplifier" },
+    { "id": "BS",   "component": "bs_cube",             "label_n": 2,  "role": "Beam splitter" },
+    { "id": "L1",   "component": "lens_biconvex",       "label_n": 4,  "role": "Pump lens 1" },
+    { "id": "L2",   "component": "lens_biconvex",       "label_n": 4,  "role": "Pump lens 2" },
+    { "id": "S",    "component": "multilayer_sample",   "label_n": 5,  "role": "Sample: poly-LN" },
+    { "id": "OAP1", "component": "oap_mirror",          "label_n": 6,  "role": "OAP collimate" },
+    { "id": "OAP2", "component": "oap_mirror",          "label_n": 6,  "role": "OAP focus" },
+    { "id": "ZnTe", "component": "znte_crystal",        "label_n": 7,  "role": "ZnTe crystal (EO sampling)" },
+    { "id": "OWP",  "component": "waveplate_quarter",   "label_n": 8,  "role": "Optical wedge pair" },
+    { "id": "WP",   "component": "polarizer",           "label_n": 9,  "role": "Wollaston prism" },
+    { "id": "PD",   "component": "detector_photodiode", "label_n": 10, "role": "Balanced photodiodes" },
+    { "id": "M_a",  "component": "mirror_flat_45",      "label_n": 3,  "role": "Probe mirror A" },
+    { "id": "M_b",  "component": "mirror_flat_45",      "label_n": null, "role": "Probe lift mirror B (unlabeled in 2D ref)" },
+    { "id": "DL",   "component": "delay_line",          "label_n": 11, "role": "Motorised delay stage" },
+    { "id": "M_c",  "component": "mirror_flat_45",      "label_n": 3,  "role": "Probe mirror C" },
+    { "id": "M_d",  "component": "mirror_flat_45",      "label_n": 3,  "role": "Probe mirror D" }
+  ],
+  "edges": [
+    ["L",    "BS",   "NIR"],
+    ["BS",   "L1",   "NIR"],
+    ["L1",   "L2",   "NIR"],
+    ["L2",   "S",    "NIR"],
+    ["S",    "OAP1", "THZ"],
+    ["OAP1", "OAP2", "THZ"],
+    ["OAP2", "ZnTe", "THZ"],
+    ["BS",   "M_a",  "NIR"],
+    ["M_a",  "M_b",  "NIR"],
+    ["M_b",  "DL",   "NIR"],
+    ["DL",   "M_c",  "NIR"],
+    ["M_c",  "M_d",  "NIR"],
+    ["M_d",  "ZnTe", "NIR"],
+    ["ZnTe", "OWP",  "NIR"],
+    ["OWP",  "WP",   "NIR"],
+    ["WP",   "PD",   "NIR"]
+  ]
+}

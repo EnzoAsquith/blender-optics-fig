@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "blender-optics-fig"
+version = "2.0.0"
+description = "Automated 3D optical system layout solver, Blender procedural builder, vector annotator, and quality-gated scientific figure pipeline"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.12"
+dependencies = [
+  "numpy>=2.0,<3.0",
+  "pillow>=11.0",
+  "matplotlib>=3.9",
+  "PyMuPDF>=1.24",
+  "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+  "ruff>=0.6",
+]
+
+[project.scripts]
+optics-figure = "optics_kb.pipeline.figure:main"
+optics-layout = "optics_kb.core.layout_solver:main"
+optics-validate = "optics_kb.core.validate:main"
+optics-annotate = "optics_kb.pipeline.annotate:main"
+optics-provenance = "optics_kb.pipeline.provenance:main"
+optics-export = "optics_kb.pipeline.export_figures:main"
+optics-check-claims = "optics_kb.pipeline.check_claims:main"
+optics-reconstruct = "optics_kb.reconstruct.pipeline:main"
+optics-physics-check = "optics_kb.checks.physics:main"
+optics-visual-check = "optics_kb.checks.visual:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["optics_kb*"]
+
+[tool.setuptools.package-data]
+"optics_kb.checks" = ["thresholds.json"]
+"optics_kb.reconstruct" = ["ground_truth_thz_tds.json"]

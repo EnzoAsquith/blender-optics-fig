@@ -1,0 +1,39 @@
+mode: callout
+callouts:
+  - n: 1
+    anchor: PUMP
+  - n: 2
+    anchor: SHG
+  - n: 3
+    anchor: DL
+  - n: 4
+    anchor: M2
+  - n: 5
+    anchor: DM
+  - n: 6
+    anchor: OBJ
+  - n: 7
+    anchor: S
+  - n: 8
+    anchor: BS
+  - n: 9
+    anchor: D
+legend:
+  - n: 1
+    text: "Pump laser (800 nm, pseudo-color red)"
+  - n: 2
+    text: "Probe SHG (400 nm, violet)"
+  - n: 3
+    text: "Optical delay line (τ)"
+  - n: 4
+    text: "Steering mirror"
+  - n: 5
+    text: "Dichroic combiner"
+  - n: 6
+    text: "Objective lens (NA 0.75)"
+  - n: 7
+    text: "Reflective sample stage"
+  - n: 8
+    text: "Pick-off beamsplitter"
+  - n: 9
+    text: "Photodiode detector"

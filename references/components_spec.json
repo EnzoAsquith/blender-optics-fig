@@ -1,0 +1,1657 @@
+{
+  "meta": {
+    "title": "高频光学元件标准词表 / Optical Component Spec (27 core components)",
+    "version": "1.0.0",
+    "units": "mm",
+    "scale_note": "推荐 1 Blender unit (BU) = 1 mm。**灯光功率、相机裁剪与物件尺寸都依赖这个约定**：若复用按 1 BU = 62.5 mm 调好的配方，功率须乘 62.5² ≈ 3906，相机 clip_end 也要放大到场景跨度的 3–4 倍。",
+    "global_convention": {
+      "handedness": "right-handed",
+      "up": "+Z",
+      "primary_optical_axis": "+X",
+      "depth_axis": "+Y",
+      "comment": "默认光束沿 +X 传播；+Z 为竖直向上；+Y 为离面/进深方向。所有元件局部坐标系遵循此约定。"
+    },
+    "port_convention": {
+      "dir_kind_default": "propagation",
+      "semantics": "port.dir 默认表示【光束在该端口处的传播方向】：光进入 in 端口即沿 in.dir 传播，从 out/reflect/transmit/focus/collimated 端口离开时也沿该端口 dir 传播。带 kind='normal' 的端口（sample_plane）、kind='axis' 的端口（fast_axis / transmission_axis / power_axis）表示的是面法线或轴，不是传播方向。",
+      "frame": "端口方向向量定义在元件【局部坐标系】中，随元件旋转（节点的 rotation_deg / handedness）旋转。",
+      "chaining_rule": "beam 合法 ⇔ beam 的传播方向 == from_port.dir == to_port.dir；折转类元件（mirror / bs / oap）由渲染器按 in/out 的角平分线反解姿态。",
+      "common_ports": {
+        "in": "入射端口（沿光轴）",
+        "out": "出射/透射端口（沿光轴）",
+        "transmit": "分束/二向色镜的透射臂（未偏折直通）",
+        "reflect": "分束/二向色镜/反射镜的反射臂（90° 折转）",
+        "focus": "离轴抛物面镜/物镜的焦点（焦平面）",
+        "collimated": "离轴抛物面镜的准直端口（准直光束）",
+        "entrance_pupil": "物镜入瞳",
+        "nose": "物镜前鼻/出射端（朝向样品）",
+        "sample_plane": "样品台承载面法向",
+        "gate": "探测器门控/参考输入（如平衡探测参考臂）"
+      }
+    },
+    "material_hints": {
+      "glass_NBK7": {
+        "IOR": 1.5195,
+        "transmission": 1.0,
+        "roughness": 0.0
+      },
+      "glass_fused_silica": {
+        "IOR": 1.4607,
+        "transmission": 1.0,
+        "roughness": 0.0
+      },
+      "glass_Si": {
+        "IOR": 3.47,
+        "note": "@1550 nm 非 3.88"
+      },
+      "glass_SiO2": {
+        "IOR": 1.44
+      },
+      "metal_aluminum": {
+        "base": [
+          0.78,
+          0.79,
+          0.82
+        ],
+        "metallic": 1.0,
+        "roughness": 0.42
+      },
+      "metal_protected_silver": {
+        "base": [
+          0.97,
+          0.96,
+          0.91
+        ],
+        "metallic": 1.0,
+        "roughness": 0.02
+      },
+      "metal_gold": {
+        "base": [
+          1.0,
+          0.766,
+          0.336
+        ],
+        "metallic": 1.0,
+        "roughness": 0.12
+      },
+      "metal_anodized_black": {
+        "base": [
+          0.05,
+          0.05,
+          0.06
+        ],
+        "metallic": 1.0,
+        "roughness": 0.5
+      },
+      "semiconductor_gaas": {
+        "base": [
+          0.42,
+          0.45,
+          0.48
+        ],
+        "metallic": 0.4,
+        "roughness": 0.35
+      },
+      "semiconductor_si_hr": {
+        "base": [
+          0.3,
+          0.31,
+          0.33
+        ],
+        "transmission": 0.6,
+        "IOR": 3.42
+      },
+      "crystal_znte": {
+        "base": [
+          0.91,
+          0.76,
+          0.36
+        ],
+        "transmission": 0.35,
+        "IOR": 2.7
+      },
+      "polymer_tpx": {
+        "base": [
+          0.93,
+          0.93,
+          0.9
+        ],
+        "transmission": 0.55,
+        "IOR": 1.46
+      },
+      "film_poly_linbo3": {
+        "base": [
+          0.22,
+          0.67,
+          0.61
+        ],
+        "roughness": 0.3,
+        "IOR": 2.2
+      }
+    },
+    "schema_version": "1.2.0",
+    "multilayer_note": "薄膜器件允许 display_thickness ≠ real_thickness（见 multilayer_sample）。凡非等比，图注必须写 not to scale。"
+  },
+  "components": [
+    {
+      "id": "laser_source",
+      "name_en": "Laser source",
+      "name_zh": "激光光源",
+      "category": "source",
+      "geometry": {
+        "primitives": [
+          {
+            "type": "box",
+            "name": "body",
+            "size": [
+              60,
+              40,
+              40
+            ],
+            "material": "metal_aluminum",
+            "offset": [
+              -30.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "type": "cylinder",
+            "name": "aperture",
+            "r": 4,
+            "depth": 6,
+            "material": "metal_anodized_black",
+            "note": "出光口，位于 +X 面中心",
+            "offset": [
+              -3.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "simplify_note": "仅保留主机壳与出光口；剔除散热片、风扇、屏幕、螺丝、警示标签。"
+      },
+      "default_dims": {
+        "body": [
+          60,
+          40,
+          40
+        ],
+        "aperture_radius": 4
+      },
+      "origin": "出光口(aperture)圆心，即光束起点",
+      "ports": {
+        "out": {
+          "dir": [
+            1,
+            0,
+            0
+          ],
+          "note": "出射光束方向，默认 +X"
+        }
+      }
+    },
+    {
+      "id": "lens_plano_convex",
+      "name_en": "Plano-convex lens (collimator/focus)",
+      "name_zh": "平凸透镜（准直/聚焦）",
+      "category": "passive_refractive",
+      "geometry": {
+        "primitives": [
+          {
+            "type": "cylinder",
+            "name": "lens_body",
+            "r": 12.5,
+            "depth": 4,
+            "material": "glass_NBK7",
+            "note": "可加倒角捕捉高光"
+          },
+          {
+            "type": "torus",
+            "name": "mount_ring",
+            "major_r": 14,
+            "minor_r": 2,
+            "material": "metal_aluminum",
+            "note": "简化压圈/镜筒"
+          }
+        ],
+        "simplify_note": "球面凸面朝向光束会聚侧；真实曲率半径由焦距与折射率算得，但示意可近似为薄透镜圆盘。"
+      },
+      "default_dims": {
+        "clear_aperture": 25,
+        "center_thickness": 4,
+        "focal_length": 40
+      },
+      "origin": "透镜几何中心（两球面顶点连线中点）",
+      "ports": {
+        "in": {
+          "dir": [
+            1,
+            0,
+            0
+          ],
+          "note": "入射端，光沿 +X 进入"
+        },
+        "out": {
+          "dir": [
+            1,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "lens_biconvex",
+      "name_en": "Biconvex lens",
+      "name_zh": "双凸透镜",
+      "category": "passive_refractive",
+      "geometry": {
+        "primitives": [
+          {
+            "type": "cylinder",
+            "name": "lens_body",
+            "r": 12.5,
+            "depth": 6,
+            "material": "glass_NBK7"
+          },
+          {
+            "type": "torus",
+            "name": "mount_ring",
+            "major_r": 14,
+            "minor_r": 2,
+            "material": "metal_aluminum"
+          }
+        ],
+        "simplify_note": "两面均为凸面；示意用圆盘+边缘倒角，凸度按 f/# 近似。"
+      },
+      "default_dims": {
+        "clear_aperture": 25,
+        "center_thickness": 6,
+        "focal_length": 50
+      },
+      "origin": "透镜几何中心",
+      "ports": {
+        "in": {
+          "dir": [
+            1,
+            0,
+            0
+          ],
+          "note": "入射端，光沿 +X 进入"
+        },
+        "out": {
+          "dir": [
+            1,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "lens_cylindrical",
+      "name_en": "Cylindrical lens",
+      "name_zh": "柱面镜",
+      "category": "passive_refractive",
+      "geometry": {
+        "primitives": [
+          {
+            "type": "box",
+            "name": "lens_body",
+            "size": [
+              25,
+              25,
+              6
+            ],
+            "material": "glass_NBK7",
+            "note": "方形轮廓，仅一个横向轴有曲率"
+          },
+          {
+            "type": "box",
+            "name": "mount",
+            "size": [
+              28,
+              28,
+              4
+            ],
+            "material": "metal_aluminum"
+          }
+        ],
+        "simplify_note": "仅在横向一轴聚焦；示意为方形薄板+边缘倒角，标注聚焦轴。"
+      },
+      "default_dims": {
+        "size": [
+          25,
+          25
+        ],
+        "thickness": 6,
+        "focal_length": 50
+      },
+      "origin": "透镜几何中心",
+      "ports": {
+        "in": {
+          "dir": [
+            1,
+            0,
+            0
+          ],
+          "note": "入射端，光沿 +X 进入"
+        },
+        "out": {
+          "dir": [
+            1,
+            0,
+            0
+          ]
+        },
+        "power_axis": {
+          "dir": [
+            0,
+            1,
+            0
+          ],
+          "note": "具有光焦度的横向轴",
+          "kind": "axis"
+        }
+      }
+    },
+    {
+      "id": "mirror_flat_45",
+      "name_en": "Flat mirror (45 deg fold)",
+      "name_zh": "平面反射镜（45° 折转）",
+      "category": "passive_reflective",
+      "geometry": {
+        "primitives": [
+          {
+            "type": "box",
+            "name": "mirror_substrate",
+            "size": [
+              4,
+              25,
+              25
+            ],
+            "material": "metal_protected_silver",
+            "note": "反射面为镀银/镀铝面"
+          },
+          {
+            "type": "box",
+            "name": "mount",
+            "size": [
+              8,
+              30,
+              30
+            ],
+            "material": "metal_anodized_black",
+            "note": "背面支架，可省略或极简化",
+            "omit_in_builder": true
+          }
+        ],
+        "simplify_note": "只保留反射面薄片与最小支架；剔除调节旋钮、杆座。",
+        "orientation": "姿态由 (in.dir, reflect.dir) 的角平分线反解，默认即 45° 绕 Y；不需要在节点里写 rotation_deg。"
+      },
+      "default_dims": {
+        "clear_aperture": 25,
+        "thickness": 4,
+        "tilt_deg": 45
+      },
+      "origin": "反射面几何中心",
+      "ports": {
+        "in": {
+          "dir": [
+            1,
+            0,
+            0
+          ],
+          "note": "入射，+X"
+        },
+        "reflect": {
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "note": "反射，90° 折转向上；绕 Y 轴 45° 倾角时可选择 ±Z 折转"
+        }
+      }
+    },
+    {
+      "id": "oap_mirror",
+      "name_en": "Off-axis parabolic mirror (OAP)",
+      "name_zh": "离轴抛物面镜",
+      "category": "passive_reflective",
+      "geometry": {
+        "primitives": [
+          {
+            "type": "paraboloid_section",
+            "name": "oap_surface",
+            "material": "metal_gold",
+            "note": "离轴抛物面，镀金；父抛物面偏轴截取"
+          },
+          {
+            "type": "box",
+            "name": "mount",
+            "size": [
+              8,
+              30,
+              30
+            ],
+            "material": "metal_anodized_black",
+            "omit_in_builder": true
+          }
+        ],
+        "simplify_note": "关键参数为「有效焦距 EFL + 离轴角(通常 90°)+ 偏轴量」；示意可近似为 90° 折转的凹面镜，焦点在 EFL 处。",
+        "handedness": {
+          "rh": "focus +X，collimated +Z（光从 -X 进、向 +Z 出）",
+          "lh": "focus +X，collimated -Z（光从 -X 进、向 -Z 出；用于两级 OAP 的下行折返）",
+          "default": "rh"
+        }
+      },
+      "default_dims": {
+        "EFL": 50,
+        "off_axis_angle_deg": 90,
+        "clear_aperture": 25
+      },
+      "origin": "镜面几何中心",
+      "ports": {
+        "focus": {
+          "dir": [
+            1,
+            0,
+            0
+          ],
+          "note": "焦点端；光沿 +X 进入/离开"
+        },
+        "collimated": {
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "note": "准直端；默认 +Z（rh）。handedness='lh' 时改为 -Z。"
+        }
+      }
+    },
+    {
+      "id": "bs_cube",
+      "name_en": "Beamsplitter cube",
+      "name_zh": "分束立方",
+      "category": "passive_splitter",
+      "geometry": {
+        "primitives": [
+          {
+            "type": "box",
+            "name": "cube",
+            "size": [
+              20,
+              20,
+              20
+            ],
+            "material": "glass_NBK7",
+            "note": "对角线为分束膜，可加半反射镀膜色"
+          },
+          {
+            "type": "box",
+            "name": "housing",
+            "size": [
+              24,
+              24,
+              24
+            ],
+            "material": "metal_anodized_black",
+            "note": "外壳四角，可省略",
+            "omit_in_builder": true
+          }
+        ],
+        "simplify_note": "透射臂直通，反射臂 90° 折转；50:50 或偏振分束由镀膜决定。",
+        "membrane_normal": [
+          0.7071,
+          0,
+          0.7071
+        ],
+        "orientation": "立方体轴对齐，分束膜法线见 membrane_normal；反射臂 +Z。"
+      },
+      "default_dims": {
+        "cube": [
+          20,
+          20,
+          20
+        ]
+      },
+      "origin": "立方体几何中心",
+      "ports": {
+        "in": {
+          "dir": [
+            1,
+            0,
+            0
+          ]
+        },
+        "transmit": {
+          "dir": [
+            1,
+            0,
+            0
+          ],
+          "note": "直通透射"
+        },
+        "reflect": {
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "note": "90° 反射臂"
+        }
+      }
+    },
+    {
+      "id": "bs_plate",
+      "name_en": "Plate beamsplitter",
+      "name_zh": "平板分束片",
+      "category": "passive_splitter",
+      "geometry": {
+        "primitives": [
+          {
+            "type": "box",
+            "name": "plate",
+            "size": [
+              25,
+              25,
+              3
+            ],
+            "material": "glass_fused_silica",
+            "note": "45° 斜置薄片，一面前表面镀分束膜"
+          }
+        ],
+        "simplify_note": "薄平板 45° 斜置，反射臂 90° 折转，透射直通；可忽略厚度。",
+        "orientation": "薄板绕 Y 倾斜 45°，反射臂 +Z。"
+      },
+      "default_dims": {
+        "size": [
+          25,
+          25
+        ],
+        "thickness": 3,
+        "tilt_deg": 45
+      },
+      "origin": "平板几何中心",
+      "ports": {
+        "in": {
+          "dir": [
+            1,
+            0,
+            0
+          ]
+        },
+        "transmit": {
+          "dir": [
+            1,
+            0,
+            0
+          ]
+        },
+        "reflect": {
+          "dir": [
+            0,
+            0,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": "dichroic_mirror",
+      "name_en": "Dichroic mirror",
+      "name_zh": "二向色镜",
+      "category": "passive_splitter",
+      "geometry": {
+        "primitives": [
+          {
+            "type": "box",
+            "name": "plate",
+            "size": [
+              25,
+              25,
+              3
+            ],
+            "material": "dichroic_coating",
+            "note": "短通/长通由镀膜决定，透射直通、反射 90° 折转"
+          },
+          {
+            "type": "torus",
+            "name": "ring",
+            "major_r": 14,
+            "minor_r": 2,
+            "material": "metal_aluminum",
+            "omit_in_builder": true
+          }
+        ],
+        "simplify_note": "透射臂 = 未偏折直通，反射臂 = 90° 折转；镀膜色：短通(反射长波)偏红、长通(反射短波)偏蓝。",
+        "orientation": "薄板绕 Y 倾斜 45°，反射臂 +Z。"
+      },
+      "default_dims": {
+        "size": [
+          25,
+          25
+        ],
+        "thickness": 3,
+        "tilt_deg": 45
+      },
+      "origin": "镜片几何中心",
+      "ports": {
+        "in": {
+          "dir": [
+            1,
+            0,
+            0
+          ]
+        },
+        "transmit": {
+          "dir": [
+            1,
+            0,
+            0
+          ]
+        },
+        "reflect": {
+          "dir": [
+            0,
+            0,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": "polarizer",
+      "name_en": "Linear polarizer",
+      "name_zh": "线偏振片",
+      "category": "passive_polarization",
+      "geometry": {
+        "primitives": [
+          {
+            "type": "cylinder",
+            "name": "polarizer_disc",
+            "r": 12.5,
+            "depth": 3,
+            "material": "glass_NBK7",
+            "note": "表面可加偏振轴刻度线"
+          },
+          {
+            "type": "torus",
+            "name": "rotary_mount",
+            "major_r": 14,
+            "minor_r": 2,
+            "material": "metal_aluminum"
+          }
+        ],
+        "simplify_note": "圆形薄片+旋转环；透光轴以一条短刻度线或双箭头标注。"
+      },
+      "default_dims": {
+        "clear_aperture": 25,
+        "thickness": 3
+      },
+      "origin": "圆片几何中心",
+      "ports": {
+        "in": {
+          "dir": [
+            1,
+            0,
+            0
+          ],
+          "note": "入射端，光沿 +X 进入"
+        },
+        "out": {
+          "dir": [
+            1,
+            0,
+            0
+          ]
+        },
+        "transmission_axis": {
+          "dir": [
+            0,
+            1,
+            0
+          ],
+          "note": "透光轴方向",
+          "kind": "axis"
+        }
+      }
+    },
+    {
+      "id": "waveplate_half",
+      "name_en": "Half-wave plate (λ/2)",
+      "name_zh": "半波片（λ/2）",
+      "category": "passive_polarization",
+      "geometry": {
+        "primitives": [
+          {
+            "type": "cylinder",
+            "name": "wp_disc",
+            "r": 12.5,
+            "depth": 3,
+            "material": "glass_fused_silica"
+          },
+          {
+            "type": "torus",
+            "name": "rotary_mount",
+            "major_r": 14,
+            "minor_r": 2,
+            "material": "metal_aluminum"
+          }
+        ],
+        "simplify_note": "圆形薄片，标注快轴(fast axis)；λ/2 旋转偏振方向。"
+      },
+      "default_dims": {
+        "clear_aperture": 25,
+        "thickness": 3
+      },
+      "origin": "圆片几何中心",
+      "ports": {
+        "in": {
+          "dir": [
+            1,
+            0,
+            0
+          ],
+          "note": "入射端，光沿 +X 进入"
+        },
+        "out": {
+          "dir": [
+            1,
+            0,
+            0
+          ]
+        },
+        "fast_axis": {
+          "dir": [
+            0,
+            1,
+            0
+          ],
+          "note": "快轴方向",
+          "kind": "axis"
+        }
+      }
+    },
+    {
+      "id": "waveplate_quarter",
+      "name_en": "Quarter-wave plate (λ/4)",
+      "name_zh": "四分之一波片（λ/4）",
+      "category": "passive_polarization",
+      "geometry": {
+        "primitives": [
+          {
+            "type": "cylinder",
+            "name": "wp_disc",
+            "r": 12.5,
+            "depth": 3,
+            "material": "glass_fused_silica"
+          },
+          {
+            "type": "torus",
+            "name": "rotary_mount",
+            "major_r": 14,
+            "minor_r": 2,
+            "material": "metal_aluminum"
+          }
+        ],
+        "simplify_note": "圆形薄片，标注快轴；λ/4 线偏↔圆偏转换。"
+      },
+      "default_dims": {
+        "clear_aperture": 25,
+        "thickness": 3
+      },
+      "origin": "圆片几何中心",
+      "ports": {
+        "in": {
+          "dir": [
+            1,
+            0,
+            0
+          ],
+          "note": "入射端，光沿 +X 进入"
+        },
+        "out": {
+          "dir": [
+            1,
+            0,
+            0
+          ]
+        },
+        "fast_axis": {
+          "dir": [
+            0,
+            1,
+            0
+          ],
+          "note": "快轴方向",
+          "kind": "axis"
+        }
+      }
+    },
+    {
+      "id": "prism_retroreflector",
+      "name_en": "Corner-cube retroreflector / prism",
+      "name_zh": "角锥棱镜 / 回射器",
+      "category": "passive_reflective",
+      "geometry": {
+        "primitives": [
+          {
+            "type": "tetrahedron_corner",
+            "name": "corner_cube",
+            "material": "glass_NBK7",
+            "note": "三个互相垂直反射面组成的角锥；入射光沿 -X 原路折回"
+          }
+        ],
+        "simplify_note": "用于延迟线/回射；光束沿入射方向反向返回（略有横向偏移）。"
+      },
+      "default_dims": {
+        "diameter": 25,
+        "height": 19
+      },
+      "origin": "棱镜底面几何中心",
+      "ports": {
+        "in": {
+          "dir": [
+            1,
+            0,
+            0
+          ]
+        },
+        "out": {
+          "dir": [
+            -1,
+            0,
+            0
+          ],
+          "note": "回射，沿入射方向反向返回"
+        }
+      }
+    },
+    {
+      "id": "objective_lens",
+      "name_en": "Microscope objective",
+      "name_zh": "显微物镜",
+      "category": "imaging",
+      "geometry": {
+        "primitives": [
+          {
+            "type": "cylinder",
+            "name": "barrel_top",
+            "r": 12,
+            "depth": 14,
+            "material": "metal_aluminum"
+          },
+          {
+            "type": "cylinder",
+            "name": "barrel_mid",
+            "r": 10,
+            "depth": 14,
+            "material": "metal_aluminum"
+          },
+          {
+            "type": "cone",
+            "name": "nose",
+            "r1": 7,
+            "r2": 2,
+            "depth": 8,
+            "material": "metal_anodized_black"
+          }
+        ],
+        "simplify_note": "阶梯圆柱+锥形鼻；锥形半角由 NA 决定(θ=asin(NA/n))，聚焦锥必须精确。"
+      },
+      "default_dims": {
+        "NA": 0.75,
+        "barrel_length": 36,
+        "nose_radius": 2
+      },
+      "origin": "镜筒上端面中心",
+      "ports": {
+        "entrance_pupil": {
+          "dir": [
+            0,
+            0,
+            -1
+          ],
+          "note": "入瞳，光沿 -Z 进入"
+        },
+        "nose": {
+          "dir": [
+            0,
+            0,
+            -1
+          ],
+          "note": "前鼻出射端朝向样品，沿 -Z"
+        }
+      }
+    },
+    {
+      "id": "sample_stage",
+      "name_en": "Sample stage",
+      "name_zh": "样品台",
+      "category": "support",
+      "geometry": {
+        "primitives": [
+          {
+            "type": "box",
+            "name": "stage_top",
+            "size": [
+              60,
+              60,
+              6
+            ],
+            "material": "metal_aluminum",
+            "note": "承载面，法向 +Z"
+          },
+          {
+            "type": "box",
+            "name": "sample",
+            "size": [
+              10,
+              10,
+              1
+            ],
+            "material": "sample_material",
+            "note": "样品薄片，置于承载面中心"
+          }
+        ],
+        "simplify_note": "平台+样品薄片；可加三轴平移台示意，但仅保留台面避免杂乱。"
+      },
+      "default_dims": {
+        "top": [
+          60,
+          60,
+          6
+        ],
+        "sample": [
+          10,
+          10,
+          1
+        ]
+      },
+      "origin": "承载面中心（样品底面）",
+      "ports": {
+        "sample_plane": {
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "note": "承载面法向 +Z",
+          "kind": "normal"
+        }
+      }
+    },
+    {
+      "id": "detector_photodiode",
+      "name_en": "Photodetector / photodiode",
+      "name_zh": "光电探测器",
+      "category": "detector",
+      "geometry": {
+        "primitives": [
+          {
+            "type": "cylinder",
+            "name": "body",
+            "r": 12,
+            "depth": 40,
+            "material": "metal_anodized_black",
+            "offset": [
+              30.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "type": "cone",
+            "name": "nose",
+            "r1": 12,
+            "r2": 6,
+            "depth": 10,
+            "material": "metal_aluminum",
+            "offset": [
+              5.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "type": "box",
+            "name": "active_window",
+            "size": [
+              4,
+              10,
+              10
+            ],
+            "material": "window_red",
+            "note": "光敏面，朝向入射光束"
+          }
+        ],
+        "simplify_note": "圆柱+锥形鼻+光敏窗；光敏窗朝向入射光。"
+      },
+      "default_dims": {
+        "body_diameter": 24,
+        "length": 40,
+        "active_area": 10
+      },
+      "origin": "光敏面中心",
+      "ports": {
+        "in": {
+          "dir": [
+            1,
+            0,
+            0
+          ],
+          "note": "光束沿 +X 进入光敏面"
+        },
+        "gate": {
+          "dir": [
+            0,
+            1,
+            0
+          ],
+          "note": "平衡/门控参考输入（可选）"
+        }
+      }
+    },
+    {
+      "id": "camera_ccd",
+      "name_en": "CCD / CMOS camera",
+      "name_zh": "CCD / 相机",
+      "category": "detector",
+      "geometry": {
+        "primitives": [
+          {
+            "type": "box",
+            "name": "body",
+            "size": [
+              40,
+              40,
+              30
+            ],
+            "material": "metal_anodized_black",
+            "offset": [
+              22.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "type": "cylinder",
+            "name": "mount_port",
+            "r": 10,
+            "depth": 6,
+            "material": "metal_aluminum",
+            "note": "C-mount 口，朝向光束",
+            "offset": [
+              4.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "simplify_note": "盒体+镜头接口；省略镜头本体时用短筒表示。"
+      },
+      "default_dims": {
+        "body": [
+          40,
+          40,
+          30
+        ],
+        "sensor": 12
+      },
+      "origin": "盒体几何中心",
+      "ports": {
+        "in": {
+          "dir": [
+            1,
+            0,
+            0
+          ],
+          "note": "光沿 +X 进入感光面"
+        }
+      }
+    },
+    {
+      "id": "spectrometer",
+      "name_en": "Spectrometer / spectrograph",
+      "name_zh": "光谱仪",
+      "category": "detector",
+      "geometry": {
+        "primitives": [
+          {
+            "type": "box",
+            "name": "body",
+            "size": [
+              60,
+              40,
+              30
+            ],
+            "material": "metal_anodized_black",
+            "offset": [
+              32.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "type": "box",
+            "name": "slit",
+            "size": [
+              2,
+              8,
+              8
+            ],
+            "material": "glass_NBK7",
+            "note": "入射狭缝，位于 +X 面",
+            "offset": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "simplify_note": "盒体+入射狭缝；内部光栅/探测器不需画出，仅标注入射狭缝与光纤/空间入口。"
+      },
+      "default_dims": {
+        "body": [
+          60,
+          40,
+          30
+        ],
+        "slit": [
+          2,
+          8,
+          8
+        ]
+      },
+      "origin": "入射狭缝中心",
+      "ports": {
+        "in": {
+          "dir": [
+            1,
+            0,
+            0
+          ],
+          "note": "光沿 +X 进入狭缝"
+        }
+      }
+    },
+    {
+      "id": "beam_dump",
+      "name_en": "Beam dump / beam trap",
+      "name_zh": "光束挡块 / 陷阱",
+      "category": "support",
+      "geometry": {
+        "primitives": [
+          {
+            "type": "box",
+            "name": "dump",
+            "size": [
+              10,
+              10,
+              20
+            ],
+            "material": "metal_anodized_black",
+            "note": "黑色吸收体，斜面朝向入射光束"
+          }
+        ],
+        "simplify_note": "黑色小方块，吸收/拦截多余光束。"
+      },
+      "default_dims": {
+        "size": [
+          10,
+          10,
+          20
+        ]
+      },
+      "origin": "几何中心",
+      "ports": {
+        "in": {
+          "dir": [
+            1,
+            0,
+            0
+          ],
+          "note": "被拦截光束沿 +X 到达"
+        }
+      }
+    },
+    {
+      "id": "delay_line",
+      "name_en": "Optical delay line (two-mirror trombone)",
+      "name_zh": "光学延迟线（双镜折返式）",
+      "category": "support",
+      "geometry": {
+        "primitives": [
+          {
+            "type": "box",
+            "name": "fold_mirror_1",
+            "material": "metal_protected_silver",
+            "note": "固定折转镜"
+          },
+          {
+            "type": "box",
+            "name": "fold_mirror_2",
+            "material": "metal_protected_silver",
+            "note": "可动折转镜"
+          },
+          {
+            "type": "box",
+            "name": "retroreflector",
+            "material": "metal_aluminum",
+            "note": "角锥/回射器，位于可动载台"
+          },
+          {
+            "type": "cylinder",
+            "name": "rail",
+            "r": 2,
+            "depth": 40,
+            "material": "metal_anodized_black",
+            "note": "平移导轨，标注行程箭头"
+          }
+        ],
+        "simplify_note": "两片 45° 折转镜把光束横向平移后继续同向传播，载台沿导轨平移改变光程；不要画成回射器（回射器见 prism_retroreflector）。"
+      },
+      "default_dims": {
+        "travel": 40,
+        "lateral_shift": 60,
+        "leg": 30
+      },
+      "origin": "固定折转镜处",
+      "ports": {
+        "in": {
+          "dir": [
+            1,
+            0,
+            0
+          ],
+          "note": "入射，+X"
+        },
+        "out": {
+          "dir": [
+            1,
+            0,
+            0
+          ],
+          "note": "出射仍为 +X，横向平移 lateral_shift（默认 +Y 60 mm）"
+        },
+        "travel_axis": {
+          "dir": [
+            1,
+            0,
+            0
+          ],
+          "kind": "axis",
+          "note": "扫描方向，用于画行程箭头"
+        }
+      }
+    },
+    {
+      "id": "thz_emitter_pca",
+      "name_en": "Photoconductive antenna (THz emitter)",
+      "name_zh": "光电导天线（太赫兹发射器）",
+      "category": "source",
+      "geometry": {
+        "primitives": [
+          {
+            "type": "box",
+            "name": "chip",
+            "size": [
+              6,
+              6,
+              0.5
+            ],
+            "material": "semiconductor_gaas",
+            "note": "PCA 芯片，金电极间隙在 +X 面"
+          },
+          {
+            "type": "hemisphere",
+            "name": "si_lens",
+            "r": 3,
+            "material": "glass_Si",
+            "note": "Si 半球透镜，出射面"
+          }
+        ],
+        "simplify_note": "只保留芯片 + Si 超半球透镜 + 电极间隙；剔除同轴接头、偏置电路。"
+      },
+      "default_dims": {
+        "chip": [
+          6,
+          6,
+          0.5
+        ],
+        "lens_r": 3,
+        "gap_um": 10
+      },
+      "origin": "电极间隙中心（THz 出射点）",
+      "ports": {
+        "in": {
+          "dir": [
+            1,
+            0,
+            0
+          ],
+          "note": "800 nm 泵浦沿 +X 入射"
+        },
+        "out": {
+          "dir": [
+            1,
+            0,
+            0
+          ],
+          "note": "THz 沿 +X 出射（透射式）"
+        }
+      }
+    },
+    {
+      "id": "znte_crystal",
+      "name_en": "ZnTe electro-optic crystal",
+      "name_zh": "ZnTe 电光晶体",
+      "category": "crystal",
+      "geometry": {
+        "primitives": [
+          {
+            "type": "box",
+            "name": "crystal",
+            "size": [
+              2,
+              10,
+              10
+            ],
+            "material": "crystal_znte",
+            "note": "厚度沿光轴；<110> 面切割"
+          },
+          {
+            "type": "box",
+            "name": "holder",
+            "size": [
+              4,
+              16,
+              16
+            ],
+            "material": "metal_anodized_black",
+            "note": "可省略",
+            "omit_in_builder": true
+          }
+        ],
+        "simplify_note": "薄片 + 最小夹持；不画切割角与镀膜。"
+      },
+      "default_dims": {
+        "thickness": 2,
+        "aperture": 10,
+        "cut": "<110>"
+      },
+      "origin": "晶体通光中心",
+      "ports": {
+        "in": {
+          "dir": [
+            1,
+            0,
+            0
+          ]
+        },
+        "out": {
+          "dir": [
+            1,
+            0,
+            0
+          ]
+        },
+        "probe": {
+          "dir": [
+            1,
+            0,
+            0
+          ],
+          "note": "探测光同轴穿过（共线取样）"
+        }
+      }
+    },
+    {
+      "id": "thz_lens",
+      "name_en": "THz lens (TPX / HDPE)",
+      "name_zh": "太赫兹透镜（TPX / HDPE）",
+      "category": "passive_refractive",
+      "geometry": {
+        "primitives": [
+          {
+            "type": "cylinder",
+            "name": "lens_body",
+            "r": 25,
+            "depth": 6,
+            "material": "polymer_tpx",
+            "note": "厚 6 mm 的平凸/双凸塑料透镜"
+          }
+        ],
+        "simplify_note": "半透明乳白圆盘即可，不必建曲面；边缘加 0.3 mm 倒角。"
+      },
+      "default_dims": {
+        "clear_aperture": 50,
+        "thickness": 6,
+        "focal_length": 50
+      },
+      "origin": "透镜中心",
+      "ports": {
+        "in": {
+          "dir": [
+            1,
+            0,
+            0
+          ]
+        },
+        "out": {
+          "dir": [
+            1,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "thz_filter",
+      "name_en": "THz low-pass filter (Si / black polyethylene)",
+      "name_zh": "太赫兹低通滤片（Si / 黑聚乙烯）",
+      "category": "passive_refractive",
+      "geometry": {
+        "primitives": [
+          {
+            "type": "cylinder",
+            "name": "wafer",
+            "r": 12.5,
+            "depth": 1,
+            "material": "semiconductor_si_hr",
+            "note": "高阻硅片，挡 800 nm 泵浦"
+          },
+          {
+            "type": "torus",
+            "name": "ring",
+            "major_r": 14,
+            "minor_r": 1.5,
+            "material": "metal_aluminum"
+          }
+        ],
+        "simplify_note": "薄片 + 压环；硅片用深灰半透明，黑聚乙烯用哑光黑。"
+      },
+      "default_dims": {
+        "clear_aperture": 25,
+        "thickness": 1
+      },
+      "origin": "滤片中心",
+      "ports": {
+        "in": {
+          "dir": [
+            1,
+            0,
+            0
+          ]
+        },
+        "out": {
+          "dir": [
+            1,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "wire_grid_polarizer",
+      "name_en": "Wire-grid THz polarizer",
+      "name_zh": "太赫兹线栅偏振器",
+      "category": "passive_polarization",
+      "geometry": {
+        "primitives": [
+          {
+            "type": "cylinder",
+            "name": "frame",
+            "r": 15,
+            "depth": 3,
+            "material": "metal_aluminum",
+            "note": "环框"
+          },
+          {
+            "type": "wire_array",
+            "name": "wires",
+            "count": 60,
+            "pitch": 0.5,
+            "material": "metal_gold",
+            "note": "沿 transmission_axis 的细线阵列"
+          }
+        ],
+        "simplify_note": "环框 + 单向细线阵列（8–10 根即可示意），标注透光轴。"
+      },
+      "default_dims": {
+        "clear_aperture": 25,
+        "wire_pitch_um": 10
+      },
+      "origin": "圆片中心",
+      "ports": {
+        "in": {
+          "dir": [
+            1,
+            0,
+            0
+          ]
+        },
+        "out": {
+          "dir": [
+            1,
+            0,
+            0
+          ]
+        },
+        "transmission_axis": {
+          "dir": [
+            0,
+            1,
+            0
+          ],
+          "kind": "axis",
+          "note": "透光轴（垂直于金属线）"
+        }
+      }
+    },
+    {
+      "id": "multilayer_sample",
+      "name_en": "Multilayer thin-film sample",
+      "name_zh": "多层膜样品（衬底 + 镀膜堆叠）",
+      "category": "support",
+      "geometry": {
+        "primitives": [
+          {
+            "type": "layer_stack",
+            "name": "stack",
+            "material": "layer_list",
+            "note": "按 layers 顺序自下而上堆叠；每层用独立材质"
+          }
+        ],
+        "simplify_note": "只画各层侧面 + 顶面，不画晶粒/表面粗糙度；厚度可用 display_thickness 放大，但必须图注 not to scale。"
+      },
+      "default_dims": {
+        "footprint": [
+          10,
+          10
+        ],
+        "layer_count": 3
+      },
+      "origin": "样品底面中心（衬底底面）",
+      "layers": [
+        {
+          "material": "glass_fused_silica",
+          "real_thickness_nm": 500000,
+          "display_thickness": 2.4,
+          "role": "substrate"
+        },
+        {
+          "material": "metal_gold",
+          "real_thickness_nm": 30,
+          "display_thickness": 0.35,
+          "role": "back mirror"
+        },
+        {
+          "material": "film_poly_linbo3",
+          "real_thickness_nm": 60,
+          "display_thickness": 0.55,
+          "role": "active chi2 film"
+        }
+      ],
+      "thickness_to_scale": false,
+      "ports": {
+        "sample_plane": {
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "normal",
+          "note": "承载面法向 +Z"
+        }
+      }
+    },
+    {
+      "id": "pinhole",
+      "name_en": "Pinhole / spatial filter aperture",
+      "name_zh": "针孔 / 空间滤波光阑",
+      "category": "support",
+      "geometry": {
+        "primitives": [
+          {
+            "type": "annulus",
+            "name": "plate",
+            "r_out": 12.5,
+            "r_in": 0.5,
+            "depth": 0.2,
+            "material": "metal_anodized_black",
+            "note": "薄片中心开孔"
+          }
+        ],
+        "simplify_note": "黑色薄环即可；孔半径按共焦针孔 1 AU 取值。"
+      },
+      "default_dims": {
+        "clear_aperture": 25,
+        "hole_diameter_um": 50
+      },
+      "origin": "孔中心",
+      "ports": {
+        "in": {
+          "dir": [
+            1,
+            0,
+            0
+          ]
+        },
+        "out": {
+          "dir": [
+            1,
+            0,
+            0
+          ]
+        }
+      }
+    }
+  ]
+}

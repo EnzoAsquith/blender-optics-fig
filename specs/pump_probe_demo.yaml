@@ -1,0 +1,40 @@
+# 纯拓扑驱动端到端示例（A1b 验收用例：完全不依赖手工 .blend，从拓扑求解→3D构建→渲染→标注→B1+B2门禁）
+id: pump_probe_demo
+title: "Reflective Pump-Probe Spectroscopy (Topology-Driven)"
+description: "反射式泵浦-探测光路（800 nm 泵浦 + 400 nm SHG 探测，经二向色镜合束与物镜共线聚焦）"
+
+source:
+  mode: topology
+  template: reflective_pump_probe
+  lod: schematic
+  table: true
+  posts: true
+
+scene:
+  engine: BLENDER_EEVEE
+  samples: 16
+  seed: 42
+  resolution: [1400, 933]
+  view_transform: Standard
+  transparent_bg: false
+
+camera:
+  azimuth_deg: -32.0
+  elevation_deg: 28.0
+  auto_fit: true
+  margin: 0.08
+
+annotation:
+  labels: "pump_probe_labels.yaml"
+  width_mm: 174.0
+  font_pt: 6.2
+  dpi: 300
+
+output:
+  dir: "out/fig_pump_probe_demo"
+  stem: "pump_probe_174mm"
+  formats: ["png", "pdf", "svg"]
+
+checks:
+  physics: true
+  visual: true

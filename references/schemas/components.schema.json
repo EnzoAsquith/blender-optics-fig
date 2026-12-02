@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/optics/components.schema.json",
+  "title": "Optical component spec",
+  "type": "object",
+  "required": ["meta", "components"],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": ["schema_version", "units", "port_convention"],
+      "properties": {
+        "schema_version": {"type": "string"},
+        "units": {"const": "mm"},
+        "port_convention": {"type": "object"},
+        "material_hints": {"type": "object"}
+      },
+      "additionalProperties": true
+    },
+    "components": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/component"}
+    }
+  },
+  "$defs": {
+    "vec3": {
+      "type": "array",
+      "items": {"type": "number"},
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "port": {
+      "type": "object",
+      "required": ["dir"],
+      "properties": {
+        "dir": {"$ref": "#/$defs/vec3"},
+        "kind": {"enum": ["propagation", "normal", "axis"]},
+        "note": {"type": "string"}
+      },
+      "additionalProperties": true
+    },
+    "primitive": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": {"type": "string"},
+        "name": {"type": "string"},
+        "material": {"type": "string"},
+        "offset": {"$ref": "#/$defs/vec3"},
+        "omit_in_builder": {"type": "boolean"}
+      },
+      "additionalProperties": true
+    },
+    "component": {
+      "type": "object",
+      "required": ["id", "name_en", "name_zh", "category", "geometry",
+                   "default_dims", "origin", "ports"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z0-9_]+$"},
+        "name_en": {"type": "string"},
+        "name_zh": {"type": "string"},
+        "category": {"type": "string"},
+        "geometry": {
+          "type": "object",
+          "required": ["primitives"],
+          "properties": {
+            "primitives": {
+              "type": "array",
+              "minItems": 1,
+              "items": {"$ref": "#/$defs/primitive"}
+            }
+          },
+          "additionalProperties": true
+        },
+        "default_dims": {"type": "object"},
+        "origin": {"type": "string"},
+        "ports": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {"$ref": "#/$defs/port"}
+        },
+        "layers": {"type": "array"},
+        "thickness_to_scale": {"type": "boolean"}
+      },
+      "additionalProperties": true
+    }
+  }
+}

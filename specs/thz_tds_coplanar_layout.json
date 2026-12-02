@@ -1,0 +1,1748 @@
+{
+  "template": "thz_tds_coplanar_eo",
+  "feasible": true,
+  "units": "mm",
+  "beam_height_z_mm": 78.0,
+  "nodes": [
+    {
+      "id": "Laser",
+      "component": "laser_source",
+      "role": "Ti:sapphire amplifier (800 nm, 40 fs, 1 kHz)",
+      "placed": true,
+      "position": [
+        -90.0,
+        265.0,
+        78.0
+      ],
+      "aabb": [
+        [
+          -154.0,
+          233.0,
+          40.0
+        ],
+        [
+          -26.0,
+          297.0,
+          116.0
+        ]
+      ],
+      "ports": {
+        "out": {
+          "pos": [
+            -90.0,
+            265.0,
+            78.0
+          ],
+          "dir": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "kind": "propagation"
+        }
+      },
+      "label_n": 1,
+      "body_center": [
+        -26.0,
+        265.0,
+        68.0
+      ],
+      "body_size": [
+        128.0,
+        64.0,
+        76.0
+      ]
+    },
+    {
+      "id": "M0",
+      "component": "mirror_flat_45",
+      "role": "Steering mirror",
+      "placed": true,
+      "position": [
+        -235.0,
+        265.0,
+        78.0
+      ],
+      "aabb": [
+        [
+          -247.0,
+          253.0,
+          63.0
+        ],
+        [
+          -223.0,
+          277.0,
+          93.0
+        ]
+      ],
+      "ports": {
+        "in": {
+          "pos": [
+            -235.0,
+            265.0,
+            78.0
+          ],
+          "dir": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "kind": "propagation"
+        },
+        "reflect": {
+          "pos": [
+            -235.0,
+            265.0,
+            78.0
+          ],
+          "dir": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "kind": "propagation"
+        }
+      },
+      "label_n": 3,
+      "normal": [
+        1.0,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "id": "BS",
+      "component": "bs_plate",
+      "role": "Beam splitter (90:10)",
+      "placed": true,
+      "position": [
+        -235.0,
+        105.0,
+        78.0
+      ],
+      "aabb": [
+        [
+          -249.0,
+          91.0,
+          62.0
+        ],
+        [
+          -221.0,
+          119.0,
+          94.0
+        ]
+      ],
+      "ports": {
+        "in": {
+          "pos": [
+            -235.0,
+            105.0,
+            78.0
+          ],
+          "dir": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "kind": "propagation"
+        },
+        "transmit": {
+          "pos": [
+            -235.0,
+            105.0,
+            78.0
+          ],
+          "dir": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "kind": "propagation"
+        },
+        "reflect": {
+          "pos": [
+            -235.0,
+            105.0,
+            78.0
+          ],
+          "dir": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "kind": "propagation"
+        }
+      },
+      "label_n": 2,
+      "normal": [
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "id": "M_d1",
+      "component": "mirror_flat_45",
+      "role": "Delay pick-off mirror",
+      "placed": true,
+      "position": [
+        -106.0,
+        105.0,
+        78.0
+      ],
+      "aabb": [
+        [
+          -116.0,
+          95.0,
+          64.0
+        ],
+        [
+          -96.0,
+          115.0,
+          92.0
+        ]
+      ],
+      "ports": {
+        "in": {
+          "pos": [
+            -106.0,
+            105.0,
+            78.0
+          ],
+          "dir": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "kind": "propagation"
+        },
+        "reflect": {
+          "pos": [
+            -106.0,
+            105.0,
+            78.0
+          ],
+          "dir": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "kind": "propagation"
+        }
+      },
+      "normal": [
+        -1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "id": "DL_M1",
+      "component": "mirror_flat_45",
+      "role": "Motorised delay stage (retro mirror 1)",
+      "placed": true,
+      "position": [
+        -106.0,
+        176.0,
+        78.0
+      ],
+      "aabb": [
+        [
+          -116.0,
+          166.0,
+          64.0
+        ],
+        [
+          -96.0,
+          186.0,
+          92.0
+        ]
+      ],
+      "ports": {
+        "in": {
+          "pos": [
+            -106.0,
+            176.0,
+            78.0
+          ],
+          "dir": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "kind": "propagation"
+        },
+        "reflect": {
+          "pos": [
+            -106.0,
+            176.0,
+            78.0
+          ],
+          "dir": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "kind": "propagation"
+        }
+      },
+      "label_n": 11,
+      "normal": [
+        1.0,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "id": "DL_M2",
+      "component": "mirror_flat_45",
+      "role": "Motorised delay stage (retro mirror 2)",
+      "placed": true,
+      "position": [
+        -44.0,
+        176.0,
+        78.0
+      ],
+      "aabb": [
+        [
+          -54.0,
+          166.0,
+          64.0
+        ],
+        [
+          -34.0,
+          186.0,
+          92.0
+        ]
+      ],
+      "ports": {
+        "in": {
+          "pos": [
+            -44.0,
+            176.0,
+            78.0
+          ],
+          "dir": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "kind": "propagation"
+        },
+        "reflect": {
+          "pos": [
+            -44.0,
+            176.0,
+            78.0
+          ],
+          "dir": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "kind": "propagation"
+        }
+      },
+      "normal": [
+        -1.0,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "id": "M_d2",
+      "component": "mirror_flat_45",
+      "role": "Delay return mirror",
+      "placed": true,
+      "position": [
+        -44.0,
+        105.0,
+        78.0
+      ],
+      "aabb": [
+        [
+          -54.0,
+          95.0,
+          64.0
+        ],
+        [
+          -34.0,
+          115.0,
+          92.0
+        ]
+      ],
+      "ports": {
+        "in": {
+          "pos": [
+            -44.0,
+            105.0,
+            78.0
+          ],
+          "dir": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "kind": "propagation"
+        },
+        "reflect": {
+          "pos": [
+            -44.0,
+            105.0,
+            78.0
+          ],
+          "dir": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "kind": "propagation"
+        }
+      },
+      "normal": [
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "id": "M1",
+      "component": "mirror_flat_45",
+      "role": "Pump steering mirror 1",
+      "placed": true,
+      "position": [
+        -235.0,
+        10.0,
+        78.0
+      ],
+      "aabb": [
+        [
+          -247.0,
+          -2.0,
+          63.0
+        ],
+        [
+          -223.0,
+          22.0,
+          93.0
+        ]
+      ],
+      "ports": {
+        "in": {
+          "pos": [
+            -235.0,
+            10.0,
+            78.0
+          ],
+          "dir": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "kind": "propagation"
+        },
+        "reflect": {
+          "pos": [
+            -235.0,
+            10.0,
+            78.0
+          ],
+          "dir": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "kind": "propagation"
+        }
+      },
+      "label_n": 3,
+      "normal": [
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "id": "L1",
+      "component": "lens_biconvex",
+      "role": "Pump lens 1",
+      "placed": true,
+      "position": [
+        -155.0,
+        10.0,
+        78.0
+      ],
+      "aabb": [
+        [
+          -161.0,
+          -6.0,
+          62.0
+        ],
+        [
+          -149.0,
+          26.0,
+          94.0
+        ]
+      ],
+      "ports": {
+        "in": {
+          "pos": [
+            -155.0,
+            10.0,
+            78.0
+          ],
+          "dir": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "kind": "propagation"
+        },
+        "out": {
+          "pos": [
+            -155.0,
+            10.0,
+            78.0
+          ],
+          "dir": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "kind": "propagation"
+        }
+      },
+      "label_n": 4
+    },
+    {
+      "id": "M2",
+      "component": "mirror_flat_45",
+      "role": "Pump mirror 2",
+      "placed": true,
+      "position": [
+        -82.0,
+        10.0,
+        78.0
+      ],
+      "aabb": [
+        [
+          -94.0,
+          -2.0,
+          63.0
+        ],
+        [
+          -70.0,
+          22.0,
+          93.0
+        ]
+      ],
+      "ports": {
+        "in": {
+          "pos": [
+            -82.0,
+            10.0,
+            78.0
+          ],
+          "dir": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "kind": "propagation"
+        },
+        "reflect": {
+          "pos": [
+            -82.0,
+            10.0,
+            78.0
+          ],
+          "dir": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "kind": "propagation"
+        }
+      },
+      "label_n": 3,
+      "normal": [
+        -1.0,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "id": "M3",
+      "component": "mirror_flat_45",
+      "role": "Pump mirror 3",
+      "placed": true,
+      "position": [
+        -82.0,
+        -75.0,
+        78.0
+      ],
+      "aabb": [
+        [
+          -94.0,
+          -87.0,
+          63.0
+        ],
+        [
+          -70.0,
+          -63.0,
+          93.0
+        ]
+      ],
+      "ports": {
+        "in": {
+          "pos": [
+            -82.0,
+            -75.0,
+            78.0
+          ],
+          "dir": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "kind": "propagation"
+        },
+        "reflect": {
+          "pos": [
+            -82.0,
+            -75.0,
+            78.0
+          ],
+          "dir": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "kind": "propagation"
+        }
+      },
+      "label_n": 3,
+      "normal": [
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "id": "L2",
+      "component": "lens_biconvex",
+      "role": "Pump focusing lens 2",
+      "placed": true,
+      "position": [
+        -14.0,
+        -75.0,
+        78.0
+      ],
+      "aabb": [
+        [
+          -20.0,
+          -91.0,
+          62.0
+        ],
+        [
+          -8.0,
+          -59.0,
+          94.0
+        ]
+      ],
+      "ports": {
+        "in": {
+          "pos": [
+            -14.0,
+            -75.0,
+            78.0
+          ],
+          "dir": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "kind": "propagation"
+        },
+        "out": {
+          "pos": [
+            -14.0,
+            -75.0,
+            78.0
+          ],
+          "dir": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "kind": "propagation"
+        }
+      },
+      "label_n": 4
+    },
+    {
+      "id": "Sample",
+      "component": "multilayer_sample",
+      "role": "Sample: sputtered poly-LN",
+      "placed": true,
+      "position": [
+        46.0,
+        -75.0,
+        78.0
+      ],
+      "aabb": [
+        [
+          42.0,
+          -90.0,
+          63.0
+        ],
+        [
+          50.0,
+          -60.0,
+          93.0
+        ]
+      ],
+      "ports": {
+        "in": {
+          "pos": [
+            46.0,
+            -75.0,
+            78.0
+          ],
+          "dir": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "kind": "propagation"
+        },
+        "out": {
+          "pos": [
+            46.0,
+            -75.0,
+            78.0
+          ],
+          "dir": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "kind": "propagation"
+        },
+        "sample_plane": {
+          "pos": [
+            46.0,
+            -75.0,
+            78.0
+          ],
+          "dir": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "kind": "normal"
+        }
+      },
+      "label_n": 5
+    },
+    {
+      "id": "OAP1",
+      "component": "oap_mirror",
+      "role": "Off-axis parabolic mirror 1 (gold)",
+      "placed": true,
+      "position": [
+        100.0,
+        -75.0,
+        78.0
+      ],
+      "aabb": [
+        [
+          78.0,
+          -97.0,
+          52.0
+        ],
+        [
+          122.0,
+          -53.0,
+          104.0
+        ]
+      ],
+      "ports": {
+        "focus": {
+          "pos": [
+            100.0,
+            -75.0,
+            78.0
+          ],
+          "dir": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "kind": "propagation"
+        },
+        "collimated": {
+          "pos": [
+            100.0,
+            -75.0,
+            78.0
+          ],
+          "dir": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "kind": "propagation"
+        }
+      },
+      "label_n": 6,
+      "normal": [
+        -1.0,
+        1.0,
+        0.0
+      ],
+      "has_hole": false
+    },
+    {
+      "id": "OAP2",
+      "component": "oap_mirror",
+      "role": "Off-axis parabolic mirror 2 (with central hole)",
+      "placed": true,
+      "position": [
+        100.0,
+        105.0,
+        78.0
+      ],
+      "aabb": [
+        [
+          78.0,
+          83.0,
+          52.0
+        ],
+        [
+          122.0,
+          127.0,
+          104.0
+        ]
+      ],
+      "ports": {
+        "collimated": {
+          "pos": [
+            100.0,
+            105.0,
+            78.0
+          ],
+          "dir": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "kind": "propagation"
+        },
+        "focus": {
+          "pos": [
+            100.0,
+            105.0,
+            78.0
+          ],
+          "dir": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "kind": "propagation"
+        },
+        "hole_in": {
+          "pos": [
+            100.0,
+            105.0,
+            78.0
+          ],
+          "dir": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "kind": "propagation"
+        },
+        "hole_out": {
+          "pos": [
+            100.0,
+            105.0,
+            78.0
+          ],
+          "dir": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "kind": "propagation"
+        }
+      },
+      "label_n": 6,
+      "normal": [
+        1.0,
+        -1.0,
+        0.0
+      ],
+      "has_hole": true
+    },
+    {
+      "id": "ZnTe",
+      "component": "znte_crystal",
+      "role": "ZnTe crystal (EO sampling)",
+      "placed": true,
+      "position": [
+        154.0,
+        105.0,
+        78.0
+      ],
+      "aabb": [
+        [
+          150.0,
+          93.0,
+          66.0
+        ],
+        [
+          158.0,
+          117.0,
+          90.0
+        ]
+      ],
+      "ports": {
+        "in": {
+          "pos": [
+            154.0,
+            105.0,
+            78.0
+          ],
+          "dir": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "kind": "propagation"
+        },
+        "probe": {
+          "pos": [
+            154.0,
+            105.0,
+            78.0
+          ],
+          "dir": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "kind": "propagation"
+        },
+        "out": {
+          "pos": [
+            154.0,
+            105.0,
+            78.0
+          ],
+          "dir": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "kind": "propagation"
+        }
+      },
+      "label_n": 7
+    },
+    {
+      "id": "QWP",
+      "component": "waveplate_quarter",
+      "role": "Quarter-wave plate (QWP)",
+      "placed": true,
+      "position": [
+        202.0,
+        105.0,
+        78.0
+      ],
+      "aabb": [
+        [
+          198.0,
+          91.0,
+          64.0
+        ],
+        [
+          206.0,
+          119.0,
+          92.0
+        ]
+      ],
+      "ports": {
+        "in": {
+          "pos": [
+            202.0,
+            105.0,
+            78.0
+          ],
+          "dir": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "kind": "propagation"
+        },
+        "out": {
+          "pos": [
+            202.0,
+            105.0,
+            78.0
+          ],
+          "dir": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "kind": "propagation"
+        }
+      },
+      "label_n": 8
+    },
+    {
+      "id": "WP",
+      "component": "polarizer",
+      "role": "Wollaston prism",
+      "placed": true,
+      "position": [
+        248.0,
+        105.0,
+        78.0
+      ],
+      "aabb": [
+        [
+          236.0,
+          93.0,
+          66.0
+        ],
+        [
+          260.0,
+          117.0,
+          90.0
+        ]
+      ],
+      "ports": {
+        "in": {
+          "pos": [
+            248.0,
+            105.0,
+            78.0
+          ],
+          "dir": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "kind": "propagation"
+        },
+        "out_s": {
+          "pos": [
+            248.0,
+            105.0,
+            78.0
+          ],
+          "dir": [
+            0.976296,
+            0.21644,
+            0.0
+          ],
+          "kind": "propagation"
+        },
+        "out_p": {
+          "pos": [
+            248.0,
+            105.0,
+            78.0
+          ],
+          "dir": [
+            0.976296,
+            -0.21644,
+            0.0
+          ],
+          "kind": "propagation"
+        }
+      },
+      "label_n": 9
+    },
+    {
+      "id": "PD",
+      "component": "detector_photodiode",
+      "role": "Balanced photodiodes",
+      "placed": true,
+      "position": [
+        342.0,
+        105.0,
+        78.0
+      ],
+      "aabb": [
+        [
+          324.0,
+          73.0,
+          56.0
+        ],
+        [
+          360.0,
+          137.0,
+          100.0
+        ]
+      ],
+      "ports": {
+        "in_s": {
+          "pos": [
+            324.0,
+            121.849,
+            78.0
+          ],
+          "dir": [
+            0.976296,
+            0.21644,
+            0.0
+          ],
+          "kind": "propagation"
+        },
+        "in_p": {
+          "pos": [
+            324.0,
+            88.151,
+            78.0
+          ],
+          "dir": [
+            0.976296,
+            -0.21644,
+            0.0
+          ],
+          "kind": "propagation"
+        }
+      },
+      "label_n": 10
+    }
+  ],
+  "beams": [
+    {
+      "id": "b_laser_m0",
+      "from": "Laser",
+      "from_port": "out",
+      "to": "M0",
+      "to_port": "in",
+      "from_pos": [
+        -90.0,
+        265.0,
+        78.0
+      ],
+      "to_pos": [
+        -235.0,
+        265.0,
+        78.0
+      ],
+      "dir": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "length": 145.0,
+      "band": "NIR",
+      "wavelength_nm": 800,
+      "radius_from_mm": 1.65,
+      "radius_to_mm": 1.65,
+      "radius_mm": 1.65,
+      "color_hex": "#D81E0E"
+    },
+    {
+      "id": "b_m0_bs",
+      "from": "M0",
+      "from_port": "reflect",
+      "to": "BS",
+      "to_port": "in",
+      "from_pos": [
+        -235.0,
+        265.0,
+        78.0
+      ],
+      "to_pos": [
+        -235.0,
+        105.0,
+        78.0
+      ],
+      "dir": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "length": 160.0,
+      "band": "NIR",
+      "wavelength_nm": 800,
+      "radius_from_mm": 1.65,
+      "radius_to_mm": 1.65,
+      "radius_mm": 1.65,
+      "color_hex": "#D81E0E"
+    },
+    {
+      "id": "b_bs_m1",
+      "from": "BS",
+      "from_port": "transmit",
+      "to": "M1",
+      "to_port": "in",
+      "from_pos": [
+        -235.0,
+        105.0,
+        78.0
+      ],
+      "to_pos": [
+        -235.0,
+        10.0,
+        78.0
+      ],
+      "dir": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "length": 95.0,
+      "band": "NIR",
+      "wavelength_nm": 800,
+      "radius_from_mm": 1.65,
+      "radius_to_mm": 1.65,
+      "radius_mm": 1.65,
+      "power": 0.9,
+      "color_hex": "#D81E0E",
+      "note": "Pump arm"
+    },
+    {
+      "id": "b_m1_l1",
+      "from": "M1",
+      "from_port": "reflect",
+      "to": "L1",
+      "to_port": "in",
+      "from_pos": [
+        -235.0,
+        10.0,
+        78.0
+      ],
+      "to_pos": [
+        -155.0,
+        10.0,
+        78.0
+      ],
+      "dir": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "length": 80.0,
+      "band": "NIR",
+      "wavelength_nm": 800,
+      "radius_from_mm": 1.65,
+      "radius_to_mm": 1.65,
+      "radius_mm": 1.65,
+      "color_hex": "#D81E0E"
+    },
+    {
+      "id": "b_l1_m2",
+      "from": "L1",
+      "from_port": "out",
+      "to": "M2",
+      "to_port": "in",
+      "from_pos": [
+        -155.0,
+        10.0,
+        78.0
+      ],
+      "to_pos": [
+        -82.0,
+        10.0,
+        78.0
+      ],
+      "dir": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "length": 73.0,
+      "band": "NIR",
+      "wavelength_nm": 800,
+      "radius_from_mm": 1.65,
+      "radius_to_mm": 3.6,
+      "radius_mm": 2.625,
+      "color_hex": "#D81E0E"
+    },
+    {
+      "id": "b_m2_m3",
+      "from": "M2",
+      "from_port": "reflect",
+      "to": "M3",
+      "to_port": "in",
+      "from_pos": [
+        -82.0,
+        10.0,
+        78.0
+      ],
+      "to_pos": [
+        -82.0,
+        -75.0,
+        78.0
+      ],
+      "dir": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "length": 85.0,
+      "band": "NIR",
+      "wavelength_nm": 800,
+      "radius_from_mm": 3.6,
+      "radius_to_mm": 3.6,
+      "radius_mm": 3.6,
+      "color_hex": "#D81E0E"
+    },
+    {
+      "id": "b_m3_l2",
+      "from": "M3",
+      "from_port": "reflect",
+      "to": "L2",
+      "to_port": "in",
+      "from_pos": [
+        -82.0,
+        -75.0,
+        78.0
+      ],
+      "to_pos": [
+        -14.0,
+        -75.0,
+        78.0
+      ],
+      "dir": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "length": 68.0,
+      "band": "NIR",
+      "wavelength_nm": 800,
+      "radius_from_mm": 3.6,
+      "radius_to_mm": 3.6,
+      "radius_mm": 3.6,
+      "color_hex": "#D81E0E"
+    },
+    {
+      "id": "b_l2_sample",
+      "from": "L2",
+      "from_port": "out",
+      "to": "Sample",
+      "to_port": "in",
+      "from_pos": [
+        -14.0,
+        -75.0,
+        78.0
+      ],
+      "to_pos": [
+        46.0,
+        -75.0,
+        78.0
+      ],
+      "dir": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "length": 60.0,
+      "band": "NIR",
+      "wavelength_nm": 800,
+      "radius_from_mm": 3.6,
+      "radius_to_mm": 0.6,
+      "radius_mm": 2.1,
+      "color_hex": "#D81E0E",
+      "note": "Focused pump (analytical w0=5.1 um)"
+    },
+    {
+      "id": "b_thz_div",
+      "from": "Sample",
+      "from_port": "out",
+      "to": "OAP1",
+      "to_port": "focus",
+      "from_pos": [
+        46.0,
+        -75.0,
+        78.0
+      ],
+      "to_pos": [
+        100.0,
+        -75.0,
+        78.0
+      ],
+      "dir": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "length": 54.0,
+      "band": "THZ",
+      "wavelength_nm": null,
+      "radius_from_mm": 1.6,
+      "radius_to_mm": 16.5,
+      "radius_mm": 9.05,
+      "color_hex": "#2E86E5",
+      "note": "Diverging THz cone from poly-LN sample"
+    },
+    {
+      "id": "b_thz_coll",
+      "from": "OAP1",
+      "from_port": "collimated",
+      "to": "OAP2",
+      "to_port": "collimated",
+      "from_pos": [
+        100.0,
+        -75.0,
+        78.0
+      ],
+      "to_pos": [
+        100.0,
+        105.0,
+        78.0
+      ],
+      "dir": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "length": 180.0,
+      "band": "THZ",
+      "wavelength_nm": null,
+      "radius_from_mm": 16.5,
+      "radius_to_mm": 16.5,
+      "radius_mm": 16.5,
+      "color_hex": "#2E86E5",
+      "note": "Collimated THz beam"
+    },
+    {
+      "id": "b_thz_conv",
+      "from": "OAP2",
+      "from_port": "focus",
+      "to": "ZnTe",
+      "to_port": "in",
+      "from_pos": [
+        100.0,
+        105.0,
+        78.0
+      ],
+      "to_pos": [
+        154.0,
+        105.0,
+        78.0
+      ],
+      "dir": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "length": 54.0,
+      "band": "THZ",
+      "wavelength_nm": null,
+      "radius_from_mm": 16.5,
+      "radius_to_mm": 1.6,
+      "radius_mm": 9.05,
+      "color_hex": "#2E86E5",
+      "note": "Converging THz cone onto ZnTe crystal"
+    },
+    {
+      "id": "b_bs_md1",
+      "from": "BS",
+      "from_port": "reflect",
+      "to": "M_d1",
+      "to_port": "in",
+      "from_pos": [
+        -235.0,
+        105.0,
+        78.0
+      ],
+      "to_pos": [
+        -106.0,
+        105.0,
+        78.0
+      ],
+      "dir": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "length": 129.0,
+      "band": "NIR",
+      "wavelength_nm": 800,
+      "radius_from_mm": 1.65,
+      "radius_to_mm": 1.65,
+      "radius_mm": 1.65,
+      "power": 0.1,
+      "color_hex": "#D81E0E",
+      "note": "Probe arm"
+    },
+    {
+      "id": "b_md1_dl1",
+      "from": "M_d1",
+      "from_port": "reflect",
+      "to": "DL_M1",
+      "to_port": "in",
+      "from_pos": [
+        -106.0,
+        105.0,
+        78.0
+      ],
+      "to_pos": [
+        -106.0,
+        176.0,
+        78.0
+      ],
+      "dir": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "length": 71.0,
+      "band": "NIR",
+      "wavelength_nm": 800,
+      "radius_from_mm": 1.65,
+      "radius_to_mm": 1.65,
+      "radius_mm": 1.65,
+      "color_hex": "#D81E0E"
+    },
+    {
+      "id": "b_dl1_dl2",
+      "from": "DL_M1",
+      "from_port": "reflect",
+      "to": "DL_M2",
+      "to_port": "in",
+      "from_pos": [
+        -106.0,
+        176.0,
+        78.0
+      ],
+      "to_pos": [
+        -44.0,
+        176.0,
+        78.0
+      ],
+      "dir": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "length": 62.0,
+      "band": "NIR",
+      "wavelength_nm": 800,
+      "radius_from_mm": 1.65,
+      "radius_to_mm": 1.65,
+      "radius_mm": 1.65,
+      "color_hex": "#D81E0E"
+    },
+    {
+      "id": "b_dl2_md2",
+      "from": "DL_M2",
+      "from_port": "reflect",
+      "to": "M_d2",
+      "to_port": "in",
+      "from_pos": [
+        -44.0,
+        176.0,
+        78.0
+      ],
+      "to_pos": [
+        -44.0,
+        105.0,
+        78.0
+      ],
+      "dir": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "length": 71.0,
+      "band": "NIR",
+      "wavelength_nm": 800,
+      "radius_from_mm": 1.65,
+      "radius_to_mm": 1.65,
+      "radius_mm": 1.65,
+      "color_hex": "#D81E0E"
+    },
+    {
+      "id": "b_md2_oap2",
+      "from": "M_d2",
+      "from_port": "reflect",
+      "to": "OAP2",
+      "to_port": "hole_in",
+      "from_pos": [
+        -44.0,
+        105.0,
+        78.0
+      ],
+      "to_pos": [
+        100.0,
+        105.0,
+        78.0
+      ],
+      "dir": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "length": 144.0,
+      "band": "NIR",
+      "wavelength_nm": 800,
+      "radius_from_mm": 1.65,
+      "radius_to_mm": 1.65,
+      "radius_mm": 1.65,
+      "color_hex": "#D81E0E",
+      "note": "Probe entering central hole of OAP2"
+    },
+    {
+      "id": "b_oap2_znte_probe",
+      "from": "OAP2",
+      "from_port": "hole_out",
+      "to": "ZnTe",
+      "to_port": "probe",
+      "from_pos": [
+        100.0,
+        105.0,
+        78.0
+      ],
+      "to_pos": [
+        154.0,
+        105.0,
+        78.0
+      ],
+      "dir": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "length": 54.0,
+      "band": "NIR",
+      "wavelength_nm": 800,
+      "radius_from_mm": 1.65,
+      "radius_to_mm": 1.65,
+      "radius_mm": 1.65,
+      "color_hex": "#D81E0E",
+      "note": "Probe collinear with converging THz inside OAP2->ZnTe"
+    },
+    {
+      "id": "b_znte_qwp",
+      "from": "ZnTe",
+      "from_port": "out",
+      "to": "QWP",
+      "to_port": "in",
+      "from_pos": [
+        154.0,
+        105.0,
+        78.0
+      ],
+      "to_pos": [
+        202.0,
+        105.0,
+        78.0
+      ],
+      "dir": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "length": 48.0,
+      "band": "NIR",
+      "wavelength_nm": 800,
+      "radius_from_mm": 1.65,
+      "radius_to_mm": 1.65,
+      "radius_mm": 1.65,
+      "color_hex": "#D81E0E"
+    },
+    {
+      "id": "b_qwp_wp",
+      "from": "QWP",
+      "from_port": "out",
+      "to": "WP",
+      "to_port": "in",
+      "from_pos": [
+        202.0,
+        105.0,
+        78.0
+      ],
+      "to_pos": [
+        248.0,
+        105.0,
+        78.0
+      ],
+      "dir": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "length": 46.0,
+      "band": "NIR",
+      "wavelength_nm": 800,
+      "radius_from_mm": 1.65,
+      "radius_to_mm": 1.65,
+      "radius_mm": 1.65,
+      "color_hex": "#D81E0E"
+    },
+    {
+      "id": "b_wp_pd_s",
+      "from": "WP",
+      "from_port": "out_s",
+      "to": "PD",
+      "to_port": "in_s",
+      "from_pos": [
+        248.0,
+        105.0,
+        78.0
+      ],
+      "to_pos": [
+        324.0,
+        121.849,
+        78.0
+      ],
+      "dir": [
+        0.976295,
+        0.216442,
+        0.0
+      ],
+      "length": 77.845,
+      "band": "NIR",
+      "wavelength_nm": 800,
+      "radius_from_mm": 1.402,
+      "radius_to_mm": 1.402,
+      "radius_mm": 1.402,
+      "color_hex": "#D81E0E",
+      "note": "Wollaston split s-polarized beam"
+    },
+    {
+      "id": "b_wp_pd_p",
+      "from": "WP",
+      "from_port": "out_p",
+      "to": "PD",
+      "to_port": "in_p",
+      "from_pos": [
+        248.0,
+        105.0,
+        78.0
+      ],
+      "to_pos": [
+        324.0,
+        88.151,
+        78.0
+      ],
+      "dir": [
+        0.976295,
+        -0.216442,
+        0.0
+      ],
+      "length": 77.845,
+      "band": "NIR",
+      "wavelength_nm": 800,
+      "radius_from_mm": 1.402,
+      "radius_to_mm": 1.402,
+      "radius_mm": 1.402,
+      "color_hex": "#D81E0E",
+      "note": "Wollaston split p-polarized beam"
+    }
+  ]
+}
