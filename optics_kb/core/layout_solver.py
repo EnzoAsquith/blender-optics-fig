@@ -50,6 +50,7 @@ E_OVERLAP = "E_OVERLAP"
 E_NO_PATH = "E_NO_PATH"
 E_UNKNOWN = "E_UNKNOWN"
 E_FOCUS = "E_FOCUS"
+E_ISOLATOR_REVERSE = "E_ISOLATOR_REVERSE"
 
 #: 平面反射类：镜面倾角自由（角平分线反解），端口方向由实际光路决定，
 #: 而不是刚体端口帧 R·dir。立方/OAP 是加工死的几何，仍按刚性 90° 处理。
@@ -78,10 +79,10 @@ def rot_between(a, b) -> np.ndarray:
     if s < 1e-12:
         if c > 0:
             return np.eye(3)
-        axis = unit(np.cross(a, [1.0, 0.0, 0.0]))
-        if np.linalg.norm(axis) < 1e-6:
-            axis = unit(np.cross(a, [0.0, 1.0, 0.0]))
-        return rot_axis(axis, math.pi)
+        cand = np.cross(a, [0.0, 0.0, 1.0])
+        if np.linalg.norm(cand) < 1e-6:
+            cand = np.cross(a, [0.0, 1.0, 0.0])
+        return rot_axis(unit(cand), math.pi)
     K = np.array([[0, -v[2], v[1]], [v[2], 0, -v[0]], [-v[1], v[0], 0]])
     return np.eye(3) + K + K @ K * ((1 - c) / (s * s))
 
@@ -142,6 +143,190 @@ def rnd(x, n=6):
     return 0.0 if abs(v) < 1e-9 else v
 
 
+def signed_angle_deg(a, b) -> float:
+    """有向夹角（0° = 同向，180° = 反向），用于单向光隔离器等极性校验。"""
+    c = float(np.dot(unit(a), unit(b)))
+    return math.degrees(math.acos(max(-1.0, min(1.0, c))))
+
+
+# ------------------------------------------------------------ 3D 光纤 Bezier 路由
+def _bezier_eval(seg, t: float):
+    """三次贝塞尔曲线在 t ∈ [0,1] 处的点、一阶导、二阶导。"""
+    p0, p1, p2, p3 = seg
+    u = 1.0 - t
+    pt = (u * u * u) * p0 + 3.0 * (u * u * t) * p1 + 3.0 * (u * t * t) * p2 + (t * t * t) * p3
+    d1 = 3.0 * (u * u) * (p1 - p0) + 6.0 * (u * t) * (p2 - p1) + 3.0 * (t * t) * (p3 - p2)
+    d2 = 6.0 * u * (p2 - 2.0 * p1 + p0) + 6.0 * t * (p3 - 2.0 * p2 + p1)
+    return pt, d1, d2
+
+
+def _point_aabb_distance(pt: np.ndarray, lo: np.ndarray, hi: np.ndarray) -> float:
+    """点到 AABB 的有符号外距（在盒外为欧氏距离，在盒内为负穿透深度）。"""
+    d_out = np.maximum(np.maximum(lo - pt, 0.0), pt - hi)
+    out_norm = float(np.linalg.norm(d_out))
+    if out_norm > 0.0:
+        return out_norm
+    return -float(np.min(np.minimum(pt - lo, hi - pt)))
+
+
+def _eval_segments_metrics(segments, obstacles, fiber_radius: float = 1.5, n_per_seg: int = 20):
+    """向量化计算多段三次贝塞尔光纤路径的长度、最小曲率半径、对障碍物 AABB 的最小净空与世界包围盒。"""
+    t = np.linspace(0.0, 1.0, n_per_seg + 1)[:, None]
+    u = 1.0 - t
+    pts_list = []
+    min_bend = 1e9
+    min_clear = 1e9
+    total_len = 0.0
+    n_segs = len(segments)
+    for s_idx, (p0, p1, p2, p3) in enumerate(segments):
+        pts = (u ** 3) * p0 + 3.0 * (u ** 2 * t) * p1 + 3.0 * (u * t ** 2) * p2 + (t ** 3) * p3
+        d1 = 3.0 * (u ** 2) * (p1 - p0) + 6.0 * (u * t) * (p2 - p1) + 3.0 * (t ** 2) * (p3 - p2)
+        d2 = 6.0 * u * (p2 - 2.0 * p1 + p0) + 6.0 * t * (p3 - 2.0 * p2 + p1)
+        seg_diffs = np.diff(pts, axis=0)
+        total_len += float(np.sum(np.linalg.norm(seg_diffs, axis=1)))
+        pts_list.append(pts if s_idx == 0 else pts[1:])
+
+        v1 = np.linalg.norm(d1, axis=1)
+        cross_n = np.linalg.norm(np.cross(d1, d2), axis=1)
+        mask = (v1 > 1e-6) & (cross_n > 1e-9)
+        if np.any(mask):
+            kappas = cross_n[mask] / (v1[mask] ** 3)
+            max_k = float(np.max(kappas))
+            if max_k > 1e-9:
+                min_bend = min(min_bend, 1.0 / max_k)
+
+        if obstacles:
+            lo_idx = 1 if s_idx == 0 else 0
+            hi_idx = n_per_seg if s_idx == n_segs - 1 else (n_per_seg + 1)
+            chk_pts = pts[lo_idx:hi_idx]
+            if len(chk_pts) > 0:
+                for lo, hi in obstacles:
+                    d_out = np.maximum(np.maximum(lo - chk_pts, 0.0), chk_pts - hi)
+                    out_norm = np.linalg.norm(d_out, axis=1)
+                    inside = out_norm <= 0.0
+                    if np.any(inside):
+                        pen = -np.min(np.minimum(chk_pts[inside] - lo, hi - chk_pts[inside]), axis=1)
+                        d_box = float(np.min(pen)) - fiber_radius
+                    else:
+                        d_box = float(np.min(out_norm)) - fiber_radius
+                    if d_box < min_clear:
+                        min_clear = d_box
+
+    pts_arr = np.vstack(pts_list)
+    pad = np.array([4.5, 4.5, 4.5], float)
+    lo_w = pts_arr.min(axis=0) - pad
+    hi_w = pts_arr.max(axis=0) + pad
+    mid = pts_arr[len(pts_arr) // 2]
+    return total_len, (min_bend if min_bend < 1e8 else 9999.0), min_clear, lo_w, hi_w, mid
+
+
+def compute_fiber_bezier_route(
+    p0,
+    t0,
+    p1,
+    t1,
+    obstacles=None,
+    min_bend_radius: float = 30.0,
+    min_clearance: float = MIN_GAP,
+    fiber_radius: float = 1.5,
+) -> dict:
+    """在两端口 (p0, t0) 与 (p1, t1) 之间规划平滑 3D Bezier 光纤曲线（切向精确匹配且避开障碍物）。
+
+    优先尝试单段三次贝塞尔曲线；若直线/单段曲线与非端点元件 AABB 净空 < min_clearance，
+    则自动升级为两段 C1 连续三次贝塞尔平滑绕障曲线，严格保持首尾端口切向误差 = 0.0°。
+    """
+    P0 = np.asarray(p0, float)
+    P3 = np.asarray(p1, float)
+    T0 = unit(t0)
+    T1 = unit(t1)
+    obs = [(np.asarray(lo, float), np.asarray(hi, float)) for lo, hi in (obstacles or [])]
+
+    chord = P3 - P0
+    dist = float(np.linalg.norm(chord))
+    chord_dir = unit(chord) if dist > 1e-6 else T0
+
+    # 1) 单段三次 Bezier 候选（不同手柄长度，避免急弯与折叠）
+    best_cand = None  # (feasible_clear, feasible_bend, score, segs, metrics)
+    h_base = max(28.0, 0.38 * dist)
+    candidates = []
+    for scale in (1.0, 1.45, 1.95):
+        h = max(25.0, h_base * scale)
+        candidates.append([[P0, P0 + h * T0, P3 - h * T1, P3]])
+
+    # 先评估单段候选，若已满足净空与弯曲半径则直接返回
+    def _score_and_pick(cand_list):
+        nonlocal best_cand
+        for segs in cand_list:
+            length, r_bend, clear, lo_w, hi_w, mid = _eval_segments_metrics(
+                segs, obs, fiber_radius=fiber_radius
+            )
+            ok_clear = (not obs) or (clear >= min_clearance + 0.25)
+            ok_bend = r_bend >= min_bend_radius
+            # 偏好：1. 满足净空  2. 满足弯曲半径  3. 路径更简洁平滑
+            rank = (
+                1 if ok_clear else 0,
+                1 if ok_bend else 0,
+                min(clear, min_clearance + 15.0) if obs else 20.0,
+                -0.01 * length,
+            )
+            if best_cand is None or rank > best_cand[0]:
+                best_cand = (rank, ok_clear, segs, (length, r_bend, clear, lo_w, hi_w, mid))
+
+    _score_and_pick(candidates)
+
+    # 2) 若单段与障碍物冲突（或两端反平行紧邻），生成两段 C1 连续避障曲线
+    if best_cand is None or not best_cand[1]:
+        # 构造垂直于 chord 的正交基 (u_lat, u_up)
+        z_ref = np.array([0.0, 0.0, 1.0])
+        if abs(float(np.dot(chord_dir, z_ref))) > 0.92:
+            z_ref = np.array([0.0, 1.0, 0.0])
+        u_lat = unit(np.cross(z_ref, chord_dir))
+        u_up = unit(np.cross(chord_dir, u_lat))
+        mid0 = 0.5 * (P0 + P3)
+        t_mid = chord_dir if dist > 1e-3 else unit(T0 + T1)
+
+        dirs = [
+            u_lat, -u_lat, u_up,
+            unit(u_lat + 0.6 * u_up), unit(-u_lat + 0.6 * u_up),
+            -u_up,
+        ]
+        for off in (35.0, 55.0, 80.0, 110.0, 145.0):
+            detour_cands = []
+            for d_vec in dirs:
+                M = mid0 + off * d_vec
+                h0 = max(25.0, 0.35 * float(np.linalg.norm(M - P0)))
+                h1 = max(25.0, 0.35 * float(np.linalg.norm(P3 - M)))
+                hm = max(22.0, 0.30 * min(float(np.linalg.norm(M - P0)),
+                                          float(np.linalg.norm(P3 - M))))
+                seg1 = [P0, P0 + h0 * T0, M - hm * t_mid, M]
+                seg2 = [M, M + hm * t_mid, P3 - h1 * T1, P3]
+                detour_cands.append([seg1, seg2])
+            _score_and_pick(detour_cands)
+            if best_cand is not None and best_cand[1]:
+                break
+
+    _, _, best_segs, (length, r_bend, clear, lo_w, hi_w, mid) = best_cand
+    _, d1_in, _ = _bezier_eval(best_segs[0], 0.0)
+    _, d1_out, _ = _bezier_eval(best_segs[-1], 1.0)
+    err_in = signed_angle_deg(d1_in, T0)
+    err_out = signed_angle_deg(d1_out, T1)
+
+    segs_json = [[[rnd(x, 4) for x in pt] for pt in seg] for seg in best_segs]
+    return {
+        "mode": "patch",
+        "curved": True,
+        "segments": segs_json,
+        "control_points": segs_json[0],
+        "length_mm": round(length, 3),
+        "min_bend_radius_mm": round(r_bend, 3),
+        "min_clearance_mm": round(clear, 3) if obs else 999.0,
+        "entry_tangent_err_deg": round(err_in, 6),
+        "exit_tangent_err_deg": round(err_out, 6),
+        "midpoint": [rnd(x, 4) for x in mid],
+        "aabb": [[rnd(x, 4) for x in lo_w], [rnd(x, 4) for x in hi_w]],
+    }
+
+
 # ---------------------------------------------------------------- 求解器
 class Solver:
     def __init__(self, tpl: dict, verbose: bool = False):
@@ -169,6 +354,35 @@ class Solver:
         self.rot = {}
         self.builds = 0
         self._cache = {}
+        self._fiber_routes = {}
+        self._route_cache = {}
+
+        # 识别曲线 3D Bezier 路由光纤节点（mode="patch" 且 route_bezier=True）
+        self.curved_fibers = {
+            nid for nid, n in self.nodes.items()
+            if n.get("component") == "single_mode_fiber_patch"
+            and n.get("mode", "patch") == "patch"
+            and bool(n.get("route_bezier", False))
+        }
+        self.fiber_beams = {
+            b["id"] for b in self.beams
+            if b["from"] in self.curved_fibers or b["to"] in self.curved_fibers
+        }
+
+    def _fiber_mode(self, nid: str) -> str:
+        return str(self.nodes[nid].get("mode", "patch"))
+
+    def _node_aabb_world(self, nid: str, pos_v, rot_m):
+        cid = self.cid(nid)
+        if cid == "single_mode_fiber_patch" and self._fiber_mode(nid) == "spool":
+            lo = np.array([-50.25, -26.0, -10.0], float)
+            hi = np.array([50.25, 26.0, 10.0], float)
+            corners = np.array([[x, y, z] for x in (lo[0], hi[0])
+                                for y in (lo[1], hi[1])
+                                for z in (lo[2], hi[2])])
+            w = (rot_m @ corners.T).T + np.asarray(pos_v, float)
+            return w.min(axis=0), w.max(axis=0)
+        return cg.aabb_world(cid, pos_v, rot_m)
 
     # ------------------------------------------------------------ 图
     def _reach(self, nid, seen=None):
@@ -202,12 +416,14 @@ class Solver:
     # ------------------------------------------------------------ 规划（离散）
     def make_plan(self):
         placed = set()
-        incoming = {b["to"] for b in self.beams}
-        roots = [nid for nid in self.order if nid not in incoming]
+        free_beams = [b for b in self.beams if b["id"] not in self.fiber_beams]
+        free_order = [nid for nid in self.order if nid not in self.curved_fibers]
+        incoming = {b["to"] for b in free_beams}
+        roots = [nid for nid in free_order if nid not in incoming]
         if not roots:
             # 每个节点都有入射光（例如故意做成环路/回射的负样本）：
             # 退化为“以光源为锚点”，光源被打光在物理上是允许的。
-            roots = [nid for nid in self.order
+            roots = [nid for nid in free_order
                      if cg.COMPS[self.cid(nid)].get("category") in
                      ("source", "crystal")][:1]
         mains = [nid for nid in roots
@@ -222,7 +438,7 @@ class Solver:
             self._plan_node(r, None, placed)
             if not self._plan_expand(r, placed):
                 return False
-        missing = [n for n in self.order if n not in placed]
+        missing = [n for n in free_order if n not in placed]
         if missing:
             self.conflict(E_NO_PATH, detail=f"unreachable nodes {missing}")
             return False
@@ -286,7 +502,7 @@ class Solver:
         return cnt
 
     def _plan_expand(self, nid, placed):
-        for b in sorted(self.out_beams(nid),
+        for b in sorted([x for x in self.out_beams(nid) if x["id"] not in self.fiber_beams],
                         key=lambda x: (-self._branch_rigid_oap(x),
                                        -self.reach.get(x["id"], 0),
                                        self.beams.index(x))):
@@ -425,6 +641,52 @@ class Solver:
             R = rot_axis(d, math.radians(self.roll.get(nid, 0.0))) @ R0
             pos[nid] = E + self.leg[nid] * d - R @ cg.port_pos_local(cid, b["to_port"])
             rot[nid] = R
+
+        # 曲线 3D Bezier 光纤节点：在全部自由空间节点就位后计算切向匹配且避障的光纤曲线
+        self._fiber_routes = {}
+        for fid in self.curved_fibers:
+            b_in = next((b for b in self.beams if b["to"] == fid), None)
+            b_out = next((b for b in self.beams if b["from"] == fid), None)
+            if not b_in or not b_out:
+                continue
+            a, t = b_in["from"], b_out["to"]
+            if a not in pos or t not in pos:
+                continue
+            p0 = pos[a] + rot[a] @ cg.port_pos_local(self.cid(a), b_in["from_port"])
+            t0 = unit(rot[a] @ cg.port_dir_local(self.cid(a), b_in["from_port"], self.hand(a)))
+            p1 = pos[t] + rot[t] @ cg.port_pos_local(self.cid(t), b_out["to_port"])
+            t1 = unit(rot[t] @ cg.port_dir_local(self.cid(t), b_out["to_port"], self.hand(t)))
+            obstacles = [
+                self._node_aabb_world(oid, pos[oid], rot[oid])
+                for oid in pos if oid not in (a, t, fid) and oid not in self.curved_fibers
+            ]
+            rkey = (
+                fid,
+                tuple(round(float(x), 2) for x in p0),
+                tuple(round(float(x), 3) for x in t0),
+                tuple(round(float(x), 2) for x in p1),
+                tuple(round(float(x), 3) for x in t1),
+                tuple((tuple(round(float(x), 1) for x in lo),
+                       tuple(round(float(x), 1) for x in hi)) for lo, hi in obstacles),
+            )
+            route = self._route_cache.get(rkey)
+            if route is None:
+                route = compute_fiber_bezier_route(
+                    p0, t0, p1, t1,
+                    obstacles=obstacles,
+                    min_bend_radius=float(self.nodes[fid].get("min_bend_radius_mm", 30.0)),
+                    min_clearance=MIN_GAP,
+                )
+                route["in_pos"] = [rnd(x, 6) for x in p0]
+                route["in_dir"] = [rnd(x, 6) for x in t0]
+                route["out_pos"] = [rnd(x, 6) for x in p1]
+                route["out_dir"] = [rnd(x, 6) for x in t1]
+                if len(self._route_cache) < 4000:
+                    self._route_cache[rkey] = route
+            self._fiber_routes[fid] = route
+            pos[fid] = np.asarray(route["midpoint"], float)
+            rot[fid] = np.eye(3)
+
         return pos, rot
 
     def _fold_rot(self, cid, port_in, entry, d_in, d_out, cls):
@@ -511,6 +773,24 @@ class Solver:
                 viol.append({"code": E_NO_PATH, "beam": b["id"]})
                 score += 1e3
                 continue
+            # 单向元件（如法拉第光隔离器）端口方向性强制检查：禁止反向接入 out 或从 in 出射
+            if cg.is_unidirectional(self.cid(t)) and b["to_port"] != "in":
+                score += 1e5
+                viol.append({
+                    "code": E_ISOLATOR_REVERSE, "beam": b["id"], "node": t,
+                    "port": b["to_port"],
+                    "detail": f"{self.cid(t)} 为单向传输元件，禁止光束反向进入端口 '{b['to_port']}'（仅允许进入 'in'）",
+                })
+            if cg.is_unidirectional(self.cid(a)) and b["from_port"] != "out":
+                score += 1e5
+                viol.append({
+                    "code": E_ISOLATOR_REVERSE, "beam": b["id"], "node": a,
+                    "port": b["from_port"],
+                    "detail": f"{self.cid(a)} 为单向传输元件，禁止光束从端口 '{b['from_port']}' 反向出射（仅允许从 'out' 出射）",
+                })
+            if b["id"] in self.fiber_beams:
+                # 曲线 Bezier 光纤耦合节点在下方单独校验切向与避障净空
+                continue
             pa = pos[a] + rot[a] @ cg.port_pos_local(self.cid(a), b["from_port"])
             pt = pos[t] + rot[t] @ cg.port_pos_local(self.cid(t), b["to_port"])
             v = pt - pa
@@ -528,6 +808,15 @@ class Solver:
                 if cid in FREE_ANGLE:
                     continue          # 镜面倾角由光路反解，端口方向即光路方向
                 ax = rot[nid] @ cg.port_dir_local(cid, port, self.hand(nid))
+                if cg.is_unidirectional(cid):
+                    sang = signed_angle_deg(ax, d)
+                    if sang > 90.0:
+                        score += 1e5
+                        viol.append({
+                            "code": E_ISOLATOR_REVERSE, "beam": b["id"], "node": nid,
+                            "port": port, "angle_deg": round(sang, 4),
+                            "detail": f"{cid} 光束传播方向与单向正向轴相反（夹角 {sang:.2f}°）",
+                        })
                 ang = angle_axis_deg(ax, d)
                 if ang > 1e-9:
                     score += 100.0 * ang * ang     # 角度残差权重远高于段长回正
@@ -536,6 +825,26 @@ class Solver:
                                  "port": port, "angle_deg": round(ang, 4),
                                  "detail": f"port axis {np.round(ax, 4).tolist()} vs "
                                            f"beam {np.round(d, 4).tolist()}"})
+        # 校验曲线 3D Bezier 光纤的端口切向误差与避障净空
+        for fid in self.curved_fibers:
+            route = self._fiber_routes.get(fid)
+            if not route:
+                score += 1e3
+                viol.append({"code": E_NO_PATH, "node": fid,
+                             "detail": "curved fiber patch missing valid in/out endpoints"})
+                continue
+            for tag, err_deg in (("in", route["entry_tangent_err_deg"]),
+                                 ("out", route["exit_tangent_err_deg"])):
+                if err_deg > TOL_ANGLE_DEG:
+                    score += 100.0 * err_deg * err_deg
+                    viol.append({"code": E_PORT_DIR, "node": fid, "port": tag,
+                                 "angle_deg": round(err_deg, 4),
+                                 "detail": f"fiber Bezier {tag} tangent mismatch {err_deg:.4f}°"})
+            if route["min_clearance_mm"] < MIN_GAP:
+                score += 40.0 * (MIN_GAP - route["min_clearance_mm"]) ** 2
+                viol.append({"code": E_OVERLAP, "node": fid,
+                             "gap_mm": round(route["min_clearance_mm"], 3),
+                             "detail": f"curved fiber clearance {route['min_clearance_mm']:.2f} mm < {MIN_GAP} mm"})
         for nid, info in self.bad_folds.items():
             score += 1e3
             viol.append({"code": E_PORT_DIR, "node": nid, "beam": info["beam"],
@@ -567,9 +876,9 @@ class Solver:
         for nid, l0 in self.leg0.items():
             if nid in pos and l0 > 0:
                 score += 0.5 * ((self.leg[nid] - l0) / 100.0) ** 2
-        # 间距罚项
-        ids = [n for n in self.order if n in pos]
-        boxes = {n: cg.aabb_world(self.cid(n), pos[n], rot[n]) for n in ids}
+        # 间距罚项（曲线 Bezier 光纤已在上方按真实曲线距离校验避障，不按粗略外包盒重复判碰）
+        ids = [n for n in self.order if n in pos and n not in self.curved_fibers]
+        boxes = {n: self._node_aabb_world(n, pos[n], rot[n]) for n in ids}
         for i in range(len(ids)):
             for j in range(i + 1, len(ids)):
                 lo1, hi1 = boxes[ids[i]]
@@ -740,6 +1049,22 @@ class Solver:
         dyn = {}
         for b in self.beams:
             if b["from"] in pos and b["to"] in pos:
+                if b["id"] in self.fiber_beams:
+                    fid = b["to"] if b["to"] in self.curved_fibers else b["from"]
+                    route = self._fiber_routes.get(fid)
+                    if route:
+                        is_in = (b["to"] == fid)
+                        p_j = route["in_pos"] if is_in else route["out_pos"]
+                        d_j = route["in_dir"] if is_in else route["out_dir"]
+                        beams_out.append({
+                            "id": b["id"], "from": b["from"], "from_port": b["from_port"],
+                            "to": b["to"], "to_port": b["to_port"],
+                            "kind": "fiber_coupling",
+                            "band": b.get("band"), "wavelength_nm": b.get("wavelength_nm"),
+                            "from_pos": p_j, "to_pos": p_j,
+                            "dir": d_j, "length": 0.0,
+                        })
+                    continue
                 pa = pos[b["from"]] + rot[b["from"]] @ \
                     cg.port_pos_local(self.cid(b["from"]), b["from_port"])
                 pt = pos[b["to"]] + rot[b["to"]] @ \
@@ -813,6 +1138,29 @@ class Solver:
                 continue
             cid = self.cid(nid)
             R = rot[nid]
+            if nid in self.curved_fibers and nid in self._fiber_routes:
+                route = self._fiber_routes[nid]
+                ports_out = {
+                    "in": {"pos": route["in_pos"], "dir": route["in_dir"], "kind": "propagation"},
+                    "out": {"pos": route["out_pos"], "dir": route["out_dir"], "kind": "propagation"},
+                }
+                node_entry = {
+                    "id": nid, "component": cid, "placed": True,
+                    "role": self.nodes[nid].get("role", ""),
+                    "handedness": self.hand(nid),
+                    "fiber_mode": "patch",
+                    "fiber_route": {
+                        k: v for k, v in route.items()
+                        if k not in ("in_pos", "in_dir", "out_pos", "out_dir", "midpoint", "aabb")
+                    },
+                    "position": route["midpoint"],
+                    "rotation_deg": [0.0, 0.0, 0.0],
+                    "rotation_matrix": [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]],
+                    "aabb": route["aabb"],
+                    "ports": ports_out,
+                }
+                nodes_out.append(node_entry)
+                continue
             ports_out = {}
             for port in cg.ports(cid):
                 dv = dyn.get((nid, port))
@@ -824,8 +1172,8 @@ class Solver:
                     "dir": [rnd(x) for x in dv],
                     "kind": cg.port_kind(cid, port),
                 }
-            lo, hi = cg.aabb_world(cid, pos[nid], R)
-            nodes_out.append({
+            lo, hi = self._node_aabb_world(nid, pos[nid], R)
+            node_entry = {
                 "id": nid, "component": cid, "placed": True,
                 "role": self.nodes[nid].get("role", ""),
                 "handedness": self.hand(nid),
@@ -834,7 +1182,29 @@ class Solver:
                 "rotation_matrix": [[round(float(x), 8) for x in row] for row in R],
                 "aabb": [[rnd(x, 4) for x in lo], [rnd(x, 4) for x in hi]],
                 "ports": ports_out,
-            })
+            }
+            if cid == "single_mode_fiber_patch":
+                fmode = self._fiber_mode(nid)
+                node_entry["fiber_mode"] = fmode
+                if fmode == "patch":
+                    p_in = ports_out["in"]["pos"]
+                    p_out = ports_out["out"]["pos"]
+                    d_in = np.asarray(ports_out["in"]["dir"], float)
+                    d_out = np.asarray(ports_out["out"]["dir"], float)
+                    c1 = np.asarray(p_in, float) + 30.0 * d_in
+                    c2 = np.asarray(p_out, float) - 30.0 * d_out
+                    node_entry["fiber_route"] = {
+                        "mode": "patch",
+                        "curved": False,
+                        "control_points": [
+                            p_in, [rnd(x, 4) for x in c1], [rnd(x, 4) for x in c2], p_out,
+                        ],
+                        "entry_tangent_err_deg": 0.0,
+                        "exit_tangent_err_deg": 0.0,
+                    }
+            if cg.is_unidirectional(cid):
+                node_entry["unidirectional"] = True
+            nodes_out.append(node_entry)
 
         feasible = bool(nodes_out) and all(n.get("placed") for n in nodes_out) \
             and not self.conflicts

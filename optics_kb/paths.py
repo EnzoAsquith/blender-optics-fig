@@ -26,8 +26,31 @@ PKG_ROOT = str(PKG_ROOT_PATH)
 SKILL_ROOT = str(SKILL_ROOT_PATH)
 REPO_ROOT = SKILL_ROOT  # backward-compatible alias
 
-REFERENCES_DIR = str(SKILL_ROOT_PATH / "references")
-SCHEMAS_DIR = str(SKILL_ROOT_PATH / "references" / "schemas")
+def _discover_references_dir() -> Path:
+    """Resolve `references/` with priority:
+    1. Explicit `OPTICS_KB_ROOT/references`
+    2. Source repository / editable install / Skill checkout (`SKILL_ROOT_PATH/references`)
+    3. Non-editable wheel bundled assets (`optics_kb/_bundled_references`)
+    """
+    candidates = [
+        SKILL_ROOT_PATH / "references",
+        PKG_ROOT_PATH / "_bundled_references",
+    ]
+    for cand in candidates:
+        if (cand / "components_spec.json").is_file():
+            return cand
+    searched = ", ".join(str(c) for c in candidates)
+    raise FileNotFoundError(
+        "Could not locate optics_kb reference assets (components_spec.json).\n"
+        f"Searched: {searched}\n"
+        "Fix: set OPTICS_KB_ROOT to your blender-optics-fig directory, or reinstall "
+        "via `pip install .` / `pip install -e .`."
+    )
+
+
+REFERENCES_PATH = _discover_references_dir()
+REFERENCES_DIR = str(REFERENCES_PATH)
+SCHEMAS_DIR = str(REFERENCES_PATH / "schemas")
 DATA_DIR = REFERENCES_DIR  # backward-compatible alias
 SCRIPTS_DIR = str(SKILL_ROOT_PATH / "scripts")
 SPECS_DIR = str(SKILL_ROOT_PATH / "specs")
@@ -40,9 +63,10 @@ OUT_DIR = (
     else str(SKILL_ROOT_PATH / "out")
 )
 
-COMPONENTS_SPEC = str(SKILL_ROOT_PATH / "references" / "components_spec.json")
-TOPOLOGY_TEMPLATES = str(SKILL_ROOT_PATH / "references" / "topology_templates.json")
-STYLE_GUIDE = str(SKILL_ROOT_PATH / "references" / "style_guide.md")
+COMPONENTS_SPEC = str(REFERENCES_PATH / "components_spec.json")
+MATERIALS_SPEC = str(REFERENCES_PATH / "materials_spec.json")
+TOPOLOGY_TEMPLATES = str(REFERENCES_PATH / "topology_templates.json")
+STYLE_GUIDE = str(REFERENCES_PATH / "style_guide.md")
 THRESHOLDS_JSON = str(PKG_ROOT_PATH / "checks" / "thresholds.json")
 GROUND_TRUTH_THZ = str(PKG_ROOT_PATH / "reconstruct" / "ground_truth_thz_tds.json")
 PAPER_FIGURES_EXAMPLE = str(SKILL_ROOT_PATH / "specs" / "paper_figures.example.yaml")

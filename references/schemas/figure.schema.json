@@ -1,5 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/EnzoAsquith/blender-optics-fig/main/references/schemas/figure.schema.json",
   "title": "Optics 3D Figure Specification (A5)",
   "type": "object",
   "required": ["id", "source", "scene", "output"],

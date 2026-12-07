@@ -3,7 +3,7 @@
 tests/test_lod.py — E2 双档 LOD（schematic / hero）验收测试（Blender 内运行）。
 
 验收标准（PROMPT_ROADMAP §E2）：
-  1. 27 个 builder 全部支持 lod="schematic" 与 lod="hero"
+  1. 32 个 builder 全部支持 lod="schematic" 与 lod="hero"
   2. schematic 档：每件三角面 <= 2,000
   3. hero 档：每件三角面 <= 50,000，且严格大于对应 schematic 档
   4. 非法 lod 抛 ValueError
@@ -24,6 +24,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, ROOT)
 
 from optics_kb.blender import builders  # noqa: E402
+from optics_kb.core.utils import clear_blender_scene as clear_all, eval_blender_tris as eval_tris  # noqa: E402
 
 fails = []
 
@@ -34,29 +35,9 @@ def chk(cond: bool, msg: str):
         fails.append(msg)
 
 
-def clear_all():
-    for ob in list(bpy.data.objects):
-        bpy.data.objects.remove(ob, do_unlink=True)
-    for b in (bpy.data.meshes, bpy.data.materials):
-        for it in list(b):
-            if it.users == 0:
-                b.remove(it)
-
-
-def eval_tris(objs) -> int:
-    bpy.context.view_layer.update()
-    dg = bpy.context.evaluated_depsgraph_get()
-    total = 0
-    for ob in objs:
-        eo = ob.evaluated_get(dg)
-        me = eo.to_mesh()
-        total += sum(max(0, len(p.vertices) - 2) for p in me.polygons)
-        eo.to_mesh_clear()
-    return total
-
-
 def main() -> int:
-    print("[1] 27 元件 schematic vs hero 三角面预算检验")
+    n_tot = len(builders.BUILDERS)
+    print(f"[1] {n_tot} 元件 schematic vs hero 三角面预算检验")
     sch_max = (0, "")
     hero_max = (0, "")
     bad_sch, bad_hero, bad_order = [], [], []
@@ -80,9 +61,10 @@ def main() -> int:
         if t_h <= t_s:
             bad_order.append((cid, t_s, t_h))
 
-    chk(not bad_sch, f"27/27 schematic <= 2,000 tris（最大 {sch_max[0]} @ {sch_max[1]}，违规 {bad_sch}）")
-    chk(not bad_hero, f"27/27 hero <= 50,000 tris（最大 {hero_max[0]} @ {hero_max[1]}，违规 {bad_hero}）")
-    chk(not bad_order, f"27/27 hero 三角面严格 > schematic（异常 {bad_order}）")
+    chk(n_tot == 32, f"已注册元件数 = {n_tot} (期望 32)")
+    chk(not bad_sch, f"{n_tot}/{n_tot} schematic <= 2,000 tris（最大 {sch_max[0]} @ {sch_max[1]}，违规 {bad_sch}）")
+    chk(not bad_hero, f"{n_tot}/{n_tot} hero <= 50,000 tris（最大 {hero_max[0]} @ {hero_max[1]}，违规 {bad_hero}）")
+    chk(not bad_order, f"{n_tot}/{n_tot} hero 三角面严格 > schematic（异常 {bad_order}）")
 
     print("[2] 非法 lod 抛 ValueError")
     raised = False

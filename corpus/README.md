@@ -39,3 +39,26 @@ python corpus/fetch_corpus.py
 python corpus/verify_corpus.py
 python corpus/corpus_stats.py --verify-determinism
 ```
+
+---
+
+## 5. 结构化光路参考语料库（C4：`corpus/structured/`）
+
+在 C1 图像统计语料基础上，新增 `corpus/structured/` 结构化光路/器件参考语料库，按 6 大实验场景各收录 3 套（共 **18 套**）真实开放获取顶刊（*Optica*、*Optics Express*、*Light: Science & Applications*、*Nature Photonics*）、arXiv `physics.optics` 及 Thorlabs 官方应用笔记案例：
+
+- `corpus/structured/01_ultrafast_nonlinear.yaml` — 超快与非线性光学（泵浦-探测、Z-scan、OPCPA/光栅压缩器）
+- `corpus/structured/02_terahertz_spectroscopy.yaml` — 太赫兹与光谱测量（THz-TDS/EOS、FTIR/上转换红外、光纤共聚焦拉曼）
+- `corpus/structured/03_microscopy_imaging.yaml` — 显微与微区成像（共聚焦 SPAD、倒置转盘荧光、k-space BFP 傅里叶显微）
+- `corpus/structured/04_interferometry_quantum.yaml` — 干涉与量子/精密测量（PDH 稳频光学腔、单光子 MZI、偏振 Sagnac）
+- `corpus/structured/05_fiber_integrated_photonics.yaml` — 光纤与集成光子耦合（SMF 自由空间耦合、2D 光栅耦合 SOI、可见光 Si3N4 端面耦合）
+- `corpus/structured/06_multilayer_nanophotonics.yaml` — 多层膜与微纳光子器件剖面（TFLN 电光调制器、TiO2 超表面、μFP DBR 腔与 Si3N4 PIC）
+- `corpus/structured/schema.json` — 结构化语料 JSON Schema（Draft 2020-12）
+
+本部分严格**不复制任何受版权限制的论文或厂商原图**，仅保存结构化光路拓扑、波长/光束样式、视角构图建议及与 `references/components_spec.json`（v1.2.0 基线 27 元件 + 13 材质 → 当前 v1.3.0 已扩展至 **32 元件 + 30 材质**）的覆盖/缺口映射。缺口统计分析与 Wave 2–3 优先入库清单见 `docs/collection_gap_report.md`。
+
+本地校验与统计导出命令：
+
+```bash
+python corpus/verify_structured_corpus.py
+python corpus/verify_structured_corpus.py --offline --dump-stats
+```

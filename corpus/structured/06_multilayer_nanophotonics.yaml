@@ -1,0 +1,407 @@
+schema_version: "1.0.0"
+category: "multilayer_nanophotonics"
+category_zh: "多层膜与微纳光子器件剖面"
+
+entries:
+  - source_id: "nano_01_tfln_mzm_cross_section"
+    title: "Breaking voltage–bandwidth limits in integrated lithium niobate modulators using micro-structured electrodes"
+    title_zh: "薄膜铌酸锂 (TFLN) 微结构行波电极电光调制器器件剖面"
+    category: "multilayer_nanophotonics"
+    subcategory: "thin_film_eo_modulator"
+    source_mode: "hybrid_topology_stack"
+    provenance:
+      source_type: "oa_journal"
+      doi: "10.1364/OPTICA.416155"
+      arxiv_id: null
+      pmcid: null
+      url: "https://doi.org/10.1364/OPTICA.416155"
+      journal_or_vendor: "Optica"
+      year: 2021
+      authors: "Prashanta Kharel, Christian Reimer, Kevin Luke, Lingyan He, Mian Zhang"
+      figure_ref: "Fig. 1 & Fig. 2 (TFLN Mach-Zehnder modulator 3D & cross-sectional schematic)"
+      license: "Optica Open Access Publishing Agreement v1 (VOR-OA)"
+      attribution_note: "Structured device-stack and waveguide-electrode abstraction from OA Optica paper (x-cut LNOI, 800 nm Au micro-structured electrodes, 5 µm gap); no original figure copied."
+    beams:
+      - id: "b_opt_1550"
+        label: "1550 nm Guided TE Optical Waveguide Mode (MZM Arms)"
+        band: "NIR"
+        wavelength_nm: 1550
+        color_hex: "#E6001A"
+        false_color: true
+        profile: "chip_waveguide"
+        style_note: "Optical TE mode split by on-chip Y-junction/MMI into dual push-pull TFLN rib waveguides."
+      - id: "b_rf_tw"
+        label: "Co-Propagating >100 GHz RF Microwave Field"
+        band: "THZ"
+        wavelength_nm: null
+        color_hex: "#F08C00"
+        false_color: true
+        profile: "rf_copropagating"
+        style_note: "False-color electric-field arrows / wave envelope across the 5 µm GSG electrode gap."
+    topology:
+      summary: "3D device cutaway and cross-section of an x-cut thin-film lithium niobate (TFLN) push-pull Mach-Zehnder electro-optic modulator: from bottom to top, quartz or Si handle substrate, thermal SiO2 buried oxide (BOX), partially etched x-cut single-crystal LiNbO3 rib waveguide forming two MZM arms via Y-splitters/edge couplers, optional SiO2 cladding, and 800 nm-thick Au coplanar ground-signal-ground (GSG) traveling-wave electrodes with periodic capacitively loaded T-rail micro-segments flanking the optical rib waveguides across a 5 µm gap."
+      nodes:
+        - id: "SUB_STACK"
+          component: "multilayer_sample"
+          in_library: true
+          fallback_component: null
+          role: "Handle substrate (quartz / Si) + SiO2 BOX + x-cut LiNbO3 slab"
+        - id: "EC_TFLN"
+          component: "fiber_chip_coupler"
+          in_library: false
+          fallback_component: "multilayer_sample"
+          role: "Input/output optical edge coupler + Y-branch splitter"
+        - id: "RIB_WG"
+          component: "photonic_waveguide_chip"
+          in_library: false
+          fallback_component: "multilayer_sample"
+          role: "Etched x-cut TFLN Mach-Zehnder push-pull rib waveguides"
+        - id: "GSG_ELEC"
+          component: "rf_traveling_wave_electrode"
+          in_library: false
+          fallback_component: "multilayer_sample"
+          role: "800 nm Au micro-structured T-rail GSG traveling-wave electrodes (5 µm gap)"
+      branches:
+        - branch_id: "mzm_push_pull_arms"
+          beam_id: "b_opt_1550"
+          path: ["EC_TFLN", "RIB_WG", "EC_TFLN"]
+          relation: "1550 nm TE light splits into dual push-pull rib waveguides experiencing opposite Pockels phase shifts."
+        - branch_id: "rf_velocity_matched_drive"
+          beam_id: "b_rf_tw"
+          path: ["GSG_ELEC", "RIB_WG"]
+          relation: "Micro-structured Au GSG electrodes guide velocity-matched RF field across TFLN rib waveguides."
+    camera_composition:
+      preset: "C"
+      projection: "PERSP"
+      azimuth_deg: 36.0
+      elevation_deg: 24.0
+      style_tier: "S3"
+      target_width_mm: 120
+      label_mode: "direct"
+      not_to_scale: true
+      notes: "Use front cross-section cutaway facing camera + receding 3/4 perspective along waveguide propagation axis (+X) so both the layer stack and periodic T-rail Au electrode fingers read simultaneously; annotate not to scale."
+    components:
+      covered:
+        - "multilayer_sample"
+      gaps:
+        - id: "photonic_waveguide_chip"
+          name_en: "Trapezoidal etched rib waveguide (TFLN MZM)"
+          name_zh: "梯形刻蚀脊形波导与片上 MZI 分束器"
+          category: "integrated_photonics"
+          closest_fallback: "multilayer_sample"
+          reason: "Slanted-sidewall (~60°) trapezoidal rib waveguide + Y-branch cannot be built with planar stack slabs."
+        - id: "rf_traveling_wave_electrode"
+          name_en: "Coplanar GSG micro-structured RF traveling-wave electrode"
+          name_zh: "共面 GSG 微结构行波射频电极"
+          category: "integrated_photonics"
+          closest_fallback: "multilayer_sample"
+          reason: "Periodic T-rail gold electrode geometry is defining to modern >100 GHz EO modulators."
+        - id: "fiber_chip_coupler"
+          name_en: "On-chip edge / facet coupler"
+          name_zh: "片上端面耦合器"
+          category: "integrated_photonics"
+          closest_fallback: "multilayer_sample"
+          reason: "Couples telecom fiber into TFLN MZM chip."
+    materials:
+      covered:
+        - "glass_Si"
+        - "glass_SiO2"
+        - "glass_fused_silica"
+        - "metal_gold"
+      gaps:
+        - id: "crystal_linbo3_single"
+          name_en: "X-cut single-crystal thin-film LiNbO3 (TFLN)"
+          name_zh: "X 切单晶薄膜铌酸锂 (TFLN)"
+          optical_class: "electro_optic_crystal"
+          ior_or_note: "n_o = 2.21, n_e = 2.14 @ 1550 nm; crystal axis annotation required (distinct from film_poly_linbo3)"
+        - id: "semiconductor_ingaas_mct"
+          name_en: "High-speed InGaAs modulator test photodiode"
+          name_zh: "高速 InGaAs 调制器测试探测材料"
+          optical_class: "detector_semiconductor"
+          ior_or_note: "Used in >67 GHz electro-optic S21 characterization"
+
+  - source_id: "nano_02_dielectric_metasurface"
+    title: "Multifunctional metasurfaces enabled by simultaneous and independent control of phase and amplitude for orthogonal polarization states"
+    title_zh: "可见光全介质 TiO2 纳米柱超表面器件与透射偏振表征光路"
+    category: "multilayer_nanophotonics"
+    subcategory: "dielectric_metasurface_array"
+    source_mode: "hybrid_topology_stack"
+    provenance:
+      source_type: "oa_journal"
+      doi: "10.1038/s41377-021-00552-3"
+      arxiv_id: null
+      pmcid: "PMC8149653"
+      url: "https://doi.org/10.1038/s41377-021-00552-3"
+      journal_or_vendor: "Light: Science & Applications"
+      year: 2021
+      authors: "Mingze Liu, Wenqi Zhu, Pengcheng Huo, Lei Feng, Maowen Song, Cheng Zhang, Lu Chen, Henri J. Lezec, Yanqing Lu, Amit Agrawal, Ting Xu"
+      figure_ref: "Fig. 1 (TiO2 nanopillar metasurface on fused silica & transmission polarization optics)"
+      license: "CC-BY-4.0"
+      attribution_note: "Structured device-array & transmission characterization abstraction from OA Light: Science & Applications article (PMC8149653); no original figure image copied."
+    beams:
+      - id: "b_vis_473"
+        label: "473 nm Blue Orthogonal Circular/Linear Incident Beam"
+        band: "VIS"
+        wavelength_nm: 473
+        color_hex: "#2E6BFF"
+        false_color: false
+        profile: "collimated"
+        style_note: "Incident polarized visible light illuminating TiO2 meta-atom array from substrate side."
+      - id: "b_vis_633"
+        label: "633 nm Red Holographic / Nanoprinting Output Field"
+        band: "VIS"
+        wavelength_nm: 633
+        color_hex: "#FF0000"
+        false_color: false
+        profile: "diverging_cone"
+        style_note: "Dual-wavelength far-field holographic projection + near-field amplitude image."
+    topology:
+      summary: "A flat fused-silica (SiO2) transparent substrate carries a 2D periodic lattice (period ~450 nm) of high-aspect-ratio rectangular/elliptical titanium dioxide (TiO2) dielectric nanopillars with spatially varying lateral dimensions and orientation angles combining propagation phase and Pancharatnam-Berry geometric phase. In the transmission optical characterization path, visible CW lasers (473 / 633 nm) pass through a linear polarizer and quarter-wave plate (QWP) to set orthogonal polarization states, traverse the TiO2 metasurface, and are analyzed via a second QWP + polarizer, microscope objective, tube lens, and CMOS camera."
+      nodes:
+        - id: "LASER_RGB"
+          component: "laser_source"
+          in_library: true
+          fallback_component: null
+          role: "Visible CW lasers (473 nm / 633 nm)"
+        - id: "POL_IN"
+          component: "polarizer"
+          in_library: true
+          fallback_component: null
+          role: "Input linear polarizer"
+        - id: "QWP_IN"
+          component: "waveplate_quarter"
+          in_library: true
+          fallback_component: null
+          role: "Input λ/4 waveplate generating LCP/RCP states"
+        - id: "SUB_SIO2"
+          component: "multilayer_sample"
+          in_library: true
+          fallback_component: null
+          role: "Fused-silica (SiO2) transparent substrate"
+        - id: "META_ARRAY"
+          component: "metasurface_nanopillar_array"
+          in_library: false
+          fallback_component: "multilayer_sample"
+          role: "Spacially varying TiO2 rectangular/elliptical nanopillar array (U ≈ 450 nm)"
+        - id: "QWP_OUT"
+          component: "waveplate_quarter"
+          in_library: true
+          fallback_component: null
+          role: "Output polarization analyzer λ/4"
+        - id: "POL_OUT"
+          component: "polarizer"
+          in_library: true
+          fallback_component: null
+          role: "Output analyzing polarizer"
+        - id: "BPF_META"
+          component: "optical_filter_bandpass_notch"
+          in_library: false
+          fallback_component: "thz_filter"
+          role: "Wavelength selection bandpass filter"
+        - id: "OBJ_IMG"
+          component: "objective_lens"
+          in_library: true
+          fallback_component: null
+          role: "Collection microscope objective"
+        - id: "CAM_HOLO"
+          component: "camera_ccd"
+          in_library: true
+          fallback_component: null
+          role: "CMOS camera capturing nanoprinting & hologram"
+      branches:
+        - branch_id: "transmission_meta_path"
+          beam_id: "b_vis_473"
+          path: ["LASER_RGB", "POL_IN", "QWP_IN", "SUB_SIO2", "META_ARRAY"]
+          relation: "Polarization-prepared visible beam illuminates TiO2 metasurface through SiO2 substrate."
+        - branch_id: "farfield_hologram_imaging"
+          beam_id: "b_vis_633"
+          path: ["META_ARRAY", "QWP_OUT", "POL_OUT", "BPF_META", "OBJ_IMG", "CAM_HOLO"]
+          relation: "Modulated wavefront passes analyzer and objective onto imaging camera."
+    camera_composition:
+      preset: "C"
+      projection: "PERSP"
+      azimuth_deg: 34.0
+      elevation_deg: 26.0
+      style_tier: "S3"
+      target_width_mm: 120
+      label_mode: "direct"
+      not_to_scale: true
+      notes: "Use hero 3/4 macro closeup on the 5×5 representative TiO2 nanopillar supercell with subtle bevel highlights and translucent fused silica slab underneath; mark not to scale."
+    components:
+      covered:
+        - "laser_source"
+        - "polarizer"
+        - "waveplate_quarter"
+        - "multilayer_sample"
+        - "objective_lens"
+        - "camera_ccd"
+      gaps:
+        - id: "metasurface_nanopillar_array"
+          name_en: "Dielectric metasurface nanopillar / meta-atom array"
+          name_zh: "全介质超表面纳米柱阵列（可参数化转角与宽高）"
+          category: "nanophotonics"
+          closest_fallback: "multilayer_sample"
+          reason: "Parametric 2D array of rotated rectangular/elliptical nanopillars is ubiquitous in nanophotonics figures and unsupported by multilayer_sample."
+        - id: "optical_filter_bandpass_notch"
+          name_en: "Visible bandpass interference filter"
+          name_zh: "可见光带通滤光片"
+          category: "passive_filter"
+          closest_fallback: "thz_filter"
+          reason: "Isolates target visible wavelength channels."
+    materials:
+      covered:
+        - "glass_fused_silica"
+        - "glass_SiO2"
+        - "glass_NBK7"
+      gaps:
+        - id: "dielectric_tio2"
+          name_en: "Titanium dioxide (TiO2) dielectric nanopillar"
+          name_zh: "二氧化钛 (TiO2) 高折射率透明介质"
+          optical_class: "high_index_dielectric"
+          ior_or_note: "n ≈ 2.40–2.55 in visible spectrum, zero loss; premier visible metasurface material"
+
+  - source_id: "nano_03_micro_fp_dbr_pic"
+    title: "Harnessing micro-Fabry–Pérot reference cavities in photonic integrated circuits"
+    title_zh: "片上微法布里-珀罗 (μFP) Ta2O5/SiO2 布拉格反射腔与氮化硅光子芯片混合集成"
+    category: "multilayer_nanophotonics"
+    subcategory: "dbr_microcavity_heterostructure"
+    source_mode: "hybrid_topology_stack"
+    provenance:
+      source_type: "oa_journal"
+      doi: "10.1038/s41566-025-01701-5"
+      arxiv_id: null
+      pmcid: null
+      url: "https://doi.org/10.1038/s41566-025-01701-5"
+      journal_or_vendor: "Nature Photonics"
+      year: 2025
+      authors: "Haotian Cheng, Chao Xiang, Naijun Jin, Joel Guo, Peter T. Rakich, John E. Bowers, Scott A. Diddams et al."
+      figure_ref: "Fig. 1 (Wafer-scale vacuum-gap μFP cavity with Ta2O5/SiO2 DBR mirrors integrated onto Si3N4 PIC)"
+      license: "CC-BY-NC-ND-4.0"
+      attribution_note: "Structured multilayer DBR & hybrid PIC cutaway abstraction from OA Nature Photonics (19:992–998, 2025); no original figure image copied."
+    beams:
+      - id: "b_sil_1550"
+        label: "1550 nm Self-Injection-Locked Laser Mode (PIC Waveguide & Vacuum μFP Mode)"
+        band: "NIR"
+        wavelength_nm: 1550
+        color_hex: "#E6001A"
+        false_color: true
+        profile: "standing_cavity_mode"
+        style_note: "Show waveguide-to-vertical-mirror mode transfer into the vacuum-gap Gaussian microcavity mode between curved and flat Ta2O5/SiO2 DBRs."
+    topology:
+      summary: "Hybrid multilayer photonic heterostructure combining a planar silicon nitride (Si3N4) photonic integrated circuit with a vertically bonded wafer-scale vacuum-gap micro-Fabry-Pérot (μFP) reference cavity. A chip-integrated semiconductor laser injects 1550 nm light into a Si3N4 waveguide, passes through an integrated 45° turning mirror / grating coupler into a vertical optical cavity formed by a flat bottom Ta2O5/SiO2 ion-beam-sputtered distributed Bragg reflector (DBR), an etched fused-silica/ULE vacuum spacer, and a laser-machined concave fused-silica top micromirror coated with alternating Ta2O5/SiO2 DBR quarter-wave pairs. Optical feedback self-injection-locks the laser to sub-Hz fundamental linewidth (~35 mHz)."
+      nodes:
+        - id: "DFB_ONCHIP"
+          component: "laser_source"
+          in_library: true
+          fallback_component: null
+          role: "Waveguide-integrated 1550 nm semiconductor DFB laser"
+        - id: "SIN_PIC"
+          component: "photonic_waveguide_chip"
+          in_library: false
+          fallback_component: "multilayer_sample"
+          role: "Ultra-low-loss Si3N4 photonic integrated circuit substrate"
+        - id: "COUPLER_VERT"
+          component: "fiber_chip_coupler"
+          in_library: false
+          fallback_component: "mirror_flat_45"
+          role: "Vertical waveguide-to-μFP mode-matching coupler"
+        - id: "DBR_BOT"
+          component: "multilayer_sample"
+          in_library: true
+          fallback_component: null
+          role: "Bottom flat ion-beam-sputtered Ta2O5/SiO2 1D PhC Bragg mirror"
+        - id: "SPACER_VAC"
+          component: "curved_cavity_mirror"
+          in_library: false
+          fallback_component: "multilayer_sample"
+          role: "Etched fused-silica/ULE vacuum gap + concave top micromirror with Ta2O5/SiO2 DBR"
+        - id: "SMF_OUT_PIC"
+          component: "single_mode_fiber_patch"
+          in_library: false
+          fallback_component: null
+          role: "Output coupled fiber carrying sub-Hz locked 1550 nm light"
+        - id: "ISO_OUT"
+          component: "optical_isolator"
+          in_library: false
+          fallback_component: "polarizer"
+          role: "Output fiber/free-space isolator"
+      branches:
+        - branch_id: "pic_to_microfp_sil"
+          beam_id: "b_sil_1550"
+          path: ["DFB_ONCHIP", "SIN_PIC", "COUPLER_VERT", "DBR_BOT", "SPACER_VAC"]
+          relation: "Guided 1550 nm mode launches vertically into vacuum-gap Ta2O5/SiO2 DBR microcavity for self-injection locking."
+        - branch_id: "locked_output_bus"
+          beam_id: "b_sil_1550"
+          path: ["SIN_PIC", "SMF_OUT_PIC", "ISO_OUT"]
+          relation: "Frequency-stabilized laser output extracted via PIC bus waveguide and fiber."
+    camera_composition:
+      preset: "C"
+      projection: "PERSP"
+      azimuth_deg: 32.0
+      elevation_deg: 20.0
+      style_tier: "S3"
+      target_width_mm: 120
+      label_mode: "direct"
+      not_to_scale: true
+      notes: "Use half-section cutaway of the cylindrical bonded μFP cavity sitting atop the Si3N4 PIC chip so the alternating Ta2O5/SiO2 Bragg layers, concave top mirror curvature, and red vacuum Gaussian waist are all visible; mark not to scale."
+    components:
+      covered:
+        - "laser_source"
+        - "multilayer_sample"
+      gaps:
+        - id: "photonic_waveguide_chip"
+          name_en: "Si3N4 photonic integrated circuit waveguide platform"
+          name_zh: "氮化硅光子集成波导芯片"
+          category: "integrated_photonics"
+          closest_fallback: "multilayer_sample"
+          reason: "Bus waveguide routing and coupling beneath the bonded cavity."
+        - id: "fiber_chip_coupler"
+          name_en: "Waveguide-to-cavity / fiber vertical coupler"
+          name_zh: "波导-微腔 / 光纤垂直耦合器"
+          category: "integrated_photonics"
+          closest_fallback: "mirror_flat_45"
+          reason: "Redirects in-plane waveguide mode vertically into the μFP cavity."
+        - id: "curved_cavity_mirror"
+          name_en: "Concave micro-Fabry-Pérot DBR mirror"
+          name_zh: "凹面微法布里-珀罗 DBR 反射镜"
+          category: "passive_reflective"
+          closest_fallback: "multilayer_sample"
+          reason: "Laser-machined concave mirror profile coated with periodic DBR stack."
+        - id: "single_mode_fiber_patch"
+          name_en: "Output single-mode optical fiber"
+          name_zh: "输出单模光纤"
+          category: "fiber_optics"
+          closest_fallback: null
+          reason: "Extracts locked 1550 nm beam off-chip."
+        - id: "optical_isolator"
+          name_en: "Optical isolator"
+          name_zh: "光隔离器"
+          category: "passive_polarization"
+          closest_fallback: "polarizer"
+          reason: "Prevents downstream reflections from perturbing self-injection lock."
+    materials:
+      covered:
+        - "glass_Si"
+        - "glass_SiO2"
+        - "glass_fused_silica"
+      gaps:
+        - id: "dielectric_ta2o5"
+          name_en: "Tantalum pentoxide (Ta2O5) DBR high-index layer"
+          name_zh: "五氧化二钽 (Ta2O5) 布拉格高折射率膜"
+          optical_class: "high_index_dielectric"
+          ior_or_note: "n ≈ 2.08 @ 1550 nm; alternating Ta2O5/SiO2 ion-beam-sputtered DBR (also used in specs/fig1_device.yaml yet missing from components_spec.json)"
+        - id: "dielectric_si3n4"
+          name_en: "Silicon nitride (Si3N4) integrated waveguide"
+          name_zh: "氮化硅 (Si3N4) 超低损耗波导"
+          optical_class: "integrated_waveguide"
+          ior_or_note: "n ≈ 2.00 @ 1550 nm, low-loss PIC platform"
+        - id: "glass_ule_zerodur"
+          name_en: "Low-expansion fused-silica / ULE cavity spacer"
+          name_zh: "低膨胀微腔间隔层玻璃 (ULE/熔石英)"
+          optical_class: "specialty_glass"
+          ior_or_note: "Vacuum-gap microcavity thermal-noise-minimized spacer"
+        - id: "crystal_tgg_yig"
+          name_en: "YIG magneto-optic isolator crystal"
+          name_zh: "YIG 法拉第隔离器晶体"
+          optical_class: "magneto_optic"
+          ior_or_note: "1550 nm output isolation"

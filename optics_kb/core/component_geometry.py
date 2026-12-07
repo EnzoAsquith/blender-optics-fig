@@ -37,6 +37,18 @@ def load_spec(path: str = SPEC_PATH) -> dict:
 SPEC = load_spec()
 COMPS = {c["id"]: c for c in SPEC["components"]}
 
+#: v1.2.0 初始 27 元件基线集合（供语料缺口消减统计与 --new-only 增量缩略图筛选复用）
+BASELINE_V12_COMPONENTS: frozenset[str] = frozenset({
+    "beam_dump", "bs_cube", "bs_plate", "camera_ccd", "delay_line",
+    "detector_photodiode", "dichroic_mirror", "laser_source",
+    "lens_biconvex", "lens_cylindrical", "lens_plano_convex",
+    "mirror_flat_45", "multilayer_sample", "oap_mirror", "objective_lens",
+    "pinhole", "polarizer", "prism_retroreflector", "sample_stage",
+    "spectrometer", "thz_emitter_pca", "thz_filter", "thz_lens",
+    "waveplate_half", "waveplate_quarter", "wire_grid_polarizer",
+    "znte_crystal",
+})
+
 # ---------------------------------------------------------------- 类别
 #: 反射/分束面姿态由 (in, out) 角平分线反解，允许任意折转角
 TURN_BISECTOR = {"mirror_flat_45", "oap_mirror", "bs_plate", "dichroic_mirror"}
@@ -82,6 +94,13 @@ def is_to_scale(cid: str) -> bool:
     return bool(COMPS[cid].get("thickness_to_scale", True))
 
 
+def is_unidirectional(cid: str) -> bool:
+    c = COMPS[cid]
+    if c.get("unidirectional"):
+        return True
+    return bool(c.get("layout_constraints", {}).get("unidirectional", False))
+
+
 # ---------------------------------------------------------------- 端口
 def ports(cid: str) -> dict:
     return COMPS[cid].get("ports", {})
@@ -124,6 +143,9 @@ def port_pos_local(cid: str, port: str) -> np.ndarray:
       - 物镜：origin=镜筒上端面中心 → 入瞳在原点，前鼻在 -Z 方向 barrel_length 处
       - 多层膜：origin=衬底底面 → sample_plane 在堆叠顶面
     """
+    p_spec = ports(cid).get(port, {})
+    if isinstance(p_spec, dict) and "pos" in p_spec and len(p_spec["pos"]) == 3:
+        return np.array(p_spec["pos"], dtype=float)
     if cid in ("laser_source",):
         return np.zeros(3)                      # origin = 出光口
     if cid in ("lens_plano_convex", "lens_biconvex", "lens_cylindrical"):
@@ -294,7 +316,10 @@ AABB_OVERRIDE = {
 
 
 def aabb_local(cid: str) -> tuple[np.ndarray, np.ndarray]:
-    """元件局部 AABB（mm）。多层膜按真实层表与 footprint 计算。"""
+    """元件局部 AABB（mm）。优先读取 spec.layout_constraints.aabb_local_mm 或 AABB_OVERRIDE。"""
+    lc_aabb = COMPS[cid].get("layout_constraints", {}).get("aabb_local_mm")
+    if isinstance(lc_aabb, dict) and "lo" in lc_aabb and "hi" in lc_aabb:
+        return np.array(lc_aabb["lo"], dtype=float), np.array(lc_aabb["hi"], dtype=float)
     if cid in AABB_OVERRIDE:
         lo, hi = AABB_OVERRIDE[cid]
         return np.array(lo, dtype=float), np.array(hi, dtype=float)
@@ -343,7 +368,15 @@ def body_center_local(cid: str) -> np.ndarray:
 
 # ---------------------------------------------------------------- 材质
 def material_hints() -> dict:
-    return SPEC["meta"].get("material_hints", {})
+    """从单一事实源 references/materials_spec.json 返回全部正式材质的兼容视图。"""
+    from optics_kb.core import materials as _mats  # noqa: PLC0415
+    return _mats.all_compat_hints()
+
+
+def resolve_material_name(name: str) -> str:
+    """将材质名或别名解析为规范 ID。"""
+    from optics_kb.core import materials as _mats  # noqa: PLC0415
+    return _mats.resolve_name(name)
 
 
 def materials_of(cid: str) -> list:
@@ -363,7 +396,7 @@ def materials_of(cid: str) -> list:
 
 # ---------------------------------------------------------------- 自检
 def _selftest() -> None:
-    assert len(COMPS) == 27, len(COMPS)
+    assert len(COMPS) == 32, len(COMPS)
     for cid in COMPS:
         lo, hi = aabb_local(cid)
         assert np.all(hi >= lo), cid

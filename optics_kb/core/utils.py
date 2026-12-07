@@ -47,7 +47,8 @@ WAVELENGTH_PALETTE: list[tuple[int, str]] = [
 ]
 
 
-def find_blender() -> str:
+def find_blender() -> str | None:
+    """探测本机 Blender 可执行文件路径；未安装时返回 None（绝不返回不存在的假路径）。"""
     env = os.environ.get("BLENDER_EXE")
     if env:
         env = os.path.expandvars(os.path.expanduser(env))
@@ -59,36 +60,85 @@ def find_blender() -> str:
     for cand in DEFAULT_BLENDER_PATHS:
         if os.path.isfile(cand):
             return cand
-    return "blender" if sys.platform != "win32" else DEFAULT_BLENDER_PATHS[0]
+    return None
 
 
-def get_blender_version() -> str:
+def parse_blender_version(ver_str: str) -> tuple[int, int] | None:
+    """从 'Blender 5.1.0 (...)' 提取 (major, minor)。"""
+    import re  # noqa: PLC0415
+    m = re.search(r"Blender\s+(\d+)\.(\d+)", ver_str or "")
+    return (int(m.group(1)), int(m.group(2))) if m else None
+
+
+def get_blender_version(blender_exe: str | None = None) -> str:
     global _BLENDER_VER_CACHE
-    if _BLENDER_VER_CACHE is not None:
+    if blender_exe is None and _BLENDER_VER_CACHE is not None:
         return _BLENDER_VER_CACHE
+    exe = blender_exe or find_blender()
+    if not exe:
+        if blender_exe is None:
+            _BLENDER_VER_CACHE = "not_installed"
+        return "not_installed"
     try:
         proc = subprocess.run(
-            [find_blender(), "--version"],
+            [exe, "--version"],
+            stdin=subprocess.DEVNULL,
             capture_output=True, text=True, timeout=15,
         )
         lines = (proc.stdout or "").splitlines()
-        _BLENDER_VER_CACHE = lines[0].strip() if lines else "unknown"
+        ver = lines[0].strip() if lines else "unknown"
     except Exception:                 # noqa: BLE001
-        _BLENDER_VER_CACHE = "unknown"
-    return _BLENDER_VER_CACHE
+        ver = "unknown"
+    if blender_exe is None:
+        _BLENDER_VER_CACHE = ver
+    return ver
 
 
-def run_blender_script(script_code: str, blend_in: str | None = None) -> tuple[int, str]:
+def require_blender(min_version: tuple[int, int] = (5, 0)) -> str:
+    """确认 Blender >= min_version 可用，否则抛出含跨平台安装与 BLENDER_EXE 指引的清晰异常。"""
+    exe = find_blender()
+    if not exe:
+        raise RuntimeError(
+            "Blender >= {maj}.{min} is required for 3D scene building/rendering, "
+            "but no Blender executable was found on PATH or standard install locations.\n"
+            "Fix:\n"
+            "  1. Install Blender >= {maj}.{min} from https://www.blender.org/download/\n"
+            "  2. Either add `blender` to PATH, or set BLENDER_EXE:\n"
+            "     - Windows (PowerShell): $env:BLENDER_EXE = \"C:\\Program Files\\Blender Foundation\\Blender 5.1\\blender.exe\"\n"
+            "     - macOS:                export BLENDER_EXE=\"/Applications/Blender.app/Contents/MacOS/Blender\"\n"
+            "     - Linux:                export BLENDER_EXE=\"/usr/bin/blender\""
+            .format(maj=min_version[0], min=min_version[1])
+        )
+    ver_str = get_blender_version(exe)
+    parsed = parse_blender_version(ver_str)
+    if parsed is not None and parsed < min_version:
+        raise RuntimeError(
+            f"Found {ver_str} at '{exe}', but blender-optics-fig requires "
+            f"Blender >= {min_version[0]}.{min_version[1]}.\n"
+            "Please upgrade Blender (https://www.blender.org/download/) or point BLENDER_EXE to Blender 5.0+."
+        )
+    return exe
+
+
+def run_blender_script(
+    script_code: str,
+    blend_in: str | None = None,
+    min_version: tuple[int, int] = (5, 0),
+) -> tuple[int, str]:
     """统一无头执行 Blender Python 脚本，强制 --python-exit-code 1 防止异常静默 exit 0。"""
+    exe = require_blender(min_version=min_version)
     with tempfile.NamedTemporaryFile("w", suffix=".py", delete=False, encoding="utf-8", newline="\n") as f:
         f.write(script_code)
         tmp_py = f.name
     try:
-        cmd = [find_blender(), "-b"]
+        cmd = [exe, "-b"]
         if blend_in:
             cmd.append(blend_in)
         cmd.extend(["--python-exit-code", "1", "-P", tmp_py])
-        proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        proc = subprocess.run(
+            cmd, stdin=subprocess.DEVNULL,
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+        )
         out = (proc.stdout or "") + "\n" + (proc.stderr or "")
         return proc.returncode, out
     finally:
@@ -106,6 +156,20 @@ def clear_blender_scene() -> None:
         for item in list(block):
             if item.users == 0:
                 block.remove(item)
+
+
+def eval_blender_tris(objs) -> int:
+    """在 Blender 进程内统计一组网格对象经修改器求值后的总三角面数。"""
+    import bpy  # noqa: PLC0415
+    bpy.context.view_layer.update()
+    dg = bpy.context.evaluated_depsgraph_get()
+    total = 0
+    for ob in objs:
+        eo = ob.evaluated_get(dg)
+        me = eo.to_mesh()
+        total += sum(max(0, len(p.vertices) - 2) for p in me.polygons)
+        eo.to_mesh_clear()
+    return total
 
 
 def srgb_to_linear(c: float) -> float:

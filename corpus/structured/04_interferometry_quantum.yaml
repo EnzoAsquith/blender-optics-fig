@@ -1,0 +1,638 @@
+schema_version: "1.0.0"
+category: "interferometry_quantum"
+category_zh: "干涉与量子/精密测量"
+
+entries:
+  - source_id: "int_01_pdh_cavity_lock"
+    title: "Synthetic FM triplet for AM-free precision laser stabilization and spectroscopy"
+    title_zh: "Pound-Drever-Hall (PDH) 光学参考腔稳频锁频光路"
+    category: "interferometry_quantum"
+    subcategory: "pdh_optical_cavity_locking"
+    source_mode: "topology"
+    provenance:
+      source_type: "oa_journal"
+      doi: "10.1364/OPTICA.507655"
+      arxiv_id: null
+      pmcid: null
+      url: "https://doi.org/10.1364/OPTICA.507655"
+      journal_or_vendor: "Optica"
+      year: 2024
+      authors: "Dhruv Kedar, Zhibin Yao, Ivan Ryger, John L. Hall, Jun Ye"
+      figure_ref: "Modified PDH / synthetic FM optical stabilization schematic (Optica 11(1):58, 2024)"
+      license: "Optica Open Access Publishing Agreement v2 (VOR-OA)"
+      attribution_note: "Structured topology abstraction from OA Optica paper by Kedar, Hall & Ye on AM-free PDH cavity stabilization; no original figure image copied."
+    beams:
+      - id: "b_carrier_fm"
+        label: "1542 / 1064 nm Narrow-Linewidth Stabilized Carrier + FM Sidebands"
+        band: "NIR"
+        wavelength_nm: 1542
+        color_hex: "#E6001A"
+        false_color: true
+        profile: "collimated"
+        style_note: "NIR telecom-band ultra-stable laser with RF-modulated phase sidebands."
+      - id: "b_cavity_mode"
+        label: "Intracavity Fabry-Pérot TEM00 Standing Mode"
+        band: "NIR"
+        wavelength_nm: 1542
+        color_hex: "#FF5E5B"
+        false_color: true
+        profile: "standing_cavity_mode"
+        style_note: "Double-waisted symmetric Gaussian envelope confined between high-finesse concave mirrors inside ULE spacer."
+    topology:
+      summary: "A narrow-linewidth laser passes through a Faraday optical isolator and enters an acousto-optic / electro-optic phase-modulation stage (synthesizing RAM-free FM triplet sidebands), is fiber-coupled and collimated into free space, and traverses mode-matching lenses, a polarizing beamsplitter (PBS), and a quarter-wave plate (λ/4) into a high-finesse Fabry-Pérot optical reference cavity (ULE spacer + concave HR dielectric mirrors). The cavity reflection passes back through λ/4 (rotating polarization 90°), reflects off the PBS onto a fast RF photodiode generating the dispersive PDH error signal fed back to laser frequency/AOM actuators, while cavity transmission is monitored on a second PD."
+      nodes:
+        - id: "ECDL"
+          component: "laser_source"
+          in_library: true
+          fallback_component: null
+          role: "Narrow-linewidth master laser"
+        - id: "ISO_PDH"
+          component: "optical_isolator"
+          in_library: false
+          fallback_component: "polarizer"
+          role: "Dual-stage Faraday optical isolator"
+        - id: "AOM_EOM"
+          component: "eom_aom_modulator"
+          in_library: false
+          fallback_component: "znte_crystal"
+          role: "AOM / EOM generating synthetic FM triplet sidebands"
+        - id: "SMF_DELIV"
+          component: "single_mode_fiber_patch"
+          in_library: false
+          fallback_component: null
+          role: "PM fiber delivery to vacuum cavity bench"
+        - id: "FC_IN"
+          component: "fiber_collimator"
+          in_library: false
+          fallback_component: "lens_plano_convex"
+          role: "Input fiber collimator"
+        - id: "HWP_IN"
+          component: "waveplate_half"
+          in_library: true
+          fallback_component: null
+          role: "Polarization alignment into PBS"
+        - id: "PBS_PDH"
+          component: "polarizing_bs_cube"
+          in_library: false
+          fallback_component: "bs_cube"
+          role: "PBS separating cavity reflection from input"
+        - id: "QWP_PDH"
+          component: "waveplate_quarter"
+          in_library: true
+          fallback_component: null
+          role: "λ/4 waveplate converting return polarization by 90°"
+        - id: "L_MM"
+          component: "lens_plano_convex"
+          in_library: true
+          fallback_component: null
+          role: "Mode-matching lens pair matching cavity TEM00 waist"
+        - id: "CAV_M1"
+          component: "curved_cavity_mirror"
+          in_library: false
+          fallback_component: "mirror_flat_45"
+          role: "High-finesse Fabry-Pérot input mirror on ULE spacer"
+        - id: "CAV_M2"
+          component: "curved_cavity_mirror"
+          in_library: false
+          fallback_component: "mirror_flat_45"
+          role: "High-finesse Fabry-Pérot output concave mirror"
+        - id: "PD_PDH"
+          component: "detector_photodiode"
+          in_library: true
+          fallback_component: null
+          role: "Fast RF reflection photodiode (PDH error signal)"
+        - id: "PD_TRANS"
+          component: "detector_photodiode"
+          in_library: true
+          fallback_component: null
+          role: "Cavity transmission monitor photodiode"
+      branches:
+        - branch_id: "cavity_injection"
+          beam_id: "b_carrier_fm"
+          path: ["ECDL", "ISO_PDH", "AOM_EOM", "SMF_DELIV", "FC_IN", "HWP_IN", "PBS_PDH", "QWP_PDH", "L_MM", "CAV_M1"]
+          relation: "Isolated, FM-modulated beam mode-matched into Fabry-Pérot reference cavity."
+        - branch_id: "cavity_standing_mode"
+          beam_id: "b_cavity_mode"
+          path: ["CAV_M1", "CAV_M2", "PD_TRANS"]
+          relation: "Resonant TEM00 standing mode inside ULE cavity with small transmitted monitor leakage."
+        - branch_id: "pdh_reflection_lock"
+          beam_id: "b_carrier_fm"
+          path: ["CAV_M1", "L_MM", "QWP_PDH", "PBS_PDH", "PD_PDH"]
+          relation: "Reflected carrier + FM sidebands diverted at PBS to fast PD for lock-in servo feedback."
+    camera_composition:
+      preset: "B"
+      projection: "ORTHO"
+      azimuth_deg: 25.0
+      elevation_deg: 20.0
+      style_tier: "S2"
+      target_width_mm: 174
+      label_mode: "callout"
+      not_to_scale: false
+      notes: "Use semi-transparent cylindrical cutaway for ULE vacuum cavity spacer so the internal standing-wave Gaussian waist between CAV_M1 and CAV_M2 is visible."
+    components:
+      covered:
+        - "laser_source"
+        - "waveplate_half"
+        - "waveplate_quarter"
+        - "lens_plano_convex"
+        - "detector_photodiode"
+      gaps:
+        - id: "optical_isolator"
+          name_en: "Faraday optical isolator"
+          name_zh: "法拉第光隔离器"
+          category: "passive_polarization"
+          closest_fallback: "polarizer"
+          reason: "Mandatory before high-finesse cavities to suppress optical feedback."
+        - id: "eom_aom_modulator"
+          name_en: "Acousto-optic / electro-optic modulator (AOM / EOM)"
+          name_zh: "声光 / 电光调制器 (AOM / EOM)"
+          category: "modulator"
+          closest_fallback: "znte_crystal"
+          reason: "Core RF frequency/phase modulator generating PDH sidebands."
+        - id: "single_mode_fiber_patch"
+          name_en: "Polarization-maintaining single-mode fiber"
+          name_zh: "保偏单模光纤跳线"
+          category: "fiber_optics"
+          closest_fallback: null
+          reason: "Isolates cavity optical bench mechanically from laser source."
+        - id: "fiber_collimator"
+          name_en: "Fiber collimator"
+          name_zh: "光纤准直器"
+          category: "fiber_optics"
+          closest_fallback: "lens_plano_convex"
+          reason: "Launches Gaussian TEM00 beam toward mode-matching optics."
+        - id: "polarizing_bs_cube"
+          name_en: "Polarizing beamsplitter cube (PBS)"
+          name_zh: "偏振分束立方 (PBS)"
+          category: "passive_splitter"
+          closest_fallback: "bs_cube"
+          reason: "Forms lossless optical circulator with QWP to pick off cavity reflection."
+        - id: "curved_cavity_mirror"
+          name_en: "High-finesse concave Fabry-Pérot cavity mirror"
+          name_zh: "高精细度凹面法布里-珀罗腔镜"
+          category: "passive_reflective"
+          closest_fallback: "mirror_flat_45"
+          reason: "Normal-incidence plano-concave HR mirror with partial-transmission / dielectric-coating visual distinction."
+    materials:
+      covered:
+        - "glass_fused_silica"
+        - "metal_aluminum"
+        - "metal_anodized_black"
+      gaps:
+        - id: "glass_ule_zerodur"
+          name_en: "ULE / Zerodur ultra-low-expansion cavity spacer"
+          name_zh: "ULE / Zerodur 超低膨胀微晶玻璃"
+          optical_class: "specialty_glass"
+          ior_or_note: "n ≈ 1.48, frosted/semi-translucent cylindrical spacer with zero CTE"
+        - id: "dielectric_ta2o5"
+          name_en: "Ta2O5/SiO2 ion-beam-sputtered HR cavity coating"
+          name_zh: "Ta2O5/SiO2 超低损耗高反膜"
+          optical_class: "high_index_dielectric"
+          ior_or_note: "R > 99.995% high-finesse Bragg mirror coating"
+        - id: "crystal_tgg_yig"
+          name_en: "YIG / TGG Faraday rotator crystal"
+          name_zh: "YIG / TGG 法拉第旋光晶体"
+          optical_class: "magneto_optic"
+          ior_or_note: "Faraday isolator active core (YIG at 1550 nm, TGG at 780–1064 nm)"
+        - id: "crystal_teo2_ao"
+          name_en: "TeO2 acousto-optic crystal"
+          name_zh: "二氧化碲 (TeO2) 声光晶体"
+          optical_class: "acousto_optic_crystal"
+          ior_or_note: "n ≈ 2.26, Bragg acousto-optic shifter crystal with RF transducer"
+        - id: "crystal_linbo3_single"
+          name_en: "Single-crystal LiNbO3 EOM waveguide/bulk"
+          name_zh: "单晶铌酸锂电光相位调制晶体"
+          optical_class: "electro_optic_crystal"
+          ior_or_note: "Standard bulk/waveguide PDH phase modulator medium"
+
+  - source_id: "int_02_mzi_single_photon"
+    title: "Sub-0.1 degree phase locking of a single-photon interferometer"
+    title_zh: "双波长主动锁相单光子马赫-曾德尔干涉仪 (MZI)"
+    category: "interferometry_quantum"
+    subcategory: "mach_zehnder_quantum_interferometer"
+    source_mode: "topology"
+    provenance:
+      source_type: "oa_journal"
+      doi: "10.1364/OE.480569"
+      arxiv_id: null
+      pmcid: null
+      url: "https://doi.org/10.1364/OE.480569"
+      journal_or_vendor: "Optics Express"
+      year: 2023
+      authors: "Vojtěch Švarc, Martina Nováková, Michal Dudka, Miroslav Ježek"
+      figure_ref: "Dual-wavelength phase-locked single-photon MZI schematic (Vol. 31, Issue 8, pp. 12562–12571)"
+      license: "Optica Open Access Publishing Agreement v2 (VOR-OA)"
+      attribution_note: "Structured topology abstraction from Optica OA paper on sub-0.1° phase-stabilized free-space single-photon MZI; no original figure image copied."
+    beams:
+      - id: "b_quantum_810"
+        label: "810 nm Single-Photon Quantum Signal"
+        band: "NIR"
+        wavelength_nm: 810
+        color_hex: "#D81E0E"
+        false_color: true
+        profile: "collimated"
+        style_note: "Quantum signal path; render as fine translucent beam with optional wavepacket icon."
+      - id: "b_ref_850"
+        label: "850 / 780 nm Auxiliary Phase-Lock Reference"
+        band: "NIR"
+        wavelength_nm: 850
+        color_hex: "#2E6BFF"
+        false_color: true
+        profile: "collimated"
+        style_note: "Distinct blue pseudo-color to separate auxiliary locking laser from co-propagating quantum signal inside MZI arms."
+    topology:
+      summary: "An 810 nm single-photon quantum signal (fiber-launched) and an auxiliary classical phase-locking laser (at a distinct wavelength to prevent crosstalk, isolated via Faraday isolator) are combined on a dichroic mirror and injected into a free-space Mach-Zehnder interferometer formed by two 50:50 beamsplitters (BS1, BS2) and two fold mirrors—one static and one mounted on a piezo actuator (PZT) plus phase modulator/waveplate. At the two MZI output ports, dichroic mirrors separate the auxiliary reference light onto classical photodiodes (feeding the PID phase-lock loop driving PZT) while routing the quantum signal through narrowband interference filters and fiber couplers to single-photon avalanche diodes (SPADs)."
+      nodes:
+        - id: "Q_SRC"
+          component: "laser_source"
+          in_library: true
+          fallback_component: null
+          role: "810 nm heralded single-photon source"
+        - id: "REF_SRC"
+          component: "laser_source"
+          in_library: true
+          fallback_component: null
+          role: "Auxiliary continuous-wave phase-lock reference laser"
+        - id: "ISO_REF"
+          component: "optical_isolator"
+          in_library: false
+          fallback_component: "polarizer"
+          role: "Reference laser optical isolator"
+        - id: "FC_Q"
+          component: "fiber_collimator"
+          in_library: false
+          fallback_component: "lens_plano_convex"
+          role: "Quantum input fiber collimator"
+        - id: "DM_IN"
+          component: "dichroic_mirror"
+          in_library: true
+          fallback_component: null
+          role: "Input dichroic combiner (quantum + lock reference)"
+        - id: "BS1_MZI"
+          component: "bs_cube"
+          in_library: true
+          fallback_component: null
+          role: "MZI input 50:50 beamsplitter"
+        - id: "M_ARM1"
+          component: "mirror_flat_45"
+          in_library: true
+          fallback_component: null
+          role: "MZI fixed fold mirror (Arm 1)"
+        - id: "PZT_ARM2"
+          component: "piezo_mirror_stage"
+          in_library: false
+          fallback_component: "mirror_flat_45"
+          role: "Piezo-actuated phase-locking mirror (Arm 2)"
+        - id: "EOM_PHASE"
+          component: "eom_aom_modulator"
+          in_library: false
+          fallback_component: "waveplate_half"
+          role: "Auxiliary phase modulator / dither stage"
+        - id: "BS2_MZI"
+          component: "bs_cube"
+          in_library: true
+          fallback_component: null
+          role: "MZI recombining 50:50 beamsplitter"
+        - id: "DM_OUT"
+          component: "dichroic_mirror"
+          in_library: true
+          fallback_component: null
+          role: "Output dichroic separating reference lock vs. quantum signal"
+        - id: "PD_LOCK"
+          component: "detector_photodiode"
+          in_library: true
+          fallback_component: null
+          role: "Classical photodiode feeding PID piezo lock"
+        - id: "BPF_Q"
+          component: "optical_filter_bandpass_notch"
+          in_library: false
+          fallback_component: "thz_filter"
+          role: "High-extinction bandpass filter suppressing lock-laser crosstalk"
+        - id: "FC_OUT"
+          component: "fiber_collimator"
+          in_library: false
+          fallback_component: "lens_plano_convex"
+          role: "Output single-mode fiber coupler"
+        - id: "SMF_DET"
+          component: "single_mode_fiber_patch"
+          in_library: false
+          fallback_component: null
+          role: "Fiber link to single-photon detector"
+        - id: "SPAD_Q"
+          component: "single_photon_detector"
+          in_library: false
+          fallback_component: "detector_photodiode"
+          role: "Single-photon detector (SPAD / SNSPD)"
+      branches:
+        - branch_id: "mzi_upper_arm"
+          beam_id: "b_quantum_810"
+          path: ["Q_SRC", "FC_Q", "DM_IN", "BS1_MZI", "M_ARM1", "BS2_MZI", "DM_OUT", "BPF_Q", "FC_OUT", "SMF_DET", "SPAD_Q"]
+          relation: "Upper MZI interferometer arm carrying single-photon signal to SPAD."
+        - branch_id: "mzi_lower_pzt_arm"
+          beam_id: "b_ref_850"
+          path: ["REF_SRC", "ISO_REF", "DM_IN", "BS1_MZI", "PZT_ARM2", "EOM_PHASE", "BS2_MZI", "DM_OUT", "PD_LOCK"]
+          relation: "Co-propagating reference beam probes MZI phase through PZT arm and drives feedback PD."
+    camera_composition:
+      preset: "B"
+      projection: "ORTHO"
+      azimuth_deg: 30.0
+      elevation_deg: 28.0
+      style_tier: "S1"
+      target_width_mm: 174
+      label_mode: "callout"
+      not_to_scale: false
+      notes: "Render the MZI rectangle strictly orthogonal in the XY bench plane with parallel dual-color beams (crimson quantum + blue reference) slightly offset laterally for visual legibility."
+    components:
+      covered:
+        - "laser_source"
+        - "dichroic_mirror"
+        - "bs_cube"
+        - "mirror_flat_45"
+        - "detector_photodiode"
+      gaps:
+        - id: "optical_isolator"
+          name_en: "Faraday optical isolator"
+          name_zh: "法拉第光隔离器"
+          category: "passive_polarization"
+          closest_fallback: "polarizer"
+          reason: "Stabilizes auxiliary locking laser against interferometer back-reflection."
+        - id: "fiber_collimator"
+          name_en: "Fiber collimator / coupler"
+          name_zh: "光纤准直/耦合器"
+          category: "fiber_optics"
+          closest_fallback: "lens_plano_convex"
+          reason: "Free-space/SMF interfaces at quantum input and output ports."
+        - id: "single_mode_fiber_patch"
+          name_en: "Single-mode optical fiber patch"
+          name_zh: "单模光纤跳线"
+          category: "fiber_optics"
+          closest_fallback: null
+          reason: "Routes single photons into fiber-coupled SPAD/SNSPD modules."
+        - id: "piezo_mirror_stage"
+          name_en: "Piezo-actuated phase-locking mirror (PZT)"
+          name_zh: "压电锁相反射镜 (PZT)"
+          category: "actuator"
+          closest_fallback: "mirror_flat_45"
+          reason: "Sub-nanometer optical path feedback actuator."
+        - id: "eom_aom_modulator"
+          name_en: "Electro-optic phase modulator (EOM)"
+          name_zh: "电光相位调制器 (EOM)"
+          category: "modulator"
+          closest_fallback: "waveplate_half"
+          reason: "Provides fast phase modulation / setpoint shifting."
+        - id: "optical_filter_bandpass_notch"
+          name_en: "Narrowband interference bandpass filter"
+          name_zh: "窄带干涉滤光片"
+          category: "passive_filter"
+          closest_fallback: "thz_filter"
+          reason: "Suppresses classical reference light by >100 dB before single-photon detection."
+        - id: "single_photon_detector"
+          name_en: "Single-photon detector (SPAD / SNSPD)"
+          name_zh: "单光子探测器 (SPAD / SNSPD)"
+          category: "detector"
+          closest_fallback: "detector_photodiode"
+          reason: "Quantum photon-counting detector icon differs semantically from classical analog PD."
+    materials:
+      covered:
+        - "glass_NBK7"
+        - "glass_fused_silica"
+        - "metal_protected_silver"
+        - "metal_aluminum"
+        - "metal_anodized_black"
+      gaps:
+        - id: "coating_ito_dichroic"
+          name_en: "Sharp-edge NIR dichroic coating"
+          name_zh: "近红外陡边二向色镀膜"
+          optical_class: "thin_film_coating"
+          ior_or_note: "Separates 810 nm quantum signal and adjacent auxiliary reference band"
+        - id: "crystal_tgg_yig"
+          name_en: "TGG Faraday isolator crystal"
+          name_zh: "TGG 法拉第旋光晶体"
+          optical_class: "magneto_optic"
+          ior_or_note: "800–850 nm isolator magneto-optic rod"
+        - id: "crystal_linbo3_single"
+          name_en: "Single-crystal LiNbO3 EOM"
+          name_zh: "单晶铌酸锂电光晶体"
+          optical_class: "electro_optic_crystal"
+          ior_or_note: "Pockels phase modulator crystal"
+        - id: "dielectric_tio2"
+          name_en: "TiO2/SiO2 high-OD bandpass filter coating"
+          name_zh: "TiO2/SiO2 高截止深度滤光膜"
+          optical_class: "high_index_dielectric"
+          ior_or_note: "Multi-cavity interference bandpass filter stack"
+
+  - source_id: "int_03_sagnac_entangled"
+    title: "CW-pumped telecom band polarization entangled photon pair generation in a Sagnac interferometer"
+    title_zh: "偏振萨格纳克 (Sagnac) 干涉仪 1550 nm 纠缠光子对源光路"
+    category: "interferometry_quantum"
+    subcategory: "sagnac_quantum_interferometer"
+    source_mode: "topology"
+    provenance:
+      source_type: "oa_journal"
+      doi: "10.1364/OE.23.028792"
+      arxiv_id: "1510.08191"
+      pmcid: null
+      url: "https://doi.org/10.1364/OE.23.028792"
+      journal_or_vendor: "Optics Express (and arXiv physics.optics)"
+      year: 2015
+      authors: "Yan Li, Zhi-Yuan Zhou, Dong-Sheng Ding, Bao-Sen Shi"
+      figure_ref: "Fig. 1 Sagnac polarization-entangled photon pair source"
+      license: "Optica Open Access Publishing Agreement v1 / arXiv non-exclusive"
+      attribution_note: "Structured topology abstraction from dual-indexed OA Optics Express + arXiv:1510.08191 Sagnac PPKTP source; no figure image copied."
+    beams:
+      - id: "b_pump_775"
+        label: "775 nm CW Diagonal Pump"
+        band: "NIR"
+        wavelength_nm: 775
+        color_hex: "#D81E0E"
+        false_color: true
+        profile: "focused_cone"
+        style_note: "775 nm pump bidirectionally traverses the triangular Sagnac loop."
+      - id: "b_spdc_1550"
+        label: "1550 nm Degenerate Telecom Entangled Photon Pairs (SPDC)"
+        band: "NIR"
+        wavelength_nm: 1550
+        color_hex: "#00B4FF"
+        false_color: true
+        profile: "focused_cone"
+        style_note: "Cyan-blue pseudo-color distinguishes telecom 1550 nm SPDC signal/idler pairs from 775 nm pump."
+    topology:
+      summary: "A 775 nm CW pump laser passes through a Faraday optical isolator, a half-wave plate setting 45° diagonal polarization, a dichroic mirror (transmitting 775 nm, reflecting 1550 nm), and a focusing lens into a dual-wavelength polarizing beamsplitter (DPBS) anchoring a triangular Sagnac loop. The H-polarized pump travels clockwise directly into a temperature-stabilized type-II PPKTP crystal, while the V-polarized pump travels counter-clockwise through a dual-wavelength HWP (DHWP @ 45°) before entering the same PPKTP crystal. Counter-propagating 1550 nm SPDC photon pairs recombine coherently at the DPBS without active stabilization, separate from the pump via the dichroic mirror and long-pass/bandpass filters, and couple through fiber collimators and polarization controllers into single-mode fibers leading to SNSPDs."
+      nodes:
+        - id: "LASER_775"
+          component: "laser_source"
+          in_library: true
+          fallback_component: null
+          role: "775 nm CW pump laser"
+        - id: "ISO_775"
+          component: "optical_isolator"
+          in_library: false
+          fallback_component: "polarizer"
+          role: "775 nm optical isolator"
+        - id: "HWP_PUMP"
+          component: "waveplate_half"
+          in_library: true
+          fallback_component: null
+          role: "Sets 45° diagonal pump polarization balance"
+        - id: "DM_775_1550"
+          component: "dichroic_mirror"
+          in_library: true
+          fallback_component: null
+          role: "Dichroic mirror separating 775 nm pump & 1550 nm SPDC"
+        - id: "L_PUMP"
+          component: "lens_plano_convex"
+          in_library: true
+          fallback_component: null
+          role: "Pump focusing lens into PPKTP center"
+        - id: "DPBS"
+          component: "polarizing_bs_cube"
+          in_library: false
+          fallback_component: "bs_cube"
+          role: "Dual-wavelength (775/1550 nm) polarizing beamsplitter"
+        - id: "M_SAG1"
+          component: "mirror_flat_45"
+          in_library: true
+          fallback_component: null
+          role: "Sagnac triangle loop mirror M1"
+        - id: "M_SAG2"
+          component: "mirror_flat_45"
+          in_library: true
+          fallback_component: null
+          role: "Sagnac triangle loop mirror M2"
+        - id: "DHWP"
+          component: "waveplate_half"
+          in_library: true
+          fallback_component: null
+          role: "Dual-wavelength HWP (45°) swapping H<->V in one loop direction"
+        - id: "PPKTP"
+          component: "nonlinear_crystal"
+          in_library: false
+          fallback_component: "znte_crystal"
+          role: "Type-II PPKTP crystal in temperature-controlled oven"
+        - id: "LPF_1550"
+          component: "optical_filter_bandpass_notch"
+          in_library: false
+          fallback_component: "thz_filter"
+          role: "1550 nm long-pass & narrowband interference filters"
+        - id: "FC_PAIR"
+          component: "fiber_collimator"
+          in_library: false
+          fallback_component: "lens_plano_convex"
+          role: "Telecom 1550 nm collection fiber couplers (Signal & Idler)"
+        - id: "FPC_Q"
+          component: "fiber_polarization_controller"
+          in_library: false
+          fallback_component: null
+          role: "Fiber polarization controller for Bell-state analysis"
+        - id: "SMF_1550"
+          component: "single_mode_fiber_patch"
+          in_library: false
+          fallback_component: null
+          role: "SMF-28 telecom single-mode fibers"
+        - id: "SNSPD"
+          component: "single_photon_detector"
+          in_library: false
+          fallback_component: "detector_photodiode"
+          role: "Superconducting nanowire single-photon detectors (SNSPD)"
+      branches:
+        - branch_id: "sagnac_cw_ccw_loop"
+          beam_id: "b_pump_775"
+          path: ["LASER_775", "ISO_775", "HWP_PUMP", "DM_775_1550", "L_PUMP", "DPBS", "M_SAG1", "PPKTP", "DHWP", "M_SAG2", "DPBS"]
+          relation: "Bidirectional CW/CCW pump propagation through closed triangular Sagnac loop."
+        - branch_id: "spdc_port_a"
+          beam_id: "b_spdc_1550"
+          path: ["PPKTP", "DPBS", "LPF_1550", "FC_PAIR", "FPC_Q", "SMF_1550", "SNSPD"]
+          relation: "Entangled photon arm A exiting DPBS directly to fiber-coupled SNSPD."
+        - branch_id: "spdc_port_b"
+          beam_id: "b_spdc_1550"
+          path: ["PPKTP", "DPBS", "DM_775_1550", "LPF_1550", "FC_PAIR", "SMF_1550", "SNSPD"]
+          relation: "Entangled photon arm B separated from pump at DM_775_1550 to second SNSPD."
+    camera_composition:
+      preset: "B"
+      projection: "ORTHO"
+      azimuth_deg: 20.0
+      elevation_deg: 32.0
+      style_tier: "S2"
+      target_width_mm: 174
+      label_mode: "callout"
+      not_to_scale: false
+      notes: "Higher elevation angle (32°) showcases the closed triangular Sagnac loop geometry cleanly without front-mirror occlusion of the PPKTP oven."
+    components:
+      covered:
+        - "laser_source"
+        - "waveplate_half"
+        - "dichroic_mirror"
+        - "lens_plano_convex"
+        - "mirror_flat_45"
+      gaps:
+        - id: "optical_isolator"
+          name_en: "Faraday optical isolator"
+          name_zh: "法拉第光隔离器"
+          category: "passive_polarization"
+          closest_fallback: "polarizer"
+          reason: "Protects 775 nm CW pump laser from counter-propagating Sagnac return."
+        - id: "polarizing_bs_cube"
+          name_en: "Dual-wavelength polarizing beamsplitter (DPBS)"
+          name_zh: "双波长偏振分束立方 (DPBS)"
+          category: "passive_splitter"
+          closest_fallback: "bs_cube"
+          reason: "Core vertex of the polarization Sagnac interferometer."
+        - id: "nonlinear_crystal"
+          name_en: "Type-II PPKTP crystal in oven"
+          name_zh: "温控炉内周期极化非线性晶体 (PPKTP)"
+          category: "crystal"
+          closest_fallback: "znte_crystal"
+          reason: "SPDC photon-pair generator with temperature-controlled copper/aluminum oven."
+        - id: "optical_filter_bandpass_notch"
+          name_en: "Long-pass & narrowband bandpass filter"
+          name_zh: "长通与窄带干涉滤光片"
+          category: "passive_filter"
+          closest_fallback: "thz_filter"
+          reason: "Rejects 775 nm pump and filters telecom SPDC spectrum."
+        - id: "fiber_collimator"
+          name_en: "Fiber coupler / collimator"
+          name_zh: "光纤耦合/准直器"
+          category: "fiber_optics"
+          closest_fallback: "lens_plano_convex"
+          reason: "Couples entangled photon pairs into SMF-28."
+        - id: "fiber_polarization_controller"
+          name_en: "Fiber polarization controller (FPC)"
+          name_zh: "光纤偏振控制器（三环偏振控制器）"
+          category: "fiber_optics"
+          closest_fallback: null
+          reason: "Three-paddle fiber loop compensating birefringence in telecom SMF."
+        - id: "single_mode_fiber_patch"
+          name_en: "SMF-28 single-mode optical fiber"
+          name_zh: "SMF-28 单模光纤跳线"
+          category: "fiber_optics"
+          closest_fallback: null
+          reason: "Links free-space Sagnac source to cryogenic SNSPD."
+        - id: "single_photon_detector"
+          name_en: "Superconducting nanowire single-photon detector (SNSPD)"
+          name_zh: "超导纳米线单光子探测器 (SNSPD)"
+          category: "detector"
+          closest_fallback: "detector_photodiode"
+          reason: "Telecom 1550 nm high-efficiency single-photon counter."
+    materials:
+      covered:
+        - "glass_NBK7"
+        - "glass_fused_silica"
+        - "metal_protected_silver"
+        - "metal_aluminum"
+        - "metal_anodized_black"
+      gaps:
+        - id: "crystal_ktp_ppktp"
+          name_en: "Periodically poled KTP (PPKTP) crystal"
+          name_zh: "周期极化磷酸钛氧钾 (PPKTP) 晶体"
+          optical_class: "nonlinear_crystal"
+          ior_or_note: "n ≈ 1.74–1.83, premier telecom SPDC crystal"
+        - id: "crystal_tgg_yig"
+          name_en: "TGG Faraday crystal"
+          name_zh: "TGG 磁光晶体"
+          optical_class: "magneto_optic"
+          ior_or_note: "775 nm optical isolator rotator"
+        - id: "coating_ito_dichroic"
+          name_en: "775/1550 nm dual-band dichroic coating"
+          name_zh: "775/1550 nm 双波段二向色膜"
+          optical_class: "thin_film_coating"
+          ior_or_note: "Separates pump and degenerate SPDC pair"

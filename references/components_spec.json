@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "高频光学元件标准词表 / Optical Component Spec (27 core components)",
-    "version": "1.0.0",
+    "title": "高频光学元件标准词表 / Optical Component Spec (32 core components, v1.3.0)",
+    "version": "1.3.0",
     "units": "mm",
     "scale_note": "推荐 1 Blender unit (BU) = 1 mm。**灯光功率、相机裁剪与物件尺寸都依赖这个约定**：若复用按 1 BU = 62.5 mm 调好的配方，功率须乘 62.5² ≈ 3906，相机 clip_end 也要放大到场景跨度的 3–4 倍。",
     "global_convention": {
@@ -30,107 +30,21 @@
       }
     },
     "material_hints": {
-      "glass_NBK7": {
-        "IOR": 1.5195,
-        "transmission": 1.0,
-        "roughness": 0.0
-      },
-      "glass_fused_silica": {
-        "IOR": 1.4607,
-        "transmission": 1.0,
-        "roughness": 0.0
-      },
-      "glass_Si": {
-        "IOR": 3.47,
-        "note": "@1550 nm 非 3.88"
-      },
-      "glass_SiO2": {
-        "IOR": 1.44
-      },
-      "metal_aluminum": {
-        "base": [
-          0.78,
-          0.79,
-          0.82
-        ],
-        "metallic": 1.0,
-        "roughness": 0.42
-      },
-      "metal_protected_silver": {
-        "base": [
-          0.97,
-          0.96,
-          0.91
-        ],
-        "metallic": 1.0,
-        "roughness": 0.02
-      },
-      "metal_gold": {
-        "base": [
-          1.0,
-          0.766,
-          0.336
-        ],
-        "metallic": 1.0,
-        "roughness": 0.12
-      },
-      "metal_anodized_black": {
-        "base": [
-          0.05,
-          0.05,
-          0.06
-        ],
-        "metallic": 1.0,
-        "roughness": 0.5
-      },
-      "semiconductor_gaas": {
-        "base": [
-          0.42,
-          0.45,
-          0.48
-        ],
-        "metallic": 0.4,
-        "roughness": 0.35
-      },
-      "semiconductor_si_hr": {
-        "base": [
-          0.3,
-          0.31,
-          0.33
-        ],
-        "transmission": 0.6,
-        "IOR": 3.42
-      },
-      "crystal_znte": {
-        "base": [
-          0.91,
-          0.76,
-          0.36
-        ],
-        "transmission": 0.35,
-        "IOR": 2.7
-      },
-      "polymer_tpx": {
-        "base": [
-          0.93,
-          0.93,
-          0.9
-        ],
-        "transmission": 0.55,
-        "IOR": 1.46
-      },
-      "film_poly_linbo3": {
-        "base": [
-          0.22,
-          0.67,
-          0.61
-        ],
-        "roughness": 0.3,
-        "IOR": 2.2
-      }
+      "$ref": "materials_spec.json",
+      "note": "Single source of truth for all 30 canonical optical materials & aliases; use optics_kb.core.materials.material_hints_view() for legacy dict compatibility."
     },
     "schema_version": "1.2.0",
-    "multilayer_note": "薄膜器件允许 display_thickness ≠ real_thickness（见 multilayer_sample）。凡非等比，图注必须写 not to scale。"
+    "multilayer_note": "薄膜器件允许 display_thickness ≠ real_thickness（见 multilayer_sample）。凡非等比，图注必须写 not to scale。",
+    "materials_spec_ref": "materials_spec.json",
+    "material_aliases": {
+      "dichroic_coating": "coating_ito_dichroic",
+      "phc_ta2o5": "dielectric_ta2o5",
+      "phc_sio2": "glass_SiO2",
+      "Ta2O5": "dielectric_ta2o5",
+      "SiO2": "glass_SiO2",
+      "ito": "coating_ito_dichroic",
+      "silicon": "glass_Si"
+    }
   },
   "components": [
     {
@@ -615,7 +529,7 @@
               25,
               3
             ],
-            "material": "dichroic_coating",
+            "material": "coating_ito_dichroic",
             "note": "短通/长通由镀膜决定，透射直通、反射 90° 折转"
           },
           {
@@ -1652,6 +1566,884 @@
           ]
         }
       }
+    },
+    {
+      "id": "single_mode_fiber_patch",
+      "name_en": "Single-mode / PM optical fiber patch cable & probe",
+      "name_zh": "单模 / 保偏光纤跳线与探针",
+      "category": "fiber_optics",
+      "wave": "Wave 1",
+      "priority_rank": 1,
+      "corpus_frequency": "11/18 (61.1%)",
+      "geometry": {
+        "primitives": [
+          {
+            "type": "cylinder",
+            "name": "ferrule_in",
+            "r": 1.25,
+            "depth": 10.5,
+            "material": "glass_fused_silica",
+            "offset": [
+              -45.0,
+              0.0,
+              0.0
+            ],
+            "note": "FC/APC 或 FC/PC 2.5 mm 陶瓷/石英插芯（含 8° 斜面端面）"
+          },
+          {
+            "type": "cylinder",
+            "name": "connector_nut_in",
+            "r": 4.5,
+            "depth": 12.0,
+            "material": "metal_aluminum",
+            "offset": [
+              -36.0,
+              0.0,
+              0.0
+            ],
+            "note": "FC 金属螺纹锁紧环与防转键"
+          },
+          {
+            "type": "cylinder",
+            "name": "fiber_jacket_span",
+            "r": 1.5,
+            "depth": 60.0,
+            "material": "metal_anodized_black",
+            "offset": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "note": "Ø3.0 mm 暗室遮光光纤外护套默认直段（在专用 builder 中按 Bezier 样条或盘绕光纤卷 spool 参数化放样）"
+          },
+          {
+            "type": "cylinder",
+            "name": "connector_nut_out",
+            "r": 4.5,
+            "depth": 12.0,
+            "material": "metal_aluminum",
+            "offset": [
+              36.0,
+              0.0,
+              0.0
+            ],
+            "note": "出射端 FC 金属锁紧环"
+          },
+          {
+            "type": "cylinder",
+            "name": "ferrule_out",
+            "r": 1.25,
+            "depth": 10.5,
+            "material": "glass_fused_silica",
+            "offset": [
+              45.0,
+              0.0,
+              0.0
+            ],
+            "note": "出射端 2.5 mm 插芯端面"
+          }
+        ],
+        "simplify_note": "schematic 档仅保留两级端面插芯、FC 锁紧环与平滑光纤护套曲线；支持 mode='patch'|'probe'|'spool' 三种拓扑形态，剔除防尘帽与标签贴纸。"
+      },
+      "default_dims": {
+        "mfd_um": 10.4,
+        "cladding_diameter_um": 125.0,
+        "jacket_diameter_mm": 3.0,
+        "ferrule_diameter_mm": 2.5,
+        "connector_od_mm": 9.0,
+        "default_span_mm": 100.5,
+        "min_bend_radius_mm": 30.0,
+        "apc_angle_deg": 8.0,
+        "default_mode": "patch",
+        "spool_radius_mm": 24.0,
+        "spool_turns": 4
+      },
+      "physical_reference": {
+        "clear_aperture_mm": 0.0104,
+        "envelope_mm": [
+          100.5,
+          9.0,
+          9.0
+        ],
+        "optical_axis_height_mm": 75.0,
+        "mount_bottom_z_mm": -4.5,
+        "mechanical_mounting": {
+          "mount_standard": "FC/APC or FC/PC 2.0 mm narrow key (M8x0.75 bulkhead thread)",
+          "schematic_features": "端面 2.5 mm 圆柱插芯 + 简化 FC 圆环 + 12 边截面 Bezier 护套管",
+          "hero_features": "8° APC 端面斜切、滚花 FC 锁紧螺母、锥形应力消除护套 boot、裸纤芯/包层双层玻璃微距示意"
+        }
+      },
+      "origin": "默认直段光纤几何中心（in 端面在 -50.25 mm，out 端面在 +50.25 mm）",
+      "ports": {
+        "in": {
+          "pos": [
+            -50.25,
+            0.0,
+            0.0
+          ],
+          "dir": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "kind": "propagation",
+          "note": "入射光纤插芯端面中心，光沿 +X 耦合入纤芯"
+        },
+        "out": {
+          "pos": [
+            50.25,
+            0.0,
+            0.0
+          ],
+          "dir": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "kind": "propagation",
+          "note": "出射光纤插芯端面中心，光沿 +X 离开（曲线模式下由终端切向决定）"
+        }
+      },
+      "layout_constraints": {
+        "port_class": "THRU",
+        "aabb_local_mm": {
+          "lo": [
+            -50.25,
+            -4.5,
+            -4.5
+          ],
+          "hi": [
+            50.25,
+            4.5,
+            4.5
+          ]
+        },
+        "min_clearance_mm": 5.0,
+        "max_port_axis_error_deg": 0.01,
+        "unidirectional": false
+      },
+      "lod_strategy": {
+        "schematic": {
+          "max_tris_budget": 2000,
+          "estimated_tris": 420,
+          "segments": 16,
+          "decomposition": [
+            "2x ferrule cylinders (16 segs, ~64 tris each)",
+            "2x FC collar cylinders (16 segs, ~64 tris each)",
+            "1x 16-ring smooth Bezier jacket tube (~164 tris)"
+          ]
+        },
+        "hero": {
+          "max_tris_budget": 50000,
+          "estimated_tris": 4800,
+          "segments": 48,
+          "bevel_mm": 0.15,
+          "decomposition": [
+            "2x beveled 8°-cleaved ferrules with visible silica core (~800 tris)",
+            "2x knurled FC/APC nuts + narrow key + tapered strain-relief boots (~2200 tris)",
+            "1x high-res Bezier jacket cable or multi-turn fiber spool (~1800 tris)"
+          ]
+        }
+      },
+      "provenance": {
+        "reference_models": [
+          "Thorlabs P1-SMF28E-FC-1 (SMF-28e+, MFD 10.4 um @ 1550 nm, Ø125 um cladding, Ø3.0 mm jacket)",
+          "Thorlabs P3-SMF28E-FC-1 (FC/APC 8° angled ferrule)",
+          "Alexander Franzen ComponentLibrary (fiber_patch / fiber_spool SVG conventions)"
+        ],
+        "reference_urls": [
+          "https://www.thorlabs.com/item/P1-SMF28E-FC-1",
+          "http://www.gwoptics.org/ComponentLibrary/"
+        ],
+        "notes": "MFD 9.2 um @ 1310 nm / 10.4 um @ 1550 nm，包层 125 um，护套 Ø3.0 mm，标准 2.5 mm 陶瓷插芯。"
+      },
+      "routing_modes": [
+        "patch",
+        "spool"
+      ]
+    },
+    {
+      "id": "optical_filter_bandpass_notch",
+      "name_en": "Spectral bandpass / edge / notch optical filter",
+      "name_zh": "带通 / 截止 / 陷波光学滤光片",
+      "category": "passive_filter",
+      "wave": "Wave 1",
+      "priority_rank": 2,
+      "corpus_frequency": "9/18 (50.0%)",
+      "geometry": {
+        "primitives": [
+          {
+            "type": "cylinder",
+            "name": "filter_substrate",
+            "r": 10.55,
+            "depth": 2.0,
+            "material": "glass_fused_silica",
+            "offset": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "note": "Ø21.1 mm 通光孔径熔石英基底"
+          },
+          {
+            "type": "cylinder",
+            "name": "interference_coating",
+            "r": 10.55,
+            "depth": 0.3,
+            "material": "coating_ito_dichroic",
+            "offset": [
+              -1.15,
+              0.0,
+              0.0
+            ],
+            "note": "前表面硬膜多腔干涉镀膜层（示意面）"
+          },
+          {
+            "type": "torus",
+            "name": "housing_ring",
+            "major_r": 11.6,
+            "minor_r": 1.75,
+            "material": "metal_anodized_black",
+            "offset": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "note": "Ø25.0 mm × 3.5 mm 阳极氧化黑铝滤片外环"
+          }
+        ],
+        "simplify_note": "区别于高阻硅 thz_filter，采用清晰高透玻璃基底 + 虹彩干涉膜前表面 + 黑色薄铝压环；可由参数 subtype='bandpass'|'longpass'|'shortpass'|'notch' 区分标注。"
+      },
+      "default_dims": {
+        "outer_diameter_mm": 25.0,
+        "clear_aperture_mm": 21.1,
+        "thickness_mm": 3.5,
+        "substrate_thickness_mm": 2.0,
+        "aoi_deg": 0.0
+      },
+      "physical_reference": {
+        "clear_aperture_mm": 21.1,
+        "envelope_mm": [
+          3.5,
+          25.0,
+          25.0
+        ],
+        "optical_axis_height_mm": 75.0,
+        "mount_bottom_z_mm": -13.35,
+        "mechanical_mounting": {
+          "mount_standard": "Ø25.0 mm unthreaded filter cell compatible with SM1 / Thorlabs FH2 / LMR1",
+          "schematic_features": "熔石英圆片 + 镀膜前表层 + 黑色外框环",
+          "hero_features": "双面倒角光学基片、Ta2O5/SiO2 边缘微膜反光带、刻蚀入射方向箭头槽与外圈倒角"
+        }
+      },
+      "origin": "滤光片几何中心（in 端在 -1.75 mm，out 端在 +1.75 mm）",
+      "ports": {
+        "in": {
+          "pos": [
+            -1.75,
+            0.0,
+            0.0
+          ],
+          "dir": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "kind": "propagation",
+          "note": "正入射端口（镀膜反射/滤波面朝向 -X 入射光）"
+        },
+        "out": {
+          "pos": [
+            1.75,
+            0.0,
+            0.0
+          ],
+          "dir": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "kind": "propagation",
+          "note": "透射出射端口，沿 +X"
+        }
+      },
+      "layout_constraints": {
+        "port_class": "THRU",
+        "aabb_local_mm": {
+          "lo": [
+            -1.75,
+            -13.35,
+            -13.35
+          ],
+          "hi": [
+            1.75,
+            13.35,
+            13.35
+          ]
+        },
+        "min_clearance_mm": 5.0,
+        "max_port_axis_error_deg": 0.01,
+        "unidirectional": false
+      },
+      "lod_strategy": {
+        "schematic": {
+          "max_tris_budget": 2000,
+          "estimated_tris": 448,
+          "segments": 24,
+          "decomposition": [
+            "2x substrate & coating discs (24 segs, ~192 tris)",
+            "1x anodized housing ring torus (24x12 segs, ~256 tris)"
+          ]
+        },
+        "hero": {
+          "max_tris_budget": 50000,
+          "estimated_tris": 3400,
+          "segments": 64,
+          "bevel_mm": 0.12,
+          "decomposition": [
+            "Beveled fused-silica substrate + dielectric_ta2o5 edge seal + iridescent coating cap (~1600 tris)",
+            "Machined Ø25.0 mm anodized ring with chamfered retaining lip & direction mark (~1800 tris)"
+          ]
+        }
+      },
+      "provenance": {
+        "reference_models": [
+          "Thorlabs FBH532-10 (Ø25 mm × 3.5 mm mounted hard-coated bandpass filter, CA Ø21.1 mm)",
+          "Thorlabs NF533-17 (Ø25 mm OD>6 Raman notch filter)",
+          "Edmund Optics Techspec Hard-Coated OD 4/6 Bandpass Filters (Ø25.0 mm × 3.5 mm)"
+        ],
+        "reference_urls": [
+          "https://www.thorlabs.com/item/FBH532-10",
+          "https://www.edmundoptics.com/"
+        ],
+        "notes": "外径 Ø25.0 mm，带框厚度 3.5 mm，通光孔径 Ø21.1 mm（Thorlabs FBH 系列实测规格）。"
+      }
+    },
+    {
+      "id": "fiber_collimator",
+      "name_en": "Fiber collimator / FiberPort coupler (FC/APC)",
+      "name_zh": "光纤准直器 / FiberPort 耦合座",
+      "category": "fiber_optics",
+      "wave": "Wave 1",
+      "priority_rank": 3,
+      "corpus_frequency": "7/18 (38.9%)",
+      "geometry": {
+        "primitives": [
+          {
+            "type": "cylinder",
+            "name": "fc_receptacle",
+            "r": 4.2,
+            "depth": 8.0,
+            "material": "metal_aluminum",
+            "offset": [
+              -14.0,
+              0.0,
+              0.0
+            ],
+            "note": "后端 FC/APC 或 FC/PC 光纤螺纹接口"
+          },
+          {
+            "type": "cylinder",
+            "name": "barrel_body",
+            "r": 6.0,
+            "depth": 18.0,
+            "material": "metal_anodized_black",
+            "offset": [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            "note": "Ø12.0 mm M12×0.5 黑色阳极氧化准直镜筒主体"
+          },
+          {
+            "type": "cylinder",
+            "name": "aspheric_lens",
+            "r": 3.0,
+            "depth": 2.4,
+            "material": "glass_fused_silica",
+            "offset": [
+              7.2,
+              0.0,
+              0.0
+            ],
+            "note": "前端非球面/消色差准直透镜（CA Ø4.0–4.5 mm）"
+          }
+        ],
+        "simplify_note": "覆盖 F240APC 固定准直器（Ø12 mm 镜筒）与 PAF2 FiberPort 紧凑耦合座；origin 位于前端出光透镜中心，后端接收光纤接口，前端输出准直自由空间光束。"
+      },
+      "default_dims": {
+        "outer_diameter_mm": 12.0,
+        "length_mm": 26.0,
+        "clear_aperture_mm": 4.5,
+        "focal_length_mm": 7.5,
+        "na": 0.5,
+        "thread_spec": "M12x0.5 / FC-APC"
+      },
+      "physical_reference": {
+        "clear_aperture_mm": 4.5,
+        "envelope_mm": [
+          26.0,
+          12.0,
+          12.0
+        ],
+        "optical_axis_height_mm": 75.0,
+        "mount_bottom_z_mm": -6.0,
+        "mechanical_mounting": {
+          "mount_standard": "M12x0.5 barrel (Thorlabs AD12F / KM100T) or SM1 FiberPort flange (PAF2)",
+          "schematic_features": "三段同轴圆柱（银色 FC 接头 + 黑色 Ø12 镜筒 + 玻璃透镜面）",
+          "hero_features": "带 8° 定位键槽的 FC/APC 螺套、外径滚花环、非球面玻璃凸冠倒角与防反膜环"
+        }
+      },
+      "origin": "镜筒几何中心附近（fiber_in 在 -18.0 mm，collimated_out 在 +8.4 mm）",
+      "ports": {
+        "in": {
+          "pos": [
+            -18.0,
+            0.0,
+            0.0
+          ],
+          "dir": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "kind": "propagation",
+          "note": "后端 FC/APC 光纤接入端口，光沿 +X 进入"
+        },
+        "out": {
+          "pos": [
+            8.4,
+            0.0,
+            0.0
+          ],
+          "dir": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "kind": "propagation",
+          "note": "前端准直自由空间出光口，沿 +X（作耦合器使用时双向可逆）"
+        }
+      },
+      "layout_constraints": {
+        "port_class": "THRU",
+        "aabb_local_mm": {
+          "lo": [
+            -18.0,
+            -6.0,
+            -6.0
+          ],
+          "hi": [
+            8.4,
+            6.0,
+            6.0
+          ]
+        },
+        "min_clearance_mm": 5.0,
+        "max_port_axis_error_deg": 0.01,
+        "unidirectional": false
+      },
+      "lod_strategy": {
+        "schematic": {
+          "max_tris_budget": 2000,
+          "estimated_tris": 384,
+          "segments": 24,
+          "decomposition": [
+            "1x FC aluminum receptacle cylinder (24 segs, ~96 tris)",
+            "1x Ø12 mm anodized barrel cylinder (24 segs, ~144 tris)",
+            "1x front aspheric lens cap (24 segs, ~144 tris)"
+          ]
+        },
+        "hero": {
+          "max_tris_budget": 50000,
+          "estimated_tris": 4200,
+          "segments": 64,
+          "bevel_mm": 0.1,
+          "decomposition": [
+            "Threaded FC/APC bulkhead with alignment key slot (~1400 tris)",
+            "Stepped M12x0.5 anodized housing with bevels & collar groove (~1600 tris)",
+            "Curved molded aspheric glass meniscus lens with bevel rim (~1200 tris)"
+          ]
+        }
+      },
+      "provenance": {
+        "reference_models": [
+          "Thorlabs F240APC-1550 (Ø12 mm M12x0.5 barrel, f=8.0 mm, NA=0.50, CA Ø4.0 mm)",
+          "Thorlabs PAF2-A7C (Achromatic FiberPort, f=7.5 mm, CA Ø4.5 mm, length 17.9 mm)",
+          "OptoSigma / Sigmakoki FCL series fiber collimators"
+        ],
+        "reference_urls": [
+          "https://www.thorlabs.com/item/F240APC-1550",
+          "https://www.thorlabs.com/item/PAF2-A7C",
+          "https://www.optosigma.com/"
+        ],
+        "notes": "整合 Thorlabs F240APC（Ø12 mm 镜筒）与 PAF2-A7C（f=7.5 mm, CA 4.5 mm）标准尺寸。"
+      }
+    },
+    {
+      "id": "aspheric_achromatic_lens",
+      "name_en": "Achromatic doublet / molded aspheric lens",
+      "name_zh": "消色差双胶合 / 模压非球面透镜",
+      "category": "passive_refractive",
+      "wave": "Wave 1",
+      "priority_rank": 4,
+      "corpus_frequency": "6/18 (33.3%)",
+      "geometry": {
+        "primitives": [
+          {
+            "type": "cylinder",
+            "name": "crown_element",
+            "r": 12.7,
+            "depth": 6.0,
+            "material": "glass_NBK7",
+            "offset": [
+              -1.5,
+              0.0,
+              0.0
+            ],
+            "note": "正光焦度冕牌玻璃（N-BK7）前元件"
+          },
+          {
+            "type": "cylinder",
+            "name": "flint_element",
+            "r": 12.7,
+            "depth": 3.0,
+            "material": "glass_fused_silica",
+            "offset": [
+              3.0,
+              0.0,
+              0.0
+            ],
+            "note": "负光焦度胶合后元件，显式呈现双胶合界面缝（区别于单透镜）"
+          },
+          {
+            "type": "torus",
+            "name": "mount_ring",
+            "major_r": 14.2,
+            "minor_r": 2.2,
+            "material": "metal_aluminum",
+            "offset": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "note": "Ø1\" 消色差镜筒/压圈（厚度覆盖 9.0 mm 中心厚）"
+          }
+        ],
+        "simplify_note": "区别于单片薄透镜 lens_plano_convex / lens_biconvex：中心厚度 9.0 mm（AC254-050-A 实测值），保留前后两片不同材质圆盘形成的双胶合视觉分界线。"
+      },
+      "default_dims": {
+        "outer_diameter_mm": 25.4,
+        "clear_aperture_mm": 22.86,
+        "center_thickness_mm": 9.0,
+        "edge_thickness_mm": 8.7,
+        "focal_length_mm": 50.0,
+        "variant": "achromatic_doublet"
+      },
+      "physical_reference": {
+        "clear_aperture_mm": 22.86,
+        "envelope_mm": [
+          9.0,
+          32.8,
+          32.8
+        ],
+        "optical_axis_height_mm": 75.0,
+        "mount_bottom_z_mm": -16.4,
+        "mechanical_mounting": {
+          "mount_standard": "Ø1\" (25.4 mm) SM1 threaded barrel (Thorlabs LMR1 / SM1L05) or Newport PAC040",
+          "schematic_features": "双片紧贴玻璃圆盘（清晰胶合缝）+ 简化外圈压环",
+          "hero_features": "真实球面曲率双胶合镜片（凸-平/微凹轮廓）、0.2 mm 倒角边缘高光与 SM1 阳极氧化镜座"
+        }
+      },
+      "origin": "双胶合透镜几何中心（in 端在 -4.5 mm，out 端在 +4.5 mm）",
+      "ports": {
+        "in": {
+          "pos": [
+            -4.5,
+            0.0,
+            0.0
+          ],
+          "dir": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "kind": "propagation",
+          "note": "共轭无穷远侧入射端（冕牌凸面朝向准直光）"
+        },
+        "out": {
+          "pos": [
+            4.5,
+            0.0,
+            0.0
+          ],
+          "dir": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "kind": "propagation",
+          "note": "聚焦侧出射端，沿 +X"
+        }
+      },
+      "layout_constraints": {
+        "port_class": "THRU",
+        "aabb_local_mm": {
+          "lo": [
+            -4.5,
+            -16.4,
+            -16.4
+          ],
+          "hi": [
+            4.5,
+            16.4,
+            16.4
+          ]
+        },
+        "min_clearance_mm": 5.0,
+        "max_port_axis_error_deg": 0.01,
+        "unidirectional": false
+      },
+      "lod_strategy": {
+        "schematic": {
+          "max_tris_budget": 2000,
+          "estimated_tris": 560,
+          "segments": 24,
+          "decomposition": [
+            "2x cemented doublet discs (crown + flint, 24 segs, ~240 tris)",
+            "1x mount ring torus (24x12 segs, ~320 tris)"
+          ]
+        },
+        "hero": {
+          "max_tris_budget": 50000,
+          "estimated_tris": 4600,
+          "segments": 64,
+          "bevel_mm": 0.15,
+          "decomposition": [
+            "Lathe-revolved spherical-curvature crown & flint doublet with cemented meniscus seam (~2800 tris)",
+            "Beveled SM1 mount barrel + retaining ring (~1800 tris)"
+          ]
+        }
+      },
+      "provenance": {
+        "reference_models": [
+          "Thorlabs AC254-050-A (Ø25.4 mm, f=50.0 mm, CT=9.0 mm, ET=8.7 mm, CA>Ø22.86 mm)",
+          "Newport PAC040 / Edmund Optics #49-356 (Ø25.0 mm achromatic doublet)",
+          "OptoSigma DLB-25.4-50PM"
+        ],
+        "reference_urls": [
+          "https://www.thorlabs.com/item/AC254-050-A",
+          "https://www.newport.com/",
+          "https://www.optosigma.com/"
+        ],
+        "notes": "直接采用 Thorlabs AC254-050-A 真实机械参数：Ø25.4 mm、中心厚 9.0 mm、边厚 8.7 mm、CA > 90% (Ø22.86 mm)。"
+      }
+    },
+    {
+      "id": "optical_isolator",
+      "name_en": "Free-space Faraday optical isolator",
+      "name_zh": "自由空间法拉第光隔离器",
+      "category": "passive_polarization",
+      "wave": "Wave 1",
+      "priority_rank": 5,
+      "corpus_frequency": "6/18 (33.3%)",
+      "geometry": {
+        "primitives": [
+          {
+            "type": "cylinder",
+            "name": "magnet_housing",
+            "r": 14.3,
+            "depth": 64.0,
+            "material": "metal_anodized_black",
+            "offset": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "note": "法拉第永磁体圆柱外壳（紧凑型示意包络 Ø28.6 × 64 mm；IO-3D-780-VLP 实长 96.5 mm）"
+          },
+          {
+            "type": "cylinder",
+            "name": "tgg_core",
+            "r": 3.5,
+            "depth": 32.0,
+            "material": "crystal_tgg_yig",
+            "offset": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "note": "内部 TGG/YIG 法拉第旋光晶体棒"
+          },
+          {
+            "type": "cylinder",
+            "name": "input_polarizer_cap",
+            "r": 9.0,
+            "depth": 6.0,
+            "material": "metal_aluminum",
+            "offset": [
+              -35.0,
+              0.0,
+              0.0
+            ],
+            "note": "入射偏振器端盖与通光孔（CA Ø3.0–5.0 mm）"
+          },
+          {
+            "type": "cylinder",
+            "name": "output_polarizer_cap",
+            "r": 9.0,
+            "depth": 6.0,
+            "material": "metal_aluminum",
+            "offset": [
+              35.0,
+              0.0,
+              0.0
+            ],
+            "note": "出射检偏器端盖"
+          },
+          {
+            "type": "box",
+            "name": "direction_arrow_bar",
+            "size": [
+              22.0,
+              2.0,
+              1.5
+            ],
+            "material": "metal_aluminum",
+            "offset": [
+              0.0,
+              0.0,
+              15.0
+            ],
+            "note": "顶面单向透射指示条（hero 档细化为带箭头浮雕）"
+          }
+        ],
+        "simplify_note": "保留黑铝磁体主筒、两端银色通光端盖与顶部单向透射箭头标识；端口强约束为单向 +X 传播，用于保护激光源免受背向反射。"
+      },
+      "default_dims": {
+        "outer_diameter_mm": 28.6,
+        "housing_length_mm": 76.0,
+        "reference_catalog_length_mm": 96.5,
+        "clear_aperture_mm": 3.0,
+        "max_beam_diameter_mm": 2.7,
+        "isolation_db": 60.0
+      },
+      "physical_reference": {
+        "clear_aperture_mm": 3.0,
+        "envelope_mm": [
+          76.0,
+          28.6,
+          30.8
+        ],
+        "optical_axis_height_mm": 75.0,
+        "mount_bottom_z_mm": -14.3,
+        "mechanical_mounting": {
+          "mount_standard": "Ø1.5\" (38.1 mm) / Ø1.125\" cylinder with M4/8-32 bottom tapped base (Thorlabs IO-3D / Newport ISO)",
+          "schematic_features": "黑色圆柱磁体主筒 + 银色双端通光环 + 顶面单向透射指示条",
+          "hero_features": "切角外壳 + 清晰浮雕单向箭头 + 端面内部方解石偏振器 (crystal_calcite_yvo4) 与 TGG 晶体窗口"
+        }
+      },
+      "origin": "磁体中心（in 端在 -38.0 mm，out 端在 +38.0 mm）",
+      "ports": {
+        "in": {
+          "pos": [
+            -38.0,
+            0.0,
+            0.0
+          ],
+          "dir": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "kind": "propagation",
+          "note": "正向入射口，沿 +X 进入",
+          "directionality": "forward_only"
+        },
+        "out": {
+          "pos": [
+            38.0,
+            0.0,
+            0.0
+          ],
+          "dir": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "kind": "propagation",
+          "note": "正向隔离出射口，沿 +X 离开（禁止反向透射）",
+          "directionality": "forward_only"
+        },
+        "transmission_axis": {
+          "pos": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dir": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "kind": "axis",
+          "note": "入射线性偏振透光轴（默认竖直 +Z）"
+        }
+      },
+      "layout_constraints": {
+        "port_class": "THRU",
+        "aabb_local_mm": {
+          "lo": [
+            -38.0,
+            -14.3,
+            -14.3
+          ],
+          "hi": [
+            38.0,
+            14.3,
+            15.8
+          ]
+        },
+        "min_clearance_mm": 5.0,
+        "max_port_axis_error_deg": 0.01,
+        "unidirectional": true
+      },
+      "lod_strategy": {
+        "schematic": {
+          "max_tris_budget": 2000,
+          "estimated_tris": 460,
+          "segments": 24,
+          "decomposition": [
+            "1x main magnet cylinder (24 segs, ~144 tris)",
+            "2x aluminum polarizer end caps (24 segs, ~192 tris)",
+            "1x internal TGG rod + top arrow indicator (~124 tris)"
+          ]
+        },
+        "hero": {
+          "max_tris_budget": 50000,
+          "estimated_tris": 4400,
+          "segments": 64,
+          "bevel_mm": 0.25,
+          "decomposition": [
+            "Chamfered magnet barrel with side escape-port slots & raised directional arrow (~2400 tris)",
+            "Input/output calcite polarizer apertures + visible TGG crystal core (~1200 tris)",
+            "Bottom M4/8-32 mounting shoe (~800 tris)"
+          ]
+        }
+      },
+      "provenance": {
+        "reference_models": [
+          "Thorlabs IO-3D-780-VLP (3 mm CA, max beam Ø2.7 mm, Ø38.1 mm OD, length 96.5 mm, dual-stage)",
+          "Thorlabs IO-5-780-HP (5 mm CA, Ø50.8 mm OD, length 135.1 mm)",
+          "Newport ISO-04-780-MP (4 mm CA, Ø25–30 mm compact single-stage isolator)"
+        ],
+        "reference_urls": [
+          "https://www.thorlabs.com/item/IO-3D-780-VLP",
+          "https://www.newport.com/"
+        ],
+        "notes": "默认几何取单级/紧凑自由空间隔离器典型包络（76 mm 长、Ø28.6 mm 外径），通过 params.stage='dual' 可一键扩展至 IO-3D 96.5 mm 双级长度。"
+      },
+      "unidirectional": true
     }
   ]
 }

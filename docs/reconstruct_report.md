@@ -23,8 +23,8 @@
 | 失败/歧义码 | 根因与现象 | 对策与启示 |
 |---|---|---|
 | `F_OUTLINED_CALLOUTS_LEGACY` | 旧版金标 PDF (op_path_174mm.pdf) 使用 path_effects 白描边，导致图内 16 个编号被转为矢量路径，PyMuPDF 仅提取到 0 个主图编号（图例可提取 12 条）；改用 fonttype=42 无描边 PDF 后提取率提升至 16/16。 | 出图端强制用 `fonttype=42` + 矩形底衬替代描边；对历史位图需接入 OCR/模板检测。 |
-| `F_VOCAB_APPROX` | 标号 8 (Optical wedge pair) 在 27 元件词表中无同名件，功能近似映射为 `waveplate_quarter` | 在 `components_spec.json` 扩展 `optical_wedge_pair` 与 `wollaston_prism` 词条，减少功能降级。 |
-| `F_VOCAB_APPROX` | 标号 9 (Wollaston prism) 在 27 元件词表中无同名件，功能近似映射为 `polarizer` | 在 `components_spec.json` 扩展 `optical_wedge_pair` 与 `wollaston_prism` 词条，减少功能降级。 |
+| `F_VOCAB_APPROX` | 标号 8 (Optical wedge pair) 在 v1.2.0 基线 27 元件词表中无同名件，功能近似映射为 `waveplate_quarter` | 在 `components_spec.json` 扩展 `optical_wedge_pair` 与 `wollaston_prism` 词条，减少功能降级。 |
+| `F_VOCAB_APPROX` | 标号 9 (Wollaston prism) 在 v1.2.0 基线 27 元件词表中无同名件，功能近似映射为 `polarizer` | 在 `components_spec.json` 扩展 `optical_wedge_pair` 与 `wollaston_prism` 词条，减少功能降级。 |
 | `F_OAP_VERTICAL_OVERLAP` | 2 片 OAP 在 2D 投影中空间间距仅 0.143（共用编号 6），单凭局部像素无法判断准直/聚焦先后，需依据波段流向（Sample→低层 OAP1→高层 OAP2→ZnTe）消歧。 | 引入多视角/波段流向约束，或由用户在 2D 标注区分 `6a/6b`。 |
 | `F_UNLABELED_MIRROR_MISSED` | 参考图探测臂存在 4 面折转镜（M_a/M_b/M_c/M_d），但图中仅标注了 3 个编号 `3`（抬升镜 M_b 与 M_a 在 2D 透视下垂向叠合且无编号），纯 2D 检测漏检 M_b，导致探测臂直接预测 M_a→DL（在 3D 物理求解时被 A1 发现需补齐折转镜）。 | A1 物理求解器的不可行冲突码（`E_PORT_DIR`）可反向触发自动插入折转镜。 |
 | `F_COLLINEAR_BEAM_OVERLAP` | 探测红光（M_d→ZnTe）与 THz 橙光（OAP2→ZnTe）在 ZnTe 前共线重合，RGB 像素发生混合，单纯依靠局部像素分割易丢失重合光段，需结合电光采样双输入物理先验补全。 | 单靠 RGB 无法分解共线叠加光束，需保留光学器件端口先验（如 EO 采样必为双光束输入）。 |

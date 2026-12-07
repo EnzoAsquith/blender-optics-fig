@@ -7,3 +7,4 @@ pillow>=11.0          # Image hashing, cropping, and visual quality checks
 matplotlib>=3.9       # Vector PDF/SVG annotations and corpus statistics plots
 PyMuPDF>=1.24         # PDF true-text overlap/font-size checks and 2D schematic extraction
 PyYAML>=6.0           # Declarative figure spec and label YAML parsing
+jsonschema>=4.20      # JSON/YAML Schema validation for specs, materials, and structured corpus

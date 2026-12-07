@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://example.local/optics/topology.schema.json",
+  "$id": "https://raw.githubusercontent.com/EnzoAsquith/blender-optics-fig/main/references/schemas/topology.schema.json",
   "title": "Optical topology templates",
   "type": "object",
   "required": ["meta", "templates"],

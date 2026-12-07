@@ -1,0 +1,1699 @@
+{
+  "meta": {
+    "title": "Wave 2-3 Optical Component Expansion Draft (10 pending components; Wave 1 merged into v1.3.0)",
+    "version": "1.3.0-draft",
+    "schema_version": "1.2.0",
+    "units": "mm",
+    "status": "wave2_3_draft",
+    "target_spec": "references/components_spec.json",
+    "materials_spec_ref": "references/materials_spec.json",
+    "gap_report_ref": "docs/collection_gap_report.md",
+    "global_convention": {
+      "handedness": "right-handed",
+      "up": "+Z",
+      "primary_optical_axis": "+X",
+      "depth_axis": "+Y",
+      "scale": "1 BU = 1 mm",
+      "standard_bench_axis_height_mm": 75.0,
+      "comment": "所有元件局部原点位于光轴中心 (z = 0)；装配到光学面包板时 scene_builder.py 在 min(aabb.lo.z) - 38 mm 处生成台面并用立柱连接至元件底面，推荐标准公制光学台光轴高 75.0 mm。"
+    },
+    "port_convention": {
+      "dir_kind_default": "propagation",
+      "max_port_axis_error_deg": 0.01,
+      "min_aabb_clearance_mm": 5.0,
+      "semantics": "严格沿用 optics_kb.core.layout_solver 与 component_geometry.py 约定：每个端口给出精确局部坐标 pos (mm) 与单位方向向量 dir (||dir||=1.0)，kind ∈ {propagation, normal, axis}。"
+    },
+    "lod_budget": {
+      "schematic_max_tris": 2000,
+      "hero_max_tris": 50000,
+      "rule": "每件元件必须满足 0 < schematic_tris < hero_tris <= 50000 且 schematic_tris <= 2000。"
+    },
+    "merged_wave1_ids": [
+      "single_mode_fiber_patch",
+      "optical_filter_bandpass_notch",
+      "fiber_collimator",
+      "aspheric_achromatic_lens",
+      "optical_isolator"
+    ],
+    "pending_count": 10
+  },
+  "components": [
+    {
+      "id": "polarizing_bs_cube",
+      "name_en": "Polarizing beamsplitter cube (PBS / DPBS)",
+      "name_zh": "偏振分束立方 (PBS / DPBS)",
+      "category": "passive_splitter",
+      "wave": "Wave 2",
+      "priority_rank": 6,
+      "corpus_frequency": "5/18 (27.8%)",
+      "geometry": {
+        "primitives": [
+          {
+            "type": "box",
+            "name": "cube_glass",
+            "size": [
+              25.4,
+              25.4,
+              25.4
+            ],
+            "material": "glass_NBK7",
+            "offset": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "note": "1\" (25.4 mm) 胶合双直角棱镜立方体"
+          },
+          {
+            "type": "box",
+            "name": "pbs_diagonal_film",
+            "size": [
+              0.4,
+              24.8,
+              35.0
+            ],
+            "material": "coating_ito_dichroic",
+            "offset": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_deg": [
+              0.0,
+              45.0,
+              0.0
+            ],
+            "note": "45° 对角线偏振介质分束膜（绕 Y 轴倾转 45°，透射 p 偏振、90° 反射 s 偏振）"
+          }
+        ],
+        "simplify_note": "与非偏振 bs_cube 的关键区别：必须显式渲染 45° 对角线介质分束膜与偏振态语义（p 透射 +X / s 反射 +Z），便于量子干涉与 PDH 光路读图。",
+        "membrane_normal": [
+          0.707107,
+          0.0,
+          0.707107
+        ]
+      },
+      "default_dims": {
+        "cube_mm": [
+          25.4,
+          25.4,
+          25.4
+        ],
+        "clear_aperture_mm": 20.3,
+        "extinction_ratio": "1000:1"
+      },
+      "physical_reference": {
+        "clear_aperture_mm": 20.3,
+        "envelope_mm": [
+          25.4,
+          25.4,
+          25.4
+        ],
+        "optical_axis_height_mm": 75.0,
+        "mount_bottom_z_mm": -12.7,
+        "mechanical_mounting": {
+          "mount_standard": "25.4 mm (1\") cube on Thorlabs KM100B / CCM1-PBS252 cage cube",
+          "schematic_features": "高透 N-BK7 立方体 + 清晰 45° 对角介质膜面",
+          "hero_features": "12 条棱 0.3 mm 倒角高光、胶合双棱镜微缝与顶部 s/p 偏振刻线"
+        }
+      },
+      "origin": "立方体几何中心（in 在 -12.7 mm，transmit 在 +12.7 mm，reflect 在 +12.7 mm Z 面）",
+      "ports": {
+        "in": {
+          "pos": [
+            -12.7,
+            0.0,
+            0.0
+          ],
+          "dir": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "kind": "propagation",
+          "note": "入射面中心，沿 +X"
+        },
+        "transmit": {
+          "pos": [
+            12.7,
+            0.0,
+            0.0
+          ],
+          "dir": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "kind": "propagation",
+          "note": "p 偏振直通透射臂，沿 +X"
+        },
+        "reflect": {
+          "pos": [
+            0.0,
+            0.0,
+            12.7
+          ],
+          "dir": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "kind": "propagation",
+          "note": "s 偏振 90° 反射臂，沿 +Z（刚性 90° 约束）"
+        }
+      },
+      "layout_constraints": {
+        "port_class": "TURN_RIGID",
+        "aabb_local_mm": {
+          "lo": [
+            -12.7,
+            -12.7,
+            -12.7
+          ],
+          "hi": [
+            12.7,
+            12.7,
+            12.7
+          ]
+        },
+        "min_clearance_mm": 5.0,
+        "max_port_axis_error_deg": 0.01,
+        "unidirectional": false
+      },
+      "lod_strategy": {
+        "schematic": {
+          "max_tris_budget": 2000,
+          "estimated_tris": 48,
+          "segments": 1,
+          "decomposition": [
+            "1x N-BK7 glass cube (12 tris)",
+            "1x 45°-tilted dichroic PBS diagonal sheet (12 tris)",
+            "Optional top diagonal seam indicator (24 tris)"
+          ]
+        },
+        "hero": {
+          "max_tris_budget": 50000,
+          "estimated_tris": 1800,
+          "segments": 4,
+          "bevel_mm": 0.3,
+          "decomposition": [
+            "2x beveled right-angle glass prisms with thin dielectric film gap (~1200 tris)",
+            "Optional open-frame aluminum cube pedestal (~600 tris)"
+          ]
+        }
+      },
+      "provenance": {
+        "reference_models": [
+          "Thorlabs PBS252 (1\" = 25.4 mm cube, 620–1000 nm, CA > Ø20.3 mm)",
+          "Edmund Optics / OptoSigma 25 mm Polarizing Beamsplitter Cube (CA 22.5 mm)"
+        ],
+        "reference_urls": [
+          "https://www.thorlabs.com/item/PBS252",
+          "https://www.optosigma.com/"
+        ],
+        "notes": "边长 25.4 mm，通光孔径 > 20.3 mm（80% 边长），刚性 90° 折转与 bs_cube 同类。"
+      }
+    },
+    {
+      "id": "nonlinear_crystal",
+      "name_en": "Nonlinear optical crystal with optional oven (BBO / LBO / PPLN / PPKTP)",
+      "name_zh": "非线性光学晶体（SHG/SFG/OPA/SPDC，含可选温控炉）",
+      "category": "crystal",
+      "wave": "Wave 2",
+      "priority_rank": 7,
+      "corpus_frequency": "4/18 (22.2%)",
+      "geometry": {
+        "primitives": [
+          {
+            "type": "box",
+            "name": "crystal_body",
+            "size": [
+              10.0,
+              5.0,
+              5.0
+            ],
+            "material": "crystal_bbo_lbo",
+            "offset": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "note": "非线性晶体本体（可通过 material 参数切换 crystal_bbo_lbo / crystal_linbo3_single / crystal_ktp_ppktp）"
+          },
+          {
+            "type": "box",
+            "name": "thermal_block",
+            "size": [
+              22.0,
+              18.0,
+              18.0
+            ],
+            "material": "metal_gold",
+            "offset": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "note": "温控炉导热铜/金夹块（带通光孔，oven=false 时可省略）",
+            "omit_in_builder": true
+          },
+          {
+            "type": "box",
+            "name": "oven_shell",
+            "size": [
+              22.0,
+              22.0,
+              22.0
+            ],
+            "material": "metal_anodized_black",
+            "offset": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "note": "温控炉隔热外壳（参考 Covesion PV10 长度 22 mm）",
+            "omit_in_builder": true
+          }
+        ],
+        "simplify_note": "默认 schematic 仅显示透明晶体长方体（BBO/LBO/PPLN/PPKTP）；开启 oven=true 时叠加带通光视窗的温控炉壳体，避免遮挡内部晶体。"
+      },
+      "default_dims": {
+        "crystal_mm": [
+          10.0,
+          5.0,
+          5.0
+        ],
+        "oven_length_mm": 22.0,
+        "clear_aperture_mm": 4.0,
+        "poling_period_um": null
+      },
+      "physical_reference": {
+        "clear_aperture_mm": 4.0,
+        "envelope_mm": [
+          22.0,
+          22.0,
+          22.0
+        ],
+        "optical_axis_height_mm": 75.0,
+        "mount_bottom_z_mm": -11.0,
+        "mechanical_mounting": {
+          "mount_standard": "Covesion PV10/PV20 oven (22/32 mm length) or Ø1\" crystal ring mount",
+          "schematic_features": "高透带微青高光晶体块（可选微透明温控炉线框/剖视壳）",
+          "hero_features": "0.15 mm 倒角晶体棱边 + 周期极化 (PPLN/PPKTP) 条纹示意 + 开窗温控炉座"
+        }
+      },
+      "origin": "晶体通光中心（默认裸晶 in 在 -5.0 mm，out 在 +5.0 mm）",
+      "ports": {
+        "in": {
+          "pos": [
+            -5.0,
+            0.0,
+            0.0
+          ],
+          "dir": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "kind": "propagation",
+          "note": "基频/泵浦光入射面，沿 +X"
+        },
+        "out": {
+          "pos": [
+            5.0,
+            0.0,
+            0.0
+          ],
+          "dir": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "kind": "propagation",
+          "note": "倍频/参量光出射面，沿 +X"
+        },
+        "optic_axis": {
+          "pos": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dir": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "kind": "axis",
+          "note": "晶体光轴 / 极化方向 c-axis（默认 +Z）"
+        }
+      },
+      "layout_constraints": {
+        "port_class": "THRU",
+        "aabb_local_mm": {
+          "lo": [
+            -5.0,
+            -2.5,
+            -2.5
+          ],
+          "hi": [
+            5.0,
+            2.5,
+            2.5
+          ]
+        },
+        "min_clearance_mm": 5.0,
+        "max_port_axis_error_deg": 0.01,
+        "unidirectional": false
+      },
+      "lod_strategy": {
+        "schematic": {
+          "max_tris_budget": 2000,
+          "estimated_tris": 84,
+          "segments": 1,
+          "decomposition": [
+            "1x nonlinear crystal rectangular prism (12 tris)",
+            "Optional open-aperture thermal oven frame (72 tris)"
+          ]
+        },
+        "hero": {
+          "max_tris_budget": 50000,
+          "estimated_tris": 2600,
+          "segments": 8,
+          "bevel_mm": 0.15,
+          "decomposition": [
+            "Beveled optical crystal with periodic poling stripes (~1000 tris)",
+            "Cutaway brass/gold thermal oven block + anodized outer jacket (~1600 tris)"
+          ]
+        }
+      },
+      "provenance": {
+        "reference_models": [
+          "Covesion PV10 / PV20 PPLN crystal oven (22 mm / 32 mm length for 10 / 20 mm crystals)",
+          "Castech BBO / LBO / KTP standard 5×5×10 mm AR-coated crystals",
+          "Raicol PPKTP 1×2×10 mm type-II SPDC crystal"
+        ],
+        "reference_urls": [
+          "https://www.thorlabs.com/",
+          "http://www.gwoptics.org/ComponentLibrary/"
+        ],
+        "notes": "裸晶尺寸取典型 10×5×5 mm，可选温控炉长 22 mm（对标 Covesion PV10）。"
+      }
+    },
+    {
+      "id": "piezo_mirror_stage",
+      "name_en": "Piezo-actuated mirror / linear translation stage (PZT)",
+      "name_zh": "压电微动反射镜 / 一维平移台 (PZT)",
+      "category": "actuator",
+      "wave": "Wave 2",
+      "priority_rank": 8,
+      "corpus_frequency": "4/18 (22.2%)",
+      "geometry": {
+        "primitives": [
+          {
+            "type": "cylinder",
+            "name": "mirror_disc",
+            "r": 12.7,
+            "depth": 4.0,
+            "material": "metal_protected_silver",
+            "offset": [
+              -2.0,
+              0.0,
+              0.0
+            ],
+            "note": "Ø25.4 mm 镀银高反镜面（反射面位于 origin x=0）"
+          },
+          {
+            "type": "cylinder",
+            "name": "pzt_stack",
+            "r": 5.0,
+            "depth": 16.0,
+            "material": "metal_gold",
+            "offset": [
+              -12.0,
+              0.0,
+              0.0
+            ],
+            "note": "压电陶瓷叠堆致动柱（PZT 视觉辨识特征）"
+          },
+          {
+            "type": "box",
+            "name": "kinematic_backplate",
+            "size": [
+              8.0,
+              32.0,
+              32.0
+            ],
+            "material": "metal_anodized_black",
+            "offset": [
+              -24.0,
+              0.0,
+              0.0
+            ],
+            "note": "后端压电固定背板"
+          }
+        ],
+        "simplify_note": "区别于静态 mirror_flat_45：反射面背后带显著的压电陶瓷柱 (PZT) 与微动轴向 travel_axis，用于 FTIR 扫镜、MZI 锁相与泵浦-探测相位调制。"
+      },
+      "default_dims": {
+        "mirror_diameter_mm": 25.4,
+        "clear_aperture_mm": 22.9,
+        "pzt_travel_um": 15.0,
+        "coarse_travel_mm": 4.0,
+        "depth_mm": 28.0
+      },
+      "physical_reference": {
+        "clear_aperture_mm": 22.9,
+        "envelope_mm": [
+          28.0,
+          32.0,
+          32.0
+        ],
+        "optical_axis_height_mm": 75.0,
+        "mount_bottom_z_mm": -16.0,
+        "mechanical_mounting": {
+          "mount_standard": "Thorlabs KC1-PZ (55×43.1×55 mm full cage) / PE4 (Ø9.5 mm piezo barrel) on Ø1/2\" post",
+          "schematic_features": "镀银圆镜 + 背面金色 PZT 压电堆 + 黑色背板（省略微调旋钮与高压同轴线）",
+          "hero_features": "带分层电极环的压电陶瓷堆、柔性铰链背板、双微调调节螺钉与 SMC 高压接口"
+        }
+      },
+      "origin": "反射面几何中心（镜体与 PZT 位于 -X 背面侧）",
+      "ports": {
+        "in": {
+          "pos": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dir": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "kind": "propagation",
+          "note": "入射光方向，默认 +X"
+        },
+        "reflect": {
+          "pos": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dir": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "kind": "propagation",
+          "note": "反射光方向（由 TURN_BISECTOR 角平分线反解；正入射 FTIR 模式下支持 180° 反向返回）"
+        },
+        "travel_axis": {
+          "pos": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dir": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "kind": "axis",
+          "note": "PZT 轴向微动方向（垂直于镜面）"
+        }
+      },
+      "layout_constraints": {
+        "port_class": "TURN_BISECTOR",
+        "aabb_local_mm": {
+          "lo": [
+            -28.0,
+            -16.0,
+            -16.0
+          ],
+          "hi": [
+            0.0,
+            16.0,
+            16.0
+          ]
+        },
+        "min_clearance_mm": 5.0,
+        "max_port_axis_error_deg": 0.01,
+        "unidirectional": false
+      },
+      "lod_strategy": {
+        "schematic": {
+          "max_tris_budget": 2000,
+          "estimated_tris": 360,
+          "segments": 24,
+          "decomposition": [
+            "1x Ø25.4 mm mirror cylinder (24 segs, ~144 tris)",
+            "1x PZT piezo actuator cylinder (24 segs, ~144 tris)",
+            "1x black anodized backplate box (12 tris) + schematic motion arrow (~60 tris)"
+          ]
+        },
+        "hero": {
+          "max_tris_budget": 50000,
+          "estimated_tris": 4900,
+          "segments": 64,
+          "bevel_mm": 0.2,
+          "decomposition": [
+            "Beveled fused-silica mirror with silver reflective front coat (~1400 tris)",
+            "Multi-ring ceramic PZT stack with gold electrode bands (~1800 tris)",
+            "Chamfered kinematic KC1-PZ mount plate with flexure slots (~1700 tris)"
+          ]
+        }
+      },
+      "provenance": {
+        "reference_models": [
+          "Thorlabs KC1-PZ (Ø1\" piezoelectric optic mount, 55×43.1×55 mm)",
+          "Thorlabs PE4 (Ø9.5 mm piezo/screw actuator, 15 um piezo + 4 mm manual travel)",
+          "Newport AG-M100N piezo mirror mount"
+        ],
+        "reference_urls": [
+          "https://www.thorlabs.com/item/KC1-PZ",
+          "https://www.newport.com/"
+        ],
+        "notes": "按简化科研风将镜面置于 origin、PZT 与背板置于 -X 背面（总深 28 mm，兼容 45° 折转与正入射扫描）。"
+      }
+    },
+    {
+      "id": "photonic_waveguide_chip",
+      "name_en": "Photonic integrated waveguide chip (SOI / Si3N4 / TFLN)",
+      "name_zh": "集成光子波导芯片（脊形 / 条形波导）",
+      "category": "integrated_photonics",
+      "wave": "Wave 2",
+      "priority_rank": 9,
+      "corpus_frequency": "4/18 (22.2%)",
+      "geometry": {
+        "primitives": [
+          {
+            "type": "box",
+            "name": "si_substrate",
+            "size": [
+              10.0,
+              6.0,
+              0.725
+            ],
+            "material": "glass_Si",
+            "offset": [
+              0.0,
+              0.0,
+              -0.6625
+            ],
+            "note": "标准 725 um (0.725 mm) 200 mm 晶圆硅衬底"
+          },
+          {
+            "type": "box",
+            "name": "box_sio2",
+            "size": [
+              10.0,
+              6.0,
+              0.3
+            ],
+            "material": "glass_SiO2",
+            "offset": [
+              0.0,
+              0.0,
+              -0.15
+            ],
+            "note": "热氧化 SiO2 埋层 BOX（图示 display_thickness = 0.3 mm，真实 2–3 um，not to scale）"
+          },
+          {
+            "type": "box",
+            "name": "waveguide_core",
+            "size": [
+              10.0,
+              0.4,
+              0.25
+            ],
+            "material": "dielectric_si3n4",
+            "offset": [
+              0.0,
+              0.0,
+              0.125
+            ],
+            "note": "片上条形/脊形波导芯层（支持切换 glass_Si / dielectric_si3n4 / crystal_linbo3_single）"
+          }
+        ],
+        "simplify_note": "片上微纳特征与毫米级芯片跨 4 个量级，沿用 multilayer_sample 的非等比显示规范（thickness_to_scale=false，图注须标注 not to scale）。"
+      },
+      "default_dims": {
+        "chip_footprint_mm": [
+          10.0,
+          6.0
+        ],
+        "substrate_thickness_mm": 0.725,
+        "box_real_thickness_um": 3.0,
+        "waveguide_width_nm": 800.0,
+        "waveguide_height_nm": 400.0,
+        "display_height_mm": 1.275
+      },
+      "thickness_to_scale": false,
+      "physical_reference": {
+        "clear_aperture_mm": 0.0008,
+        "envelope_mm": [
+          10.0,
+          6.0,
+          1.275
+        ],
+        "optical_axis_height_mm": 75.0,
+        "mount_bottom_z_mm": -1.025,
+        "mechanical_mounting": {
+          "mount_standard": "Vacuum chuck / brass thermoelectric submount (10×6 mm standard MPW die)",
+          "schematic_features": "三层清晰分色（灰硅衬底 + 淡蓝透明 SiO2 BOX + 蓝灰 Si3N4 凸脊波导）",
+          "hero_features": "60° 梯形刻蚀侧壁波导、S 弯/Y 分束器/微环谐振腔拓扑与半透明顶包层剖切"
+        }
+      },
+      "origin": "波导芯层中轴面中心（z=0 位于 BOX 顶面 / 波导底面，in 在 -5.0 mm，out 在 +5.0 mm）",
+      "ports": {
+        "in": {
+          "pos": [
+            -5.0,
+            0.0,
+            0.125
+          ],
+          "dir": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "kind": "propagation",
+          "note": "芯片左端面波导输入口，沿 +X"
+        },
+        "out": {
+          "pos": [
+            5.0,
+            0.0,
+            0.125
+          ],
+          "dir": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "kind": "propagation",
+          "note": "芯片右端面波导输出口，沿 +X"
+        },
+        "surface_normal": {
+          "pos": [
+            0.0,
+            0.0,
+            0.25
+          ],
+          "dir": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "kind": "normal",
+          "note": "芯片顶面法向 +Z（用于垂直光栅耦合或显微对准）"
+        }
+      },
+      "layout_constraints": {
+        "port_class": "THRU",
+        "aabb_local_mm": {
+          "lo": [
+            -5.0,
+            -3.0,
+            -1.025
+          ],
+          "hi": [
+            5.0,
+            3.0,
+            0.25
+          ]
+        },
+        "min_clearance_mm": 5.0,
+        "max_port_axis_error_deg": 0.01,
+        "unidirectional": false
+      },
+      "lod_strategy": {
+        "schematic": {
+          "max_tris_budget": 2000,
+          "estimated_tris": 60,
+          "segments": 1,
+          "decomposition": [
+            "2x substrate & BOX slab boxes (24 tris)",
+            "1x straight or Y-branch extruded waveguide ridge (36 tris)"
+          ]
+        },
+        "hero": {
+          "max_tris_budget": 50000,
+          "estimated_tris": 6500,
+          "segments": 32,
+          "bevel_mm": 0.02,
+          "decomposition": [
+            "Beveled Si substrate + transparent SiO2 BOX + partial top cladding cutaway (~1500 tris)",
+            "Trapezoidal-sidewall waveguide bus + microring/MZM arms (~5000 tris)"
+          ]
+        }
+      },
+      "provenance": {
+        "reference_models": [
+          "Ligentec AN800 Si3N4 MPW platform (800 nm Si3N4 core, 200 nm min feature, 725 um Si wafer)",
+          "AIM Photonics SOI 220 nm platform (10×6 mm typical die)",
+          "Optica 8(3):357 (2021) TFLN X-cut rib waveguide platform"
+        ],
+        "reference_urls": [
+          "https://www.ligentec.com/",
+          "https://doi.org/10.1364/OPTICA.416155"
+        ],
+        "notes": "芯片平面包络采用标准 MPW 10×6 mm 比例，纳米级波导厚度做示意放大并标注 not to scale。"
+      }
+    },
+    {
+      "id": "fiber_chip_coupler",
+      "name_en": "On-chip grating coupler / inverse-taper edge coupler",
+      "name_zh": "片上光栅耦合器 / 端面逆锥耦合器",
+      "category": "integrated_photonics",
+      "wave": "Wave 2",
+      "priority_rank": 10,
+      "corpus_frequency": "4/18 (22.2%)",
+      "geometry": {
+        "primitives": [
+          {
+            "type": "box",
+            "name": "cladding_pad",
+            "size": [
+              4.0,
+              3.0,
+              0.3
+            ],
+            "material": "glass_SiO2",
+            "offset": [
+              0.0,
+              0.0,
+              -0.15
+            ],
+            "note": "耦合区氧化埋层底座（示意放大，not to scale）"
+          },
+          {
+            "type": "box",
+            "name": "grating_or_taper_core",
+            "size": [
+              3.2,
+              1.6,
+              0.25
+            ],
+            "material": "dielectric_si3n4",
+            "offset": [
+              0.0,
+              0.0,
+              0.125
+            ],
+            "note": "周期光栅齿阵（grating 模式）或双层逆锥（edge_taper 模式）"
+          }
+        ],
+        "simplify_note": "统一表达 1D/2D 垂直光栅耦合器（fiber_port 沿 +Z，wg_port 沿 +X）与端面逆锥耦合器（facet_in 沿 +X，wg_out 沿 +X）；均标注 not to scale。"
+      },
+      "default_dims": {
+        "mode": "grating_2d",
+        "grating_footprint_um": [
+          15.0,
+          15.0
+        ],
+        "taper_length_um": 200.0,
+        "tip_width_nm": 180.0,
+        "fiber_tilt_deg": 0.0,
+        "display_footprint_mm": [
+          4.0,
+          3.0
+        ]
+      },
+      "thickness_to_scale": false,
+      "physical_reference": {
+        "clear_aperture_mm": 0.015,
+        "envelope_mm": [
+          4.0,
+          3.0,
+          0.55
+        ],
+        "optical_axis_height_mm": 75.0,
+        "mount_bottom_z_mm": -0.3,
+        "mechanical_mounting": {
+          "mount_standard": "Monolithically patterned on SOI / Si3N4 / TFLN die",
+          "schematic_features": "扇形渐变波导 + 6–10 条周期刻蚀光栅槽（或尖端渐宽逆锥）",
+          "hero_features": "16–24 周期切趾光栅齿/2D 浅刻孔阵或双层错位 Si3N4 逆锥微结构"
+        }
+      },
+      "origin": "光栅/耦合区中心（z=0 在波导底面）",
+      "ports": {
+        "fiber_port": {
+          "pos": [
+            0.0,
+            0.0,
+            0.25
+          ],
+          "dir": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "kind": "propagation",
+          "note": "垂直光栅耦合器光纤入射端口（沿 -Z 垂直入芯片；edge_taper 模式下使用 facet_in +X）"
+        },
+        "wg_out": {
+          "pos": [
+            2.0,
+            0.0,
+            0.125
+          ],
+          "dir": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "kind": "propagation",
+          "note": "片上导模波导输出端口，沿 +X"
+        }
+      },
+      "layout_constraints": {
+        "port_class": "TURN_RIGID",
+        "aabb_local_mm": {
+          "lo": [
+            -2.0,
+            -1.5,
+            -0.3
+          ],
+          "hi": [
+            2.0,
+            1.5,
+            0.25
+          ]
+        },
+        "min_clearance_mm": 5.0,
+        "max_port_axis_error_deg": 0.01,
+        "unidirectional": false
+      },
+      "lod_strategy": {
+        "schematic": {
+          "max_tris_budget": 2000,
+          "estimated_tris": 320,
+          "segments": 1,
+          "decomposition": [
+            "1x oxide pad (12 tris)",
+            "1x fan taper + 8 grating teeth bars (308 tris)"
+          ]
+        },
+        "hero": {
+          "max_tris_budget": 50000,
+          "estimated_tris": 8200,
+          "segments": 16,
+          "bevel_mm": 0.01,
+          "decomposition": [
+            "Apodized curved 1D grating grooves or 12×12 bi-level 2D photonic-crystal hole array (~7400 tris)",
+            "Beveled oxide cladding & transition waveguide (~800 tris)"
+          ]
+        }
+      },
+      "provenance": {
+        "reference_models": [
+          "arXiv:2407.14432v2 (2D vertical SOI grating coupler, 70 nm shallow etch, 536 nm period)",
+          "Optics Express 29(21):34565 (2021) (bi-layer visible Si3N4 inverse-taper edge coupler)",
+          "Ligentec ExSpot / AIM Photonics PDK edge coupler (150–200 nm tip, 100–300 um taper)"
+        ],
+        "reference_urls": [
+          "https://arxiv.org/abs/2407.14432",
+          "https://doi.org/10.1364/OE.435669",
+          "https://www.ligentec.com/"
+        ],
+        "notes": "融合垂直光栅耦合与端面逆锥耦合两种片上接口，均按非等比微纳特写规范建模。"
+      }
+    },
+    {
+      "id": "curved_cavity_mirror",
+      "name_en": "Concave spherical / Fabry-Pérot high-finesse cavity mirror",
+      "name_zh": "凹面球面镜 / 高精细度法布里-珀罗腔镜",
+      "category": "passive_reflective",
+      "wave": "Wave 3",
+      "priority_rank": 11,
+      "corpus_frequency": "3/18 (16.7%)",
+      "geometry": {
+        "primitives": [
+          {
+            "type": "cylinder",
+            "name": "mirror_substrate",
+            "r": 12.7,
+            "depth": 6.0,
+            "material": "glass_fused_silica",
+            "offset": [
+              3.0,
+              0.0,
+              0.0
+            ],
+            "note": "Ø25.4 mm × 6.0 mm 熔石英平凹基片（凹面朝向 -X）"
+          },
+          {
+            "type": "cylinder",
+            "name": "dbr_hr_coating",
+            "r": 11.45,
+            "depth": 0.3,
+            "material": "dielectric_ta2o5",
+            "offset": [
+              0.15,
+              0.0,
+              0.0
+            ],
+            "note": "前表面 Ta2O5/SiO2 超低损耗高反 DBR 镀膜（CA > Ø22.9 mm）"
+          }
+        ],
+        "simplify_note": "区别于 45° 平面镜与 90° OAP：轴对称平凹镜面（ROC = 2f），支持高反反射（-X）与微小透射监测（+X），专用于法布里-珀罗参考腔与 Offner 展宽器。"
+      },
+      "default_dims": {
+        "outer_diameter_mm": 25.4,
+        "clear_aperture_mm": 22.9,
+        "edge_thickness_mm": 6.0,
+        "focal_length_mm": 100.0,
+        "roc_mm": 200.0,
+        "reflectivity": 0.9999
+      },
+      "physical_reference": {
+        "clear_aperture_mm": 22.9,
+        "envelope_mm": [
+          6.0,
+          25.4,
+          25.4
+        ],
+        "optical_axis_height_mm": 75.0,
+        "mount_bottom_z_mm": -12.7,
+        "mechanical_mounting": {
+          "mount_standard": "Ø1\" (25.4 mm) optical-contacted to ULE spacer (glass_ule_zerodur) or Thorlabs KM100 mount",
+          "schematic_features": "透明熔石英厚片 + 淡蓝高反介质前膜凹面",
+          "hero_features": "精确球面矢高凹面曲率 + 多层 Ta2O5/SiO2 镀膜高光 + 可选半剖 ULE 腔体间隔筒"
+        }
+      },
+      "origin": "凹面反射顶点中心（基片延伸至 +X 0..6.0 mm）",
+      "ports": {
+        "in": {
+          "pos": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dir": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "kind": "propagation",
+          "note": "正入射/小角度入射端，沿 +X"
+        },
+        "reflect": {
+          "pos": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dir": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "kind": "propagation",
+          "note": "凹面原路反射端，沿 -X"
+        },
+        "transmit": {
+          "pos": [
+            6.0,
+            0.0,
+            0.0
+          ],
+          "dir": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "kind": "propagation",
+          "note": "腔镜透射泄漏监测端，沿 +X"
+        }
+      },
+      "layout_constraints": {
+        "port_class": "THRU",
+        "aabb_local_mm": {
+          "lo": [
+            0.0,
+            -12.7,
+            -12.7
+          ],
+          "hi": [
+            6.0,
+            12.7,
+            12.7
+          ]
+        },
+        "min_clearance_mm": 5.0,
+        "max_port_axis_error_deg": 0.01,
+        "unidirectional": false
+      },
+      "lod_strategy": {
+        "schematic": {
+          "max_tris_budget": 2000,
+          "estimated_tris": 420,
+          "segments": 24,
+          "decomposition": [
+            "1x plano-concave fused-silica substrate mesh (24x4 rings, ~280 tris)",
+            "1x thin Ta2O5 concave coating cap (~140 tris)"
+          ]
+        },
+        "hero": {
+          "max_tris_budget": 50000,
+          "estimated_tris": 3800,
+          "segments": 64,
+          "bevel_mm": 0.15,
+          "decomposition": [
+            "True spherical-sag lathe-revolved substrate with beveled rim (~2600 tris)",
+            "Conformal DBR coating shell + optional frosted ULE cavity collar (~1200 tris)"
+          ]
+        }
+      },
+      "provenance": {
+        "reference_models": [
+          "Thorlabs CM254-100-P01 / CM254-100-E03 (Ø25.4 mm concave mirror, f=100 mm, ROC=200 mm, CA>Ø22.9 mm)",
+          "Nature Photonics 19:992 (2025) Ta2O5/SiO2 IBS micro-FP concave cavity mirror"
+        ],
+        "reference_urls": [
+          "https://www.thorlabs.com/item/CM254-100-P01",
+          "https://doi.org/10.1038/s41566-025-01701-5"
+        ],
+        "notes": "外径 Ø25.4 mm，通光孔径 > 90% (Ø22.9 mm)，默认边厚 6.0 mm、ROC 200 mm。"
+      }
+    },
+    {
+      "id": "fiber_polarization_controller",
+      "name_en": "Manual 3-paddle fiber polarization controller (FPC)",
+      "name_zh": "三环光纤偏振控制器 (FPC)",
+      "category": "fiber_optics",
+      "wave": "Wave 3",
+      "priority_rank": 12,
+      "corpus_frequency": "3/18 (16.7%)",
+      "geometry": {
+        "primitives": [
+          {
+            "type": "box",
+            "name": "base_rail",
+            "size": [
+              120.0,
+              24.0,
+              10.0
+            ],
+            "material": "metal_anodized_black",
+            "offset": [
+              0.0,
+              0.0,
+              -33.0
+            ],
+            "note": "三环偏振控制器底座导轨"
+          },
+          {
+            "type": "torus",
+            "name": "paddle_qwp1",
+            "major_r": 28.0,
+            "minor_r": 2.0,
+            "material": "metal_aluminum",
+            "offset": [
+              -34.0,
+              0.0,
+              0.0
+            ],
+            "note": "第 1 环 Ø56 mm λ/4 光纤绕环"
+          },
+          {
+            "type": "torus",
+            "name": "paddle_hwp",
+            "major_r": 28.0,
+            "minor_r": 2.0,
+            "material": "metal_aluminum",
+            "offset": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "note": "第 2 环 Ø56 mm λ/2 光纤绕环"
+          },
+          {
+            "type": "torus",
+            "name": "paddle_qwp2",
+            "major_r": 28.0,
+            "minor_r": 2.0,
+            "material": "metal_aluminum",
+            "offset": [
+              34.0,
+              0.0,
+              0.0
+            ],
+            "note": "第 3 环 Ø56 mm λ/4 光纤绕环"
+          }
+        ],
+        "simplify_note": "采用经典的 QWP–HWP–QWP 三环造型（Ø56 mm 环径，参考 Thorlabs FPC560），三环在 builder 中可分别绕 X 轴倾转 ±30° 以增强 3D 辨识度。"
+      },
+      "default_dims": {
+        "paddle_diameter_mm": 56.0,
+        "paddle_count": 3,
+        "base_length_mm": 120.0,
+        "fiber_jacket_um": 900.0,
+        "height_mm": 68.0
+      },
+      "physical_reference": {
+        "clear_aperture_mm": 0.9,
+        "envelope_mm": [
+          120.0,
+          60.0,
+          68.0
+        ],
+        "optical_axis_height_mm": 75.0,
+        "mount_bottom_z_mm": -38.0,
+        "mechanical_mounting": {
+          "mount_standard": "M6 / 1/4\"-20 baseplate mounting slots (Thorlabs FPC560)",
+          "schematic_features": "黑色底座 + 3 个 Ø56 mm 铝合金圆环",
+          "hero_features": "3 个可倾转带沟槽绕纤桨片 + 缠绕的 900 um 蓝/黄光纤圈 + 两端光纤夹块"
+        }
+      },
+      "origin": "中心环几何中心（底座位于 -Z，in/out 光纤夹持口位于 ±60.0 mm）",
+      "ports": {
+        "in": {
+          "pos": [
+            -60.0,
+            0.0,
+            -28.0
+          ],
+          "dir": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "kind": "propagation",
+          "note": "入射 900 um 光纤输入口，沿 +X"
+        },
+        "out": {
+          "pos": [
+            60.0,
+            0.0,
+            -28.0
+          ],
+          "dir": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "kind": "propagation",
+          "note": "出射偏振可调光纤口，沿 +X"
+        }
+      },
+      "layout_constraints": {
+        "port_class": "THRU",
+        "aabb_local_mm": {
+          "lo": [
+            -60.0,
+            -30.0,
+            -38.0
+          ],
+          "hi": [
+            60.0,
+            30.0,
+            30.0
+          ]
+        },
+        "min_clearance_mm": 5.0,
+        "max_port_axis_error_deg": 0.01,
+        "unidirectional": false
+      },
+      "lod_strategy": {
+        "schematic": {
+          "max_tris_budget": 2000,
+          "estimated_tris": 780,
+          "segments": 24,
+          "decomposition": [
+            "1x anodized base rail box (12 tris)",
+            "3x Ø56 mm paddle tori (24x10 segs, ~768 tris)"
+          ]
+        },
+        "hero": {
+          "max_tris_budget": 50000,
+          "estimated_tris": 7200,
+          "segments": 48,
+          "bevel_mm": 0.25,
+          "decomposition": [
+            "Slotted anodized base + 3 pivot hubs + fiber clamps (~2200 tris)",
+            "3x grooved Ø56 mm paddles with multi-turn wrapped glass_fused_silica fiber coils (~5000 tris)"
+          ]
+        }
+      },
+      "provenance": {
+        "reference_models": [
+          "Thorlabs FPC560 (3 paddles, Ø56 mm / 2.2\" loop diameter, for Ø900 um jacketed SMF)",
+          "Newport F-POL-IL inline fiber polarization controller"
+        ],
+        "reference_urls": [
+          "https://www.thorlabs.com/item/FPC560",
+          "https://www.newport.com/"
+        ],
+        "notes": "环径直接采用 Thorlabs FPC560 实测 Ø56 mm（2.2\"）三桨规格。"
+      }
+    },
+    {
+      "id": "iris_aperture",
+      "name_en": "Variable iris diaphragm",
+      "name_zh": "可变孔径光阑",
+      "category": "support",
+      "wave": "Wave 3",
+      "priority_rank": 13,
+      "corpus_frequency": "3/18 (16.7%)",
+      "geometry": {
+        "primitives": [
+          {
+            "type": "annulus",
+            "name": "iris_housing",
+            "r_out": 21.85,
+            "r_in": 6.0,
+            "depth": 6.6,
+            "material": "metal_anodized_black",
+            "offset": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "note": "Ø43.7 mm × 6.6 mm 黑铝外框与默认 Ø12 mm 叶片开孔（可在 Ø1.4–25.0 mm 连续调节）"
+          },
+          {
+            "type": "box",
+            "name": "actuation_pin",
+            "size": [
+              2.4,
+              2.4,
+              7.6
+            ],
+            "material": "metal_aluminum",
+            "offset": [
+              0.0,
+              0.0,
+              25.65
+            ],
+            "note": "顶部径向拨杆销（沿 +Z 延伸，与固定微孔 pinhole 形成直观视觉区分）"
+          }
+        ],
+        "simplify_note": "区别于 50 um 共聚焦针孔 pinhole：厚 6.6 mm、外径 Ø43.7 mm，带顶部拨杆与可调毫米级孔径，专用于 Z-scan 闭孔、BFP 瞳面光阑与光路准直。"
+      },
+      "default_dims": {
+        "outer_diameter_mm": 43.7,
+        "thickness_mm": 6.6,
+        "min_aperture_mm": 1.4,
+        "max_aperture_mm": 25.0,
+        "default_aperture_mm": 12.0,
+        "blade_count": 12
+      },
+      "physical_reference": {
+        "clear_aperture_mm": 25.0,
+        "envelope_mm": [
+          6.6,
+          43.7,
+          51.4
+        ],
+        "optical_axis_height_mm": 75.0,
+        "mount_bottom_z_mm": -21.85,
+        "mechanical_mounting": {
+          "mount_standard": "Thorlabs ID25 (Ø43.7 mm OD × 6.6 mm thick, mounted on Ø1/2\" post via M4/8-32 tap)",
+          "schematic_features": "黑色厚环框 + 毫米级可调中心孔 + 顶部银色调节拨销",
+          "hero_features": "12 片交错弹簧钢虹膜叶片 + 外圈滚花调节环与刻度线"
+        }
+      },
+      "origin": "光阑孔中心（in 在 -3.3 mm，out 在 +3.3 mm）",
+      "ports": {
+        "in": {
+          "pos": [
+            -3.3,
+            0.0,
+            0.0
+          ],
+          "dir": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "kind": "propagation",
+          "note": "入射端，沿 +X"
+        },
+        "out": {
+          "pos": [
+            3.3,
+            0.0,
+            0.0
+          ],
+          "dir": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "kind": "propagation",
+          "note": "经孔径截断后的出射端，沿 +X"
+        }
+      },
+      "layout_constraints": {
+        "port_class": "THRU",
+        "aabb_local_mm": {
+          "lo": [
+            -3.3,
+            -21.85,
+            -21.85
+          ],
+          "hi": [
+            3.3,
+            21.85,
+            29.5
+          ]
+        },
+        "min_clearance_mm": 5.0,
+        "max_port_axis_error_deg": 0.01,
+        "unidirectional": false
+      },
+      "lod_strategy": {
+        "schematic": {
+          "max_tris_budget": 2000,
+          "estimated_tris": 340,
+          "segments": 24,
+          "decomposition": [
+            "1x Ø43.7 mm anodized annulus housing (24 segs, ~244 tris)",
+            "1x actuation lever pin cylinder (16 segs, ~96 tris)"
+          ]
+        },
+        "hero": {
+          "max_tris_budget": 50000,
+          "estimated_tris": 4100,
+          "segments": 64,
+          "bevel_mm": 0.15,
+          "decomposition": [
+            "Chamfered Ø43.7 mm outer ring + knurled collar + lever pin (~2300 tris)",
+            "12x overlapping curved spring-steel iris blades (~1800 tris)"
+          ]
+        }
+      },
+      "provenance": {
+        "reference_models": [
+          "Thorlabs ID25 (Ø43.7 mm OD × 6.6 mm thick, variable aperture Ø1.4–25.0 mm)",
+          "Edmund Optics / OptoSigma Standard Series Iris Diaphragm (12 blades, Ø25 mm max CA)"
+        ],
+        "reference_urls": [
+          "https://www.thorlabs.com/item/ID25",
+          "https://www.optosigma.com/"
+        ],
+        "notes": "外径 Ø43.7 mm、厚度 6.6 mm、可调孔径 Ø1.4–25.0 mm，完全源自 Thorlabs ID25 规格。"
+      }
+    },
+    {
+      "id": "power_meter_osa",
+      "name_en": "Optical power meter sensor head / fiber OSA",
+      "name_zh": "光功率计探头 / 光纤光谱分析仪",
+      "category": "detector",
+      "wave": "Wave 3",
+      "priority_rank": 14,
+      "corpus_frequency": "3/18 (16.7%)",
+      "geometry": {
+        "primitives": [
+          {
+            "type": "cylinder",
+            "name": "sensor_body",
+            "r": 15.25,
+            "depth": 12.7,
+            "material": "metal_anodized_black",
+            "offset": [
+              6.35,
+              0.0,
+              0.0
+            ],
+            "note": "Ø30.5 mm × 12.7 mm 超薄圆盘功率计探头外壳（参考 Thorlabs S122C）"
+          },
+          {
+            "type": "torus",
+            "name": "sm1_bezel",
+            "major_r": 12.7,
+            "minor_r": 1.2,
+            "material": "metal_aluminum",
+            "offset": [
+              1.2,
+              0.0,
+              0.0
+            ],
+            "note": "前端 SM1 银色滤波片/光纤适配环（前缘齐平于 x=0 入口面）"
+          },
+          {
+            "type": "cylinder",
+            "name": "active_sensor",
+            "r": 4.75,
+            "depth": 1.2,
+            "material": "semiconductor_ingaas_mct",
+            "offset": [
+              0.6,
+              0.0,
+              0.0
+            ],
+            "note": "Ø9.5 mm InGaAs / Ge 红外光敏吸收靶面"
+          }
+        ],
+        "simplify_note": "扁平圆盘功率计探头造型（Ø30.5 × 12.7 mm），与长筒形高速光电探测器 detector_photodiode 直观区分，广泛用于光纤耦合与芯片插损测试。"
+      },
+      "default_dims": {
+        "outer_diameter_mm": 30.5,
+        "thickness_mm": 12.7,
+        "clear_aperture_mm": 9.5,
+        "active_area_mm": [
+          9.7,
+          9.7
+        ]
+      },
+      "physical_reference": {
+        "clear_aperture_mm": 9.5,
+        "envelope_mm": [
+          12.7,
+          30.5,
+          30.5
+        ],
+        "optical_axis_height_mm": 75.0,
+        "mount_bottom_z_mm": -15.25,
+        "mechanical_mounting": {
+          "mount_standard": "Thorlabs S120C/S122C slim Ø30.5 mm housing with SM1 front thread & M4/8-32 post tap",
+          "schematic_features": "薄圆盘黑铝机身 + 银色前口环 + 深蓝灰 InGaAs 靶面",
+          "hero_features": "SM1 内螺纹阶梯光阑、可翻转内置衰减片卡扣与底部立柱安装座"
+        }
+      },
+      "origin": "光敏靶面中心（机身向 +X 延伸 0..12.7 mm）",
+      "ports": {
+        "in": {
+          "pos": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dir": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "kind": "propagation",
+          "note": "光束沿 +X 正入射至 Ø9.5 mm 功率计靶面"
+        }
+      },
+      "layout_constraints": {
+        "port_class": "THRU",
+        "aabb_local_mm": {
+          "lo": [
+            0.0,
+            -15.25,
+            -15.25
+          ],
+          "hi": [
+            12.7,
+            15.25,
+            15.25
+          ]
+        },
+        "min_clearance_mm": 5.0,
+        "max_port_axis_error_deg": 0.01,
+        "unidirectional": true
+      },
+      "lod_strategy": {
+        "schematic": {
+          "max_tris_budget": 2000,
+          "estimated_tris": 480,
+          "segments": 24,
+          "decomposition": [
+            "1x Ø30.5 mm slim cylinder body (24 segs, ~144 tris)",
+            "1x SM1 aluminum bezel torus (24x10 segs, ~240 tris)",
+            "1x Ø9.5 mm InGaAs active disc (24 segs, ~96 tris)"
+          ]
+        },
+        "hero": {
+          "max_tris_budget": 50000,
+          "estimated_tris": 3200,
+          "segments": 64,
+          "bevel_mm": 0.18,
+          "decomposition": [
+            "Beveled slim cylindrical housing with rear cable gland stub (~1800 tris)",
+            "Stepped SM1 aperture ring + glossy InGaAs/Ge semiconductor window (~1400 tris)"
+          ]
+        }
+      },
+      "provenance": {
+        "reference_models": [
+          "Thorlabs S122C (Ø30.5 mm × 12.7 mm slim Ge/InGaAs power sensor, CA Ø9.5 mm, 700–1800 nm)",
+          "Thorlabs S120C (same slim Ø30.5 × 12.7 mm form factor, Si 400–1100 nm)",
+          "Newport 918D-IG-OD3R slim photodiode power sensor"
+        ],
+        "reference_urls": [
+          "https://www.thorlabs.com/item/S122C",
+          "https://www.newport.com/"
+        ],
+        "notes": "外壳 Ø30.5 mm × 12.7 mm、通光孔径 Ø9.5 mm，严格取自 Thorlabs S122C 公开规格。"
+      }
+    },
+    {
+      "id": "single_photon_detector",
+      "name_en": "Single-photon detector module (SPAD / SPAD array / SNSPD)",
+      "name_zh": "单光子探测器模块 (SPAD / 阵列 / SNSPD)",
+      "category": "detector",
+      "wave": "Wave 3",
+      "priority_rank": 15,
+      "corpus_frequency": "3/18 (16.7%)",
+      "geometry": {
+        "primitives": [
+          {
+            "type": "box",
+            "name": "module_housing",
+            "size": [
+              72.0,
+              51.3,
+              27.4
+            ],
+            "material": "metal_anodized_black",
+            "offset": [
+              36.0,
+              0.0,
+              0.0
+            ],
+            "note": "72.0 × 51.3 × 27.4 mm 单光子探测模块主机壳（参考 Thorlabs SPDMA）"
+          },
+          {
+            "type": "cylinder",
+            "name": "sm1_entrance_port",
+            "r": 12.7,
+            "depth": 6.0,
+            "material": "metal_aluminum",
+            "offset": [
+              3.0,
+              0.0,
+              0.0
+            ],
+            "note": "前端 SM1 / 30 mm 笼式或光纤接口法兰"
+          },
+          {
+            "type": "box",
+            "name": "spad_active_die",
+            "size": [
+              1.5,
+              8.0,
+              8.0
+            ],
+            "material": "semiconductor_ingaas_mct",
+            "offset": [
+              0.75,
+              0.0,
+              0.0
+            ],
+            "note": "单光子光敏芯片窗（支持 array='5x5' 像素格示意或光纤耦合 SNSPD 标识）"
+          }
+        ],
+        "simplify_note": "紧凑方盒单光子计数器（72.0×51.3×27.4 mm），与普通模拟光电二极管及相机清晰区分；支持自由空间 SM1 窗口（共聚焦 SPAD 阵列）与 FC 光纤入口（量子干涉 SNSPD）。"
+      },
+      "default_dims": {
+        "body_mm": [
+          72.0,
+          51.3,
+          27.4
+        ],
+        "active_diameter_um": 500.0,
+        "array_grid": "1x1",
+        "clear_aperture_mm": 18.0
+      },
+      "physical_reference": {
+        "clear_aperture_mm": 18.0,
+        "envelope_mm": [
+          72.0,
+          51.3,
+          27.4
+        ],
+        "optical_axis_height_mm": 75.0,
+        "mount_bottom_z_mm": -13.7,
+        "mechanical_mounting": {
+          "mount_standard": "Thorlabs SPDMA (SM1 + 30 mm cage 4-40 taps + M4/8-32 post hole)",
+          "schematic_features": "72×51.3×27.4 mm 黑铝模块盒 + 银色 SM1 前法兰 + 暗蓝光敏窗",
+          "hero_features": "倒角散热盒体、30 mm 笼式 4 孔定位面、5×5 SPAD 阵列微像素网格或 FC/PC 光纤转接头"
+        }
+      },
+      "origin": "前端光敏入口中心（模块盒体向 +X 延伸 0..72.0 mm）",
+      "ports": {
+        "in": {
+          "pos": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dir": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "kind": "propagation",
+          "note": "单光子信号沿 +X 进入光敏窗或光纤耦合口"
+        }
+      },
+      "layout_constraints": {
+        "port_class": "THRU",
+        "aabb_local_mm": {
+          "lo": [
+            0.0,
+            -25.65,
+            -13.7
+          ],
+          "hi": [
+            72.0,
+            25.65,
+            13.7
+          ]
+        },
+        "min_clearance_mm": 5.0,
+        "max_port_axis_error_deg": 0.01,
+        "unidirectional": true
+      },
+      "lod_strategy": {
+        "schematic": {
+          "max_tris_budget": 2000,
+          "estimated_tris": 220,
+          "segments": 24,
+          "decomposition": [
+            "1x 72×51.3×27.4 mm housing box (12 tris)",
+            "1x SM1 aluminum entrance flange cylinder (24 segs, ~196 tris)",
+            "1x active SPAD window box (12 tris)"
+          ]
+        },
+        "hero": {
+          "max_tris_budget": 50000,
+          "estimated_tris": 3900,
+          "segments": 64,
+          "bevel_mm": 0.35,
+          "decomposition": [
+            "Beveled anodized module box with 30 mm cage mounting bores (~2000 tris)",
+            "SM1 aperture collar + recessed 5×5 SPAD pixel grid die or FC adapter (~1900 tris)"
+          ]
+        }
+      },
+      "provenance": {
+        "reference_models": [
+          "Thorlabs SPDMA (72.0 × 51.3 × 27.4 mm, Ø500 um active area, SM1 & 30 mm cage compatible)",
+          "MPD / PicoQuant PDM SPAD & 5×5 SPAD array (Light Sci. Appl. 10:15, 2021)"
+        ],
+        "reference_urls": [
+          "https://www.thorlabs.com/item/SPDMA",
+          "https://doi.org/10.1038/s41377-021-00475-z"
+        ],
+        "notes": "主机尺寸 72.0 × 51.3 × 27.4 mm、SM1 与 30 mm 笼式兼容接口直接源自 Thorlabs SPDMA 公开参数。"
+      }
+    }
+  ]
+}

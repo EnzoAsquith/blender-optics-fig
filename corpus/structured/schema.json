@@ -1,0 +1,209 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/EnzoAsquith/blender-optics-fig/main/corpus/structured/schema.json",
+  "title": "Structured Optical Reference Setup Corpus (C4)",
+  "description": "Schema for verified open-access optical setup and photonic device reference entries under corpus/structured/*.yaml. Copyright-safe: stores only structured topology abstractions, component/material inventories, beam spectral parameters, and camera/composition presets.",
+  "type": "object",
+  "required": ["schema_version", "category", "category_zh", "entries"],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0.0" },
+    "category": {
+      "type": "string",
+      "enum": [
+        "ultrafast_nonlinear",
+        "terahertz_spectroscopy",
+        "microscopy_imaging",
+        "interferometry_quantum",
+        "fiber_integrated_photonics",
+        "multilayer_nanophotonics"
+      ]
+    },
+    "category_zh": { "type": "string" },
+    "entries": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 4,
+      "items": { "$ref": "#/$defs/entry" }
+    }
+  },
+  "$defs": {
+    "entry": {
+      "type": "object",
+      "required": [
+        "source_id",
+        "title",
+        "title_zh",
+        "category",
+        "subcategory",
+        "source_mode",
+        "provenance",
+        "beams",
+        "topology",
+        "camera_composition",
+        "components",
+        "materials"
+      ],
+      "properties": {
+        "source_id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "title": { "type": "string" },
+        "title_zh": { "type": "string" },
+        "category": { "type": "string" },
+        "subcategory": { "type": "string" },
+        "source_mode": { "enum": ["topology", "stack", "hybrid_topology_stack"] },
+        "provenance": {
+          "type": "object",
+          "required": ["source_type", "journal_or_vendor", "year", "url", "license", "attribution_note"],
+          "properties": {
+            "source_type": { "enum": ["oa_journal", "arxiv_preprint", "vendor_app_note"] },
+            "doi": { "type": ["string", "null"] },
+            "arxiv_id": { "type": ["string", "null"] },
+            "pmcid": { "type": ["string", "null"] },
+            "url": { "type": "string", "format": "uri" },
+            "journal_or_vendor": { "type": "string" },
+            "year": { "type": "integer", "minimum": 2000 },
+            "authors": { "type": "string" },
+            "figure_ref": { "type": "string" },
+            "license": { "type": "string", "minLength": 2 },
+            "attribution_note": { "type": "string" }
+          }
+        },
+        "beams": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "label", "band", "wavelength_nm", "color_hex", "false_color", "profile"],
+            "properties": {
+              "id": { "type": "string" },
+              "label": { "type": "string" },
+              "band": { "enum": ["UV", "VIS", "NIR", "MIR", "THZ"] },
+              "wavelength_nm": { "type": ["number", "string", "null"] },
+              "color_hex": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+              "false_color": { "type": "boolean" },
+              "profile": {
+                "enum": [
+                  "collimated",
+                  "focused_cone",
+                  "diverging_cone",
+                  "fiber_guided",
+                  "chip_waveguide",
+                  "evanescent_or_nearfield",
+                  "standing_cavity_mode",
+                  "rf_copropagating"
+                ]
+              },
+              "style_note": { "type": "string" }
+            }
+          }
+        },
+        "topology": {
+          "type": "object",
+          "required": ["summary", "nodes", "branches"],
+          "properties": {
+            "summary": { "type": "string" },
+            "nodes": {
+              "type": "array",
+              "minItems": 3,
+              "items": {
+                "type": "object",
+                "required": ["id", "component", "in_library", "role"],
+                "properties": {
+                  "id": { "type": "string", "pattern": "^[A-Za-z0-9_]+$" },
+                  "component": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+                  "in_library": { "type": "boolean" },
+                  "status": { "enum": ["in_library", "planned", "gap"] },
+                  "fallback_component": { "type": ["string", "null"] },
+                  "role": { "type": "string" }
+                }
+              }
+            },
+            "branches": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": ["branch_id", "beam_id", "path", "relation"],
+                "properties": {
+                  "branch_id": { "type": "string" },
+                  "beam_id": { "type": "string" },
+                  "path": {
+                    "type": "array",
+                    "minItems": 2,
+                    "items": { "type": "string" }
+                  },
+                  "relation": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "camera_composition": {
+          "type": "object",
+          "required": ["preset", "projection", "azimuth_deg", "elevation_deg", "style_tier", "target_width_mm", "label_mode", "notes"],
+          "properties": {
+            "preset": { "enum": ["A", "B", "C"] },
+            "projection": { "enum": ["ORTHO", "PERSP"] },
+            "azimuth_deg": { "type": "number" },
+            "elevation_deg": { "type": "number" },
+            "style_tier": { "enum": ["S1", "S2", "S3"] },
+            "target_width_mm": { "enum": [85, 120, 174] },
+            "label_mode": { "enum": ["callout", "direct"] },
+            "not_to_scale": { "type": "boolean" },
+            "notes": { "type": "string" }
+          }
+        },
+        "components": {
+          "type": "object",
+          "required": ["covered", "gaps"],
+          "properties": {
+            "covered": {
+              "type": "array",
+              "items": { "type": "string", "pattern": "^[a-z0-9_]+$" }
+            },
+            "gaps": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["id", "name_en", "name_zh", "category", "closest_fallback", "reason"],
+                "properties": {
+                  "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+                  "name_en": { "type": "string" },
+                  "name_zh": { "type": "string" },
+                  "category": { "type": "string" },
+                  "status": { "enum": ["planned", "resolved", "gap"] },
+                  "closest_fallback": { "type": ["string", "null"] },
+                  "reason": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "materials": {
+          "type": "object",
+          "required": ["covered", "gaps"],
+          "properties": {
+            "covered": {
+              "type": "array",
+              "items": { "type": "string", "pattern": "^[A-Za-z0-9_]+$" }
+            },
+            "gaps": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["id", "name_en", "name_zh", "optical_class", "ior_or_note"],
+                "properties": {
+                  "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+                  "name_en": { "type": "string" },
+                  "name_zh": { "type": "string" },
+                  "optical_class": { "type": "string" },
+                  "status": { "enum": ["planned", "resolved", "gap"] },
+                  "ior_or_note": { "type": "string" }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

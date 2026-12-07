@@ -1,0 +1,887 @@
+{
+  "meta": {
+    "schema_version": "1.0.0",
+    "title": "光学材料物理与 Blender 5.1+ PBR 单一数据源 / Optical Materials Spec (30 materials)",
+    "blender_target": "5.1+",
+    "units": "wavelength keys in nm or THz; transparent_band_um in um/THz",
+    "note": "单一事实源：包含原有 13 种基础材质、从构建器兜底转正的 2 种器件通用材质（sample_material / window_red），以及 docs/collection_gap_report.md 第 4 节全部 15 种高频缺口材质。物理层记录真实 n(λ)（双折射晶体标注 n_o/n_e 或 n_x/n_y/n_z）；渲染层针对纯白科研背景优化 visual_ior 与 transparent_shadow。"
+  },
+  "aliases": {
+    "dichroic_coating": "coating_ito_dichroic",
+    "phc_ta2o5": "dielectric_ta2o5",
+    "phc_sio2": "glass_SiO2",
+    "Ta2O5": "dielectric_ta2o5",
+    "SiO2": "glass_SiO2",
+    "ito": "coating_ito_dichroic",
+    "silicon": "glass_Si"
+  },
+  "materials": {
+    "glass_NBK7": {
+      "name_en": "N-BK7 borosilicate crown glass",
+      "name_zh": "N-BK7 硼硅冕牌玻璃",
+      "label": "N-BK7",
+      "material_class": "glass",
+      "physics": {
+        "birefringent": false,
+        "n_default": 1.5195,
+        "n_by_wavelength": {
+          "532nm": 1.5195,
+          "588nm": 1.5168,
+          "800nm": 1.5108,
+          "1550nm": 1.5007
+        },
+        "transparent_band_um": "0.35-2.1 um",
+        "source": "RefractiveIndex.INFO / Schott N-BK7 datasheet"
+      },
+      "pbr": {
+        "base_color": [0.88, 0.94, 0.97],
+        "hex": "#E0F0F7",
+        "metallic": 0.0,
+        "roughness": 0.02,
+        "ior": 1.5195,
+        "visual_ior": 1.5195,
+        "transmission_weight": 0.96,
+        "alpha": 1.0,
+        "coat_weight": 0.25,
+        "transparent_shadow": true
+      }
+    },
+    "glass_fused_silica": {
+      "name_en": "UV fused silica (SiO2)",
+      "name_zh": "紫外熔融石英",
+      "label": "Fused silica",
+      "material_class": "glass",
+      "physics": {
+        "birefringent": false,
+        "n_default": 1.4607,
+        "n_by_wavelength": {
+          "355nm": 1.4761,
+          "532nm": 1.4607,
+          "800nm": 1.4533,
+          "1550nm": 1.4440
+        },
+        "transparent_band_um": "0.18-2.2 um",
+        "source": "Malitson (1965), RefractiveIndex.INFO / Corning 7980"
+      },
+      "pbr": {
+        "base_color": [0.86, 0.91, 0.95],
+        "hex": "#DCE8F2",
+        "metallic": 0.0,
+        "roughness": 0.05,
+        "ior": 1.4607,
+        "visual_ior": 1.4607,
+        "transmission_weight": 0.92,
+        "alpha": 0.88,
+        "coat_weight": 0.20,
+        "transparent_shadow": true
+      }
+    },
+    "glass_Si": {
+      "name_en": "Crystalline silicon (Si)",
+      "name_zh": "单晶硅 (Si)",
+      "label": "Si",
+      "material_class": "semiconductor",
+      "physics": {
+        "birefringent": false,
+        "n_default": 3.4777,
+        "n_by_wavelength": {
+          "1310nm": 3.5050,
+          "1550nm": 3.4777,
+          "3300nm": 3.4300,
+          "1THz": 3.4180
+        },
+        "transparent_band_um": "1.2-8.5 um & 0.1-4 THz",
+        "source": "Li (1980) / Salzberg & Villa, RefractiveIndex.INFO",
+        "note": "@1550 nm 为 3.4777（非 3.88）"
+      },
+      "pbr": {
+        "base_color": [0.26, 0.29, 0.33],
+        "hex": "#4A525A",
+        "metallic": 0.45,
+        "roughness": 0.20,
+        "ior": 3.4777,
+        "visual_ior": 1.85,
+        "transmission_weight": 0.0,
+        "alpha": 1.0,
+        "coat_weight": 0.20,
+        "transparent_shadow": false
+      }
+    },
+    "glass_SiO2": {
+      "name_en": "Silicon dioxide thin film / BOX cladding (SiO2)",
+      "name_zh": "二氧化硅薄膜 / 氧化埋层 (SiO2)",
+      "label": "SiO2",
+      "material_class": "dielectric",
+      "physics": {
+        "birefringent": false,
+        "n_default": 1.4440,
+        "n_by_wavelength": {
+          "532nm": 1.4607,
+          "800nm": 1.4533,
+          "1550nm": 1.4440
+        },
+        "transparent_band_um": "0.20-2.2 um",
+        "source": "Malitson (1965), RefractiveIndex.INFO"
+      },
+      "pbr": {
+        "base_color": [0.75, 0.85, 0.93],
+        "hex": "#BFD9EE",
+        "metallic": 0.0,
+        "roughness": 0.15,
+        "ior": 1.4440,
+        "visual_ior": 1.4440,
+        "transmission_weight": 0.55,
+        "alpha": 0.80,
+        "coat_weight": 0.15,
+        "transparent_shadow": true
+      }
+    },
+    "metal_aluminum": {
+      "name_en": "Machined / brushed aluminum",
+      "name_zh": "拉丝铝结构件 / 镀铝镜",
+      "label": "Al",
+      "material_class": "metal",
+      "physics": {
+        "birefringent": false,
+        "complex_nk": {
+          "532nm": { "n": 0.96, "k": 6.42 },
+          "633nm": { "n": 1.44, "k": 7.54 },
+          "1550nm": { "n": 1.52, "k": 15.10 }
+        },
+        "transparent_band_um": "opaque (reflective UV-THz)",
+        "source": "Rakic et al. (1998), RefractiveIndex.INFO"
+      },
+      "pbr": {
+        "base_color": [0.78, 0.79, 0.82],
+        "hex": "#C7C9D1",
+        "metallic": 1.0,
+        "roughness": 0.42,
+        "ior": 1.46,
+        "visual_ior": 1.46,
+        "transmission_weight": 0.0,
+        "alpha": 1.0,
+        "coat_weight": 0.05,
+        "transparent_shadow": false
+      }
+    },
+    "metal_protected_silver": {
+      "name_en": "Protected silver mirror coating",
+      "name_zh": "保护镀银反射镜",
+      "label": "Ag",
+      "material_class": "metal",
+      "physics": {
+        "birefringent": false,
+        "complex_nk": {
+          "532nm": { "n": 0.13, "k": 3.19 },
+          "633nm": { "n": 0.13, "k": 3.99 },
+          "1550nm": { "n": 0.41, "k": 11.40 }
+        },
+        "transparent_band_um": "opaque (reflective 0.45-10 um)",
+        "source": "Johnson & Christy (1972) / Thorlabs P01 catalog"
+      },
+      "pbr": {
+        "base_color": [0.97, 0.96, 0.91],
+        "hex": "#F7F5E8",
+        "metallic": 1.0,
+        "roughness": 0.02,
+        "ior": 1.46,
+        "visual_ior": 1.46,
+        "transmission_weight": 0.0,
+        "alpha": 1.0,
+        "coat_weight": 0.15,
+        "transparent_shadow": false
+      }
+    },
+    "metal_gold": {
+      "name_en": "Gold mirror / plasmonic electrode",
+      "name_zh": "镀金反射面 / 金电极",
+      "label": "Au",
+      "material_class": "metal",
+      "physics": {
+        "birefringent": false,
+        "complex_nk": {
+          "532nm": { "n": 0.54, "k": 2.23 },
+          "633nm": { "n": 0.18, "k": 3.42 },
+          "1550nm": { "n": 0.52, "k": 10.74 }
+        },
+        "transparent_band_um": "opaque (reflective 0.7-300 um / THz)",
+        "source": "Johnson & Christy (1972) / Thorlabs M01 catalog"
+      },
+      "pbr": {
+        "base_color": [1.0, 0.766, 0.336],
+        "hex": "#E8B33C",
+        "metallic": 1.0,
+        "roughness": 0.14,
+        "ior": 1.46,
+        "visual_ior": 1.46,
+        "transmission_weight": 0.0,
+        "alpha": 1.0,
+        "coat_weight": 0.12,
+        "transparent_shadow": false
+      }
+    },
+    "metal_anodized_black": {
+      "name_en": "Black anodized aluminum (optomechanical housing)",
+      "name_zh": "阳极氧化黑铝吸光外壳",
+      "label": "Black Al",
+      "material_class": "metal",
+      "physics": {
+        "birefringent": false,
+        "complex_nk": {
+          "633nm": { "n": 1.65, "k": 0.12 }
+        },
+        "transparent_band_um": "opaque (low-reflectance VIS-NIR)",
+        "source": "Thorlabs optomechanical anodized Al2O3-dyed specification"
+      },
+      "pbr": {
+        "base_color": [0.05, 0.05, 0.06],
+        "hex": "#0D0D0F",
+        "metallic": 1.0,
+        "roughness": 0.50,
+        "ior": 1.50,
+        "visual_ior": 1.50,
+        "transmission_weight": 0.0,
+        "alpha": 1.0,
+        "coat_weight": 0.0,
+        "transparent_shadow": false
+      }
+    },
+    "semiconductor_gaas": {
+      "name_en": "Gallium arsenide (LT-GaAs / SI-GaAs)",
+      "name_zh": "砷化镓 (GaAs)",
+      "label": "GaAs",
+      "material_class": "semiconductor",
+      "physics": {
+        "birefringent": false,
+        "n_default": 3.374,
+        "n_by_wavelength": {
+          "1064nm": 3.480,
+          "1550nm": 3.374,
+          "1THz": 3.600
+        },
+        "transparent_band_um": "0.95-15 um & 0.1-5 THz",
+        "source": "Skauli et al. (2003), RefractiveIndex.INFO"
+      },
+      "pbr": {
+        "base_color": [0.42, 0.45, 0.48],
+        "hex": "#6B737A",
+        "metallic": 0.40,
+        "roughness": 0.35,
+        "ior": 3.374,
+        "visual_ior": 1.80,
+        "transmission_weight": 0.0,
+        "alpha": 1.0,
+        "coat_weight": 0.15,
+        "transparent_shadow": false
+      }
+    },
+    "semiconductor_si_hr": {
+      "name_en": "High-resistivity float-zone silicon (HRFZ-Si)",
+      "name_zh": "高阻浮区硅 (HRFZ-Si)",
+      "label": "HR-Si",
+      "material_class": "semiconductor",
+      "physics": {
+        "birefringent": false,
+        "n_default": 3.418,
+        "n_by_wavelength": {
+          "1550nm": 3.477,
+          "1THz": 3.418
+        },
+        "transparent_band_um": "1.2-8.5 um & 0.1-4 THz",
+        "source": "Dai et al. (2004) / Tydex HRFZ-Si catalog"
+      },
+      "pbr": {
+        "base_color": [0.30, 0.31, 0.33],
+        "hex": "#4D4F54",
+        "metallic": 0.15,
+        "roughness": 0.12,
+        "ior": 3.418,
+        "visual_ior": 1.75,
+        "transmission_weight": 0.55,
+        "alpha": 0.90,
+        "coat_weight": 0.15,
+        "transparent_shadow": true
+      }
+    },
+    "crystal_znte": {
+      "name_en": "Zinc telluride <110> electro-optic crystal (ZnTe)",
+      "name_zh": "碲化锌电光晶体 (ZnTe)",
+      "label": "ZnTe",
+      "material_class": "crystal",
+      "physics": {
+        "birefringent": false,
+        "n_default": 2.853,
+        "n_by_wavelength": {
+          "633nm": 2.979,
+          "800nm": 2.853,
+          "1550nm": 2.735,
+          "1THz": 3.170
+        },
+        "transparent_band_um": "0.55-25 um & 0.1-4 THz",
+        "source": "Marple (1964) / Schall et al. (1999), RefractiveIndex.INFO"
+      },
+      "pbr": {
+        "base_color": [0.91, 0.76, 0.36],
+        "hex": "#E8C25C",
+        "metallic": 0.0,
+        "roughness": 0.06,
+        "ior": 2.853,
+        "visual_ior": 1.72,
+        "transmission_weight": 0.45,
+        "alpha": 0.92,
+        "coat_weight": 0.20,
+        "transparent_shadow": true
+      }
+    },
+    "polymer_tpx": {
+      "name_en": "Polymethylpentene THz polymer (TPX)",
+      "name_zh": "聚甲基戊烯太赫兹透镜材料 (TPX)",
+      "label": "TPX",
+      "material_class": "polymer",
+      "physics": {
+        "birefringent": false,
+        "n_default": 1.460,
+        "n_by_wavelength": {
+          "589nm": 1.463,
+          "1THz": 1.460
+        },
+        "transparent_band_um": "0.4-2.0 um & 0.1-10 THz",
+        "source": "Tydex / Mitsui Chemicals TPX optical datasheet"
+      },
+      "pbr": {
+        "base_color": [0.93, 0.93, 0.90],
+        "hex": "#EDEDE6",
+        "metallic": 0.0,
+        "roughness": 0.18,
+        "ior": 1.460,
+        "visual_ior": 1.460,
+        "transmission_weight": 0.55,
+        "alpha": 0.88,
+        "coat_weight": 0.10,
+        "transparent_shadow": true
+      }
+    },
+    "film_poly_linbo3": {
+      "name_en": "Polycrystalline lithium niobate thin film (poly-LiNbO3)",
+      "name_zh": "多晶铌酸锂薄膜",
+      "label": "LiNbO3",
+      "material_class": "dielectric",
+      "physics": {
+        "birefringent": false,
+        "n_default": 2.200,
+        "n_by_wavelength": {
+          "800nm": 2.215,
+          "1550nm": 2.180
+        },
+        "transparent_band_um": "0.40-4.5 um",
+        "source": "Zelmon et al. (1997) isotropic effective index average"
+      },
+      "pbr": {
+        "base_color": [0.22, 0.67, 0.61],
+        "hex": "#38AC9B",
+        "metallic": 0.0,
+        "roughness": 0.20,
+        "ior": 2.200,
+        "visual_ior": 1.68,
+        "transmission_weight": 0.45,
+        "alpha": 0.84,
+        "coat_weight": 0.15,
+        "transparent_shadow": true
+      }
+    },
+    "sample_material": {
+      "name_en": "Generic dielectric optical sample wafer",
+      "name_zh": "通用样品基片材料",
+      "label": "Sample",
+      "material_class": "generic",
+      "physics": {
+        "birefringent": false,
+        "n_default": 1.520,
+        "n_by_wavelength": {
+          "589nm": 1.520
+        },
+        "transparent_band_um": "0.40-2.5 um (schematic substrate)",
+        "source": "Standard borosilicate/ceramic reference substrate (promoted from builders fallback)"
+      },
+      "pbr": {
+        "base_color": [0.86, 0.86, 0.84],
+        "hex": "#DBDBD6",
+        "metallic": 0.0,
+        "roughness": 0.45,
+        "ior": 1.520,
+        "visual_ior": 1.520,
+        "transmission_weight": 0.0,
+        "alpha": 1.0,
+        "coat_weight": 0.05,
+        "transparent_shadow": false
+      }
+    },
+    "window_red": {
+      "name_en": "Photodiode active sensor AR-coated glass window",
+      "name_zh": "光电探测器光敏窗",
+      "label": "Sensor Window",
+      "material_class": "generic",
+      "physics": {
+        "birefringent": false,
+        "n_default": 1.520,
+        "n_by_wavelength": {
+          "633nm": 1.520
+        },
+        "transparent_band_um": "0.35-1.1 um (Si photodiode window)",
+        "source": "Thorlabs DET-series borosilicate window specification (promoted from builders fallback)"
+      },
+      "pbr": {
+        "base_color": [0.55, 0.06, 0.06],
+        "hex": "#8C0F0F",
+        "metallic": 0.15,
+        "roughness": 0.22,
+        "ior": 1.520,
+        "visual_ior": 1.520,
+        "transmission_weight": 0.20,
+        "alpha": 1.0,
+        "coat_weight": 0.25,
+        "transparent_shadow": false
+      }
+    },
+    "coating_ito_dichroic": {
+      "name_en": "ITO & multilayer dichroic interference coating",
+      "name_zh": "二向色 / ITO 干涉镀膜",
+      "label": "Dichroic/ITO",
+      "material_class": "coating",
+      "physics": {
+        "birefringent": false,
+        "n_default": 1.880,
+        "n_by_wavelength": {
+          "550nm": 1.880,
+          "800nm": 1.720,
+          "1550nm": 1.350
+        },
+        "transparent_band_um": "0.40-1.4 um (ITO transmits VIS/NIR, reflects THz; dichroic selective)",
+        "source": "Konig et al. (2014), RefractiveIndex.INFO / Thorlabs DMLP dichroic catalog"
+      },
+      "pbr": {
+        "base_color": [0.30, 0.56, 0.92],
+        "hex": "#4D8FEB",
+        "metallic": 0.55,
+        "roughness": 0.14,
+        "ior": 1.880,
+        "visual_ior": 1.65,
+        "transmission_weight": 0.38,
+        "alpha": 0.88,
+        "coat_weight": 0.35,
+        "transparent_shadow": true
+      }
+    },
+    "crystal_tgg_yig": {
+      "name_en": "TGG / YIG magneto-optic Faraday crystal",
+      "name_zh": "TGG / YIG 法拉第磁光晶体",
+      "label": "TGG/YIG",
+      "material_class": "crystal",
+      "physics": {
+        "birefringent": false,
+        "n_default": 1.954,
+        "n_by_wavelength": {
+          "532nm": 1.988,
+          "800nm": 1.954,
+          "1064nm": 1.943,
+          "1550nm": 2.190
+        },
+        "transparent_band_um": "0.40-1.5 um (TGG); 1.2-5.0 um (YIG)",
+        "source": "RefractiveIndex.INFO / Thorlabs Faraday isolator TGG & YIG datasheets"
+      },
+      "pbr": {
+        "base_color": [0.76, 0.90, 0.92],
+        "hex": "#C2E6EB",
+        "metallic": 0.0,
+        "roughness": 0.04,
+        "ior": 1.954,
+        "visual_ior": 1.68,
+        "transmission_weight": 0.88,
+        "alpha": 0.95,
+        "coat_weight": 0.25,
+        "transparent_shadow": true
+      }
+    },
+    "semiconductor_ingaas_mct": {
+      "name_en": "InGaAs / HgCdTe (MCT) infrared detector semiconductor",
+      "name_zh": "InGaAs / MCT 红外光敏半导体",
+      "label": "InGaAs/MCT",
+      "material_class": "semiconductor",
+      "physics": {
+        "birefringent": false,
+        "n_default": 3.550,
+        "n_by_wavelength": {
+          "1310nm": 3.600,
+          "1550nm": 3.550,
+          "5000nm": 3.450
+        },
+        "transparent_band_um": "0.9-1.7 um (InGaAs response); 2.0-12.0 um (MCT response)",
+        "source": "Adachi (1989), RefractiveIndex.INFO / Hamamatsu InGaAs & MCT catalog"
+      },
+      "pbr": {
+        "base_color": [0.14, 0.18, 0.28],
+        "hex": "#242E47",
+        "metallic": 0.65,
+        "roughness": 0.16,
+        "ior": 3.550,
+        "visual_ior": 1.80,
+        "transmission_weight": 0.0,
+        "alpha": 1.0,
+        "coat_weight": 0.30,
+        "transparent_shadow": false
+      }
+    },
+    "dielectric_ta2o5": {
+      "name_en": "Tantalum pentoxide (Ta2O5) high-index DBR/filter dielectric",
+      "name_zh": "五氧化二钽 (Ta2O5) 高折射率介质膜",
+      "label": "Ta2O5",
+      "material_class": "dielectric",
+      "physics": {
+        "birefringent": false,
+        "n_default": 2.104,
+        "n_by_wavelength": {
+          "532nm": 2.150,
+          "800nm": 2.104,
+          "1550nm": 2.057
+        },
+        "transparent_band_um": "0.32-8.0 um",
+        "source": "Bright et al. (2013) / Gao et al. (2012), RefractiveIndex.INFO"
+      },
+      "pbr": {
+        "base_color": [0.43, 0.61, 0.77],
+        "hex": "#6E9BC5",
+        "metallic": 0.0,
+        "roughness": 0.16,
+        "ior": 2.104,
+        "visual_ior": 1.72,
+        "transmission_weight": 0.50,
+        "alpha": 0.84,
+        "coat_weight": 0.20,
+        "transparent_shadow": true
+      }
+    },
+    "crystal_linbo3_single": {
+      "name_en": "Single-crystal X/Z-cut lithium niobate (TFLN / PPLN)",
+      "name_zh": "单晶铌酸锂 (TFLN / PPLN)",
+      "label": "c-LiNbO3",
+      "material_class": "crystal",
+      "physics": {
+        "birefringent": true,
+        "n_default": 2.211,
+        "n_by_wavelength": {
+          "532nm": { "n_o": 2.323, "n_e": 2.234 },
+          "800nm": { "n_o": 2.255, "n_e": 2.176 },
+          "1550nm": { "n_o": 2.211, "n_e": 2.138 }
+        },
+        "transparent_band_um": "0.35-5.0 um",
+        "source": "Zelmon et al. (1997), RefractiveIndex.INFO / NanoLN LNOI datasheet"
+      },
+      "pbr": {
+        "base_color": [0.56, 0.88, 0.82],
+        "hex": "#8FE0D1",
+        "metallic": 0.0,
+        "roughness": 0.04,
+        "ior": 2.211,
+        "visual_ior": 1.70,
+        "transmission_weight": 0.85,
+        "alpha": 0.92,
+        "coat_weight": 0.28,
+        "transparent_shadow": true
+      }
+    },
+    "dielectric_tio2": {
+      "name_en": "Titanium dioxide (TiO2) high-index visible dielectric",
+      "name_zh": "二氧化钛 (TiO2) 高折射率透明介质",
+      "label": "TiO2",
+      "material_class": "dielectric",
+      "physics": {
+        "birefringent": false,
+        "n_default": 2.420,
+        "n_by_wavelength": {
+          "473nm": 2.480,
+          "532nm": 2.420,
+          "633nm": 2.380,
+          "1550nm": 2.280
+        },
+        "transparent_band_um": "0.40-5.0 um",
+        "source": "Siefke et al. (2016) / Sarkar et al. (2019) ALD TiO2, RefractiveIndex.INFO"
+      },
+      "pbr": {
+        "base_color": [0.85, 0.89, 0.94],
+        "hex": "#D9E3F0",
+        "metallic": 0.05,
+        "roughness": 0.08,
+        "ior": 2.420,
+        "visual_ior": 1.75,
+        "transmission_weight": 0.72,
+        "alpha": 0.94,
+        "coat_weight": 0.35,
+        "transparent_shadow": true
+      }
+    },
+    "crystal_bbo_lbo": {
+      "name_en": "Borate nonlinear optical crystal (beta-BBO / LBO / YCOB)",
+      "name_zh": "硼酸盐非线性晶体 (BBO / LBO / YCOB)",
+      "label": "BBO/LBO",
+      "material_class": "crystal",
+      "physics": {
+        "birefringent": true,
+        "n_default": 1.660,
+        "n_by_wavelength": {
+          "532nm": { "n_o": 1.674, "n_e": 1.555 },
+          "800nm": { "n_o": 1.660, "n_e": 1.544 },
+          "1064nm": { "n_o": 1.655, "n_e": 1.542 }
+        },
+        "transparent_band_um": "0.19-3.5 um (BBO); 0.16-2.6 um (LBO)",
+        "source": "Eimerl et al. (1987), RefractiveIndex.INFO / Castech BBO & LBO catalog"
+      },
+      "pbr": {
+        "base_color": [0.82, 0.95, 0.97],
+        "hex": "#D1F2F7",
+        "metallic": 0.0,
+        "roughness": 0.02,
+        "ior": 1.660,
+        "visual_ior": 1.60,
+        "transmission_weight": 0.94,
+        "alpha": 0.95,
+        "coat_weight": 0.25,
+        "transparent_shadow": true
+      }
+    },
+    "crystal_calcite_yvo4": {
+      "name_en": "Calcite (CaCO3) / YVO4 birefringent polarizer crystal",
+      "name_zh": "方解石 / 钒酸钇双折射晶体",
+      "label": "Calcite/YVO4",
+      "material_class": "crystal",
+      "physics": {
+        "birefringent": true,
+        "n_default": 1.656,
+        "n_by_wavelength": {
+          "532nm": { "n_o": 1.663, "n_e": 1.488 },
+          "633nm": { "n_o": 1.656, "n_e": 1.485 },
+          "800nm": { "n_o": 1.649, "n_e": 1.482 }
+        },
+        "transparent_band_um": "0.24-2.3 um (Calcite); 0.40-5.0 um (YVO4)",
+        "source": "Ghosh (1999), RefractiveIndex.INFO / Thorlabs Wollaston & Glan-Taylor catalog"
+      },
+      "pbr": {
+        "base_color": [0.91, 0.95, 0.96],
+        "hex": "#E8F2F5",
+        "metallic": 0.0,
+        "roughness": 0.02,
+        "ior": 1.656,
+        "visual_ior": 1.58,
+        "transmission_weight": 0.94,
+        "alpha": 0.96,
+        "coat_weight": 0.22,
+        "transparent_shadow": true
+      }
+    },
+    "crystal_ktp_ppktp": {
+      "name_en": "Potassium titanyl phosphate crystal (KTP / PPKTP)",
+      "name_zh": "磷酸钛氧钾晶体 (KTP / PPKTP)",
+      "label": "KTP/PPKTP",
+      "material_class": "crystal",
+      "physics": {
+        "birefringent": true,
+        "n_default": 1.745,
+        "n_by_wavelength": {
+          "532nm": { "n_x": 1.778, "n_y": 1.789, "n_z": 1.889 },
+          "1064nm": { "n_x": 1.738, "n_y": 1.745, "n_z": 1.830 },
+          "1550nm": { "n_x": 1.729, "n_y": 1.736, "n_z": 1.816 }
+        },
+        "transparent_band_um": "0.35-4.5 um",
+        "source": "Kato & Takaoka (2002), RefractiveIndex.INFO / Raicol PPKTP datasheet"
+      },
+      "pbr": {
+        "base_color": [0.78, 0.86, 0.98],
+        "hex": "#C7DBFA",
+        "metallic": 0.0,
+        "roughness": 0.03,
+        "ior": 1.745,
+        "visual_ior": 1.64,
+        "transmission_weight": 0.90,
+        "alpha": 0.94,
+        "coat_weight": 0.25,
+        "transparent_shadow": true
+      }
+    },
+    "dielectric_si3n4": {
+      "name_en": "Stoichiometric silicon nitride (Si3N4) integrated waveguide",
+      "name_zh": "氮化硅 (Si3N4) 集成波导芯层",
+      "label": "Si3N4",
+      "material_class": "dielectric",
+      "physics": {
+        "birefringent": false,
+        "n_default": 1.996,
+        "n_by_wavelength": {
+          "445nm": 2.055,
+          "532nm": 2.032,
+          "800nm": 2.005,
+          "1550nm": 1.996
+        },
+        "transparent_band_um": "0.40-4.5 um",
+        "source": "Luke et al. (2015), RefractiveIndex.INFO"
+      },
+      "pbr": {
+        "base_color": [0.46, 0.56, 0.72],
+        "hex": "#758FB8",
+        "metallic": 0.05,
+        "roughness": 0.12,
+        "ior": 1.996,
+        "visual_ior": 1.70,
+        "transmission_weight": 0.55,
+        "alpha": 0.90,
+        "coat_weight": 0.22,
+        "transparent_shadow": true
+      }
+    },
+    "glass_ule_zerodur": {
+      "name_en": "Corning ULE / Schott Zerodur ultra-low-expansion glass",
+      "name_zh": "ULE / Zerodur 超低膨胀微晶玻璃",
+      "label": "ULE/Zerodur",
+      "material_class": "glass",
+      "physics": {
+        "birefringent": false,
+        "n_default": 1.4828,
+        "n_by_wavelength": {
+          "588nm": 1.4828,
+          "1064nm": 1.4730,
+          "1550nm": 1.4680
+        },
+        "transparent_band_um": "0.35-2.2 um",
+        "source": "Corning ULE 7972 & Schott Zerodur official datasheets"
+      },
+      "pbr": {
+        "base_color": [0.89, 0.87, 0.82],
+        "hex": "#E3DED1",
+        "metallic": 0.0,
+        "roughness": 0.24,
+        "ior": 1.4828,
+        "visual_ior": 1.4828,
+        "transmission_weight": 0.62,
+        "alpha": 0.86,
+        "coat_weight": 0.12,
+        "transparent_shadow": true
+      }
+    },
+    "oil_immersion_index": {
+      "name_en": "Microscope immersion oil (n_e = 1.518)",
+      "name_zh": "高数值孔径显微浸润油",
+      "label": "Immersion Oil",
+      "material_class": "liquid",
+      "physics": {
+        "birefringent": false,
+        "n_default": 1.5180,
+        "n_by_wavelength": {
+          "488nm": 1.5240,
+          "546nm": 1.5180,
+          "589nm": 1.5150
+        },
+        "transparent_band_um": "0.36-1.6 um",
+        "source": "Zeiss Immersol 518 F / Olympus Type F datasheet"
+      },
+      "pbr": {
+        "base_color": [0.96, 0.95, 0.86],
+        "hex": "#F5F2DB",
+        "metallic": 0.0,
+        "roughness": 0.01,
+        "ior": 1.5180,
+        "visual_ior": 1.5180,
+        "transmission_weight": 0.97,
+        "alpha": 0.92,
+        "coat_weight": 0.15,
+        "transparent_shadow": true
+      }
+    },
+    "crystal_gap_gaas_eo": {
+      "name_en": "Gallium phosphide (GaP) / GaSe broadband THz EO crystal",
+      "name_zh": "GaP / GaSe 宽带太赫兹电光晶体",
+      "label": "GaP/GaSe",
+      "material_class": "crystal",
+      "physics": {
+        "birefringent": false,
+        "n_default": 3.192,
+        "n_by_wavelength": {
+          "800nm": 3.192,
+          "1064nm": 3.106,
+          "1THz": 3.340
+        },
+        "transparent_band_um": "0.55-11 um & 0.1-7 THz (GaP)",
+        "source": "Parsons & Coleman (1971) / Wei et al., RefractiveIndex.INFO"
+      },
+      "pbr": {
+        "base_color": [0.92, 0.56, 0.22],
+        "hex": "#EB8F38",
+        "metallic": 0.0,
+        "roughness": 0.06,
+        "ior": 3.192,
+        "visual_ior": 1.78,
+        "transmission_weight": 0.58,
+        "alpha": 0.92,
+        "coat_weight": 0.28,
+        "transparent_shadow": true
+      }
+    },
+    "crystal_teo2_ao": {
+      "name_en": "Tellurium dioxide (TeO2) acousto-optic crystal",
+      "name_zh": "二氧化碲 (TeO2) 声光晶体",
+      "label": "TeO2",
+      "material_class": "crystal",
+      "physics": {
+        "birefringent": true,
+        "n_default": 2.260,
+        "n_by_wavelength": {
+          "532nm": { "n_o": 2.300, "n_e": 2.459 },
+          "633nm": { "n_o": 2.260, "n_e": 2.412 },
+          "1064nm": { "n_o": 2.201, "n_e": 2.343 },
+          "1550nm": { "n_o": 2.185, "n_e": 2.324 }
+        },
+        "transparent_band_um": "0.35-5.0 um",
+        "source": "Uchida (1971), RefractiveIndex.INFO / Gooch & Housego AOM catalog"
+      },
+      "pbr": {
+        "base_color": [0.89, 0.92, 0.96],
+        "hex": "#E3EBF5",
+        "metallic": 0.0,
+        "roughness": 0.03,
+        "ior": 2.260,
+        "visual_ior": 1.72,
+        "transmission_weight": 0.88,
+        "alpha": 0.95,
+        "coat_weight": 0.28,
+        "transparent_shadow": true
+      }
+    },
+    "glass_caf2_znse_kbr": {
+      "name_en": "Mid-IR optical substrate (CaF2 / ZnSe / KBr)",
+      "name_zh": "中红外光学基底 (CaF2 / ZnSe / KBr)",
+      "label": "CaF2/ZnSe",
+      "material_class": "glass",
+      "physics": {
+        "birefringent": false,
+        "n_default": 2.436,
+        "n_by_wavelength": {
+          "589nm": 1.4338,
+          "3300nm": 2.4360,
+          "10600nm": 2.4030
+        },
+        "transparent_band_um": "0.15-9.0 um (CaF2); 0.6-20 um (ZnSe); 0.25-25 um (KBr)",
+        "source": "Malitson (1963) CaF2 / Connolly et al. (1979) ZnSe, RefractiveIndex.INFO / Thorlabs IR catalog",
+        "note": "589nm 对应 CaF2 参考折射率 1.4338，3.3–10.6 um 对应 ZnSe 典型中红外分束片折射率 2.436/2.403"
+      },
+      "pbr": {
+        "base_color": [0.95, 0.78, 0.36],
+        "hex": "#F2C75C",
+        "metallic": 0.0,
+        "roughness": 0.03,
+        "ior": 2.436,
+        "visual_ior": 1.65,
+        "transmission_weight": 0.82,
+        "alpha": 0.94,
+        "coat_weight": 0.25,
+        "transparent_shadow": true
+      }
+    }
+  }
+}

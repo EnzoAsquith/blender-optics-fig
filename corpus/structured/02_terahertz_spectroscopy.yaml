@@ -1,0 +1,594 @@
+schema_version: "1.0.0"
+category: "terahertz_spectroscopy"
+category_zh: "太赫兹与光谱测量"
+
+entries:
+  - source_id: "thz_01_eos_tds_optica"
+    title: "Electro-optic sampling of classical and quantum light"
+    title_zh: "自由空间太赫兹时域光谱与电光采样 (THz-TDS / EOS)"
+    category: "terahertz_spectroscopy"
+    subcategory: "thz_tds_eos"
+    source_mode: "topology"
+    provenance:
+      source_type: "oa_journal"
+      doi: "10.1364/OPTICA.544333"
+      arxiv_id: null
+      pmcid: null
+      url: "https://doi.org/10.1364/OPTICA.544333"
+      journal_or_vendor: "Optica"
+      year: 2025
+      authors: "Ileana-Cristina Benea-Chelmus, Jérôme Faist, Alfred Leitenstorfer et al."
+      figure_ref: "Canonical EOS / THz-TDS schematic (Optica 12(4):546, 2025)"
+      license: "Optica Open Access Publishing Agreement v2 (VOR-OA)"
+      attribution_note: "Structured topology abstraction from OA Optica review of EOS setups (already cited in docs/references.md); no original figure image copied."
+    beams:
+      - id: "b_nir_gate"
+        label: "800 nm fs Pump / Gate Pulse"
+        band: "NIR"
+        wavelength_nm: 800
+        color_hex: "#D81E0E"
+        false_color: true
+        profile: "collimated"
+        style_note: "NIR false-color deep red (or blue in Optica convention; keep consistent with style_guide.md §4 and declare in caption)."
+      - id: "b_thz_pulse"
+        label: "0.3–5 THz Broadband Field"
+        band: "THZ"
+        wavelength_nm: null
+        color_hex: "#F08C00"
+        false_color: true
+        profile: "focused_cone"
+        style_note: "Wide-waist THz false-color orange envelope between 4 OAP mirrors; declare false-color in caption."
+    topology:
+      summary: "An 800 nm femtosecond laser splits at a beamsplitter into a chopped pump arm driving a THz emitter (PCA or optical rectification crystal) and a delayed gate/probe arm. Four 90° off-axis parabolic mirrors (OAP1–OAP4) collimate the THz pulse, focus it onto the sample, re-collimate, and focus it through an ITO-coated dichroic combiner into a <110> ZnTe/GaP electro-optic crystal collinearly with the NIR gate pulse. Field-induced birefringence is analyzed by a quarter-wave plate, Wollaston polarizing prism, and balanced photodetector."
+      nodes:
+        - id: "FS_LASER"
+          component: "laser_source"
+          in_library: true
+          fallback_component: null
+          role: "800 nm Ti:sapphire fs laser"
+        - id: "BS_MAIN"
+          component: "bs_plate"
+          in_library: true
+          fallback_component: null
+          role: "90:10 pump / gate splitter"
+        - id: "CHOP_THZ"
+          component: "optical_chopper"
+          in_library: false
+          fallback_component: "pinhole"
+          role: "Mechanical chopper for lock-in detection"
+        - id: "EMITTER"
+          component: "thz_emitter_pca"
+          in_library: true
+          fallback_component: null
+          role: "THz emitter (PCA / ZnTe)"
+        - id: "SI_FILT"
+          component: "thz_filter"
+          in_library: true
+          fallback_component: null
+          role: "High-resistivity Si filter blocking residual 800 nm"
+        - id: "OAP1"
+          component: "oap_mirror"
+          in_library: true
+          fallback_component: null
+          role: "OAP1 THz collimation"
+        - id: "WGP"
+          component: "wire_grid_polarizer"
+          in_library: true
+          fallback_component: null
+          role: "THz polarization purification"
+        - id: "OAP2"
+          component: "oap_mirror"
+          in_library: true
+          fallback_component: null
+          role: "OAP2 focus onto sample"
+        - id: "SAMPLE"
+          component: "multilayer_sample"
+          in_library: true
+          fallback_component: null
+          role: "Sample at intermediate THz focus"
+        - id: "OAP3"
+          component: "oap_mirror"
+          in_library: true
+          fallback_component: null
+          role: "OAP3 collect transmitted THz"
+        - id: "OAP4"
+          component: "oap_mirror"
+          in_library: true
+          fallback_component: null
+          role: "OAP4 focus THz into EO crystal"
+        - id: "DL_GATE"
+          component: "delay_line"
+          in_library: true
+          fallback_component: null
+          role: "Sub-fs precision optical delay stage"
+        - id: "ITO_COMB"
+          component: "dichroic_mirror"
+          in_library: true
+          fallback_component: null
+          role: "ITO glass combiner (reflects THz, transmits 800 nm)"
+        - id: "EO_XTAL"
+          component: "znte_crystal"
+          in_library: true
+          fallback_component: null
+          role: "<110> ZnTe / GaP electro-optic sampling crystal"
+        - id: "QWP"
+          component: "waveplate_quarter"
+          in_library: true
+          fallback_component: null
+          role: "λ/4 waveplate balancing circular polarization"
+        - id: "WOLLASTON"
+          component: "wollaston_prism"
+          in_library: false
+          fallback_component: "bs_cube"
+          role: "Wollaston prism separating s/p polarization beams"
+        - id: "BPD_EOS"
+          component: "balanced_photodetector"
+          in_library: false
+          fallback_component: "detector_photodiode"
+          role: "Balanced photodiode differential readout"
+      branches:
+        - branch_id: "thz_8f_arm"
+          beam_id: "b_thz_pulse"
+          path: ["EMITTER", "SI_FILT", "OAP1", "WGP", "OAP2", "SAMPLE", "OAP3", "OAP4", "ITO_COMB", "EO_XTAL"]
+          relation: "8f 4-OAP THz-TDS imaging path culminating on EO crystal."
+        - branch_id: "pump_excitation"
+          beam_id: "b_nir_gate"
+          path: ["FS_LASER", "BS_MAIN", "CHOP_THZ", "EMITTER"]
+          relation: "Chopped NIR pump drives THz emission."
+        - branch_id: "gate_eos_arm"
+          beam_id: "b_nir_gate"
+          path: ["BS_MAIN", "DL_GATE", "ITO_COMB", "EO_XTAL", "QWP", "WOLLASTON", "BPD_EOS"]
+          relation: "Delayed NIR gate pulse co-propagates through EO crystal and splits in Wollaston prism into BPD."
+    camera_composition:
+      preset: "B"
+      projection: "ORTHO"
+      azimuth_deg: -34.0
+      elevation_deg: 26.0
+      style_tier: "S2"
+      target_width_mm: 174
+      label_mode: "callout"
+      not_to_scale: false
+      notes: "Highlight the contrast between wide orange THz beam cones and thin crimson NIR gate beam; angle camera so Wollaston's symmetric V-split into the BPD is clearly visible."
+    components:
+      covered:
+        - "laser_source"
+        - "bs_plate"
+        - "thz_emitter_pca"
+        - "thz_filter"
+        - "oap_mirror"
+        - "wire_grid_polarizer"
+        - "multilayer_sample"
+        - "delay_line"
+        - "dichroic_mirror"
+        - "znte_crystal"
+        - "waveplate_quarter"
+      gaps:
+        - id: "optical_chopper"
+          name_en: "Optical chopper wheel"
+          name_zh: "光学斩波器"
+          category: "modulator"
+          closest_fallback: "pinhole"
+          reason: "Standard lock-in modulation element in THz-TDS."
+        - id: "wollaston_prism"
+          name_en: "Wollaston polarizing prism"
+          name_zh: "沃拉斯顿偏振棱镜"
+          category: "passive_polarization"
+          closest_fallback: "bs_cube"
+          reason: "Symmetric diverging dual-output (±10°–20°) polarization prism; bs_cube's 90° port geometry is physically wrong for EOS."
+        - id: "balanced_photodetector"
+          name_en: "Balanced photodetector (BPD)"
+          name_zh: "平衡光电探测器 (BPD)"
+          category: "detector"
+          closest_fallback: "detector_photodiode"
+          reason: "Dual-input differential detection required for Pockels ellipsometry readout."
+    materials:
+      covered:
+        - "glass_fused_silica"
+        - "metal_gold"
+        - "metal_protected_silver"
+        - "semiconductor_gaas"
+        - "semiconductor_si_hr"
+        - "crystal_znte"
+      gaps:
+        - id: "coating_ito_dichroic"
+          name_en: "ITO transparent conductive coating"
+          name_zh: "ITO 透明导电膜（THz 反射/NIR 透射）"
+          optical_class: "thin_film_coating"
+          ior_or_note: "Reflects THz while transmitting 800 nm NIR gate pulse"
+        - id: "crystal_calcite_yvo4"
+          name_en: "Birefringent calcite / YVO4 crystal"
+          name_zh: "方解石 / 钒酸钇双折射晶体"
+          optical_class: "birefringent_crystal"
+          ior_or_note: "n_o ≈ 1.66, n_e ≈ 1.49 (calcite), standard Wollaston prism medium"
+        - id: "crystal_gap_gaas_eo"
+          name_en: "GaP / GaSe broadband EO crystal"
+          name_zh: "GaP / GaSe 宽带太赫兹电光晶体"
+          optical_class: "electro_optic_crystal"
+          ior_or_note: "n ≈ 3.19 @ 800 nm (GaP), extends EOS bandwidth beyond ZnTe phonon band (>5 THz)"
+
+  - source_id: "thz_02_ftir_upconversion"
+    title: "Upconversion time-stretch infrared spectroscopy (and FTIR Michelson benchmark)"
+    title_zh: "中红外傅里叶变换光谱 (FTIR) 与上转换时域拉伸光谱光路"
+    category: "terahertz_spectroscopy"
+    subcategory: "ftir_and_mir_spectroscopy"
+    source_mode: "topology"
+    provenance:
+      source_type: "oa_journal"
+      doi: "10.1038/s41377-023-01096-4"
+      arxiv_id: null
+      pmcid: "PMC9984475"
+      url: "https://doi.org/10.1038/s41377-023-01096-4"
+      journal_or_vendor: "Light: Science & Applications"
+      year: 2023
+      authors: "Kazuki Hashimoto, Takuma Nakamura, Takahiro Kageyama et al."
+      figure_ref: "Fig. 1a (FTIR) & Fig. 2 (UC-TSIR)"
+      license: "CC-BY-4.0"
+      attribution_note: "Structured topology abstraction from OA Fig. 1a and Fig. 2 captions (PMC9984475); no original figure image copied."
+    beams:
+      - id: "b_mir_src"
+        label: "3.3 µm Broadband MIR Probe (CH4 absorption band)"
+        band: "MIR"
+        wavelength_nm: 3300
+        color_hex: "#CC3300"
+        false_color: true
+        profile: "collimated"
+        style_note: "Mid-infrared false-color rust-red."
+      - id: "b_nir_pump"
+        label: "1064 / 1550 nm NIR Upconversion Pump"
+        band: "NIR"
+        wavelength_nm: 1550
+        color_hex: "#E6001A"
+        false_color: true
+        profile: "collimated"
+        style_note: "NIR pump combined with MIR in PPLN crystal."
+      - id: "b_sfg_upconv"
+        label: "Upconverted NIR Signal (~1050 nm in DCF)"
+        band: "NIR"
+        wavelength_nm: 1050
+        color_hex: "#B5174F"
+        false_color: true
+        profile: "fiber_guided"
+        style_note: "Dispersively time-stretched in 10–60 km DCF fiber."
+    topology:
+      summary: "Side-by-side / dual-branch MIR spectroscopy architecture from Fig. 1a and Fig. 2: (A) Classic FTIR Michelson arm where a broadband MIR beam passes through a CaF2/KBr beamsplitter to a fixed mirror and a scanning piezo/linear mirror, traverses a CH4 gas absorption cell, and is focused by an OAP onto a cooled MCT detector; (B) Upconversion TSIR arm where the MIR pulse from a MIR-OPO traverses the gas cell, combines via a dichroic mirror with a NIR pump in a PPLN crystal for sum-frequency upconversion, and couples into a long dispersion-compensating single-mode fiber (DCF) to a high-speed InGaAs photodiode."
+      nodes:
+        - id: "MIR_OPO"
+          component: "laser_source"
+          in_library: true
+          fallback_component: null
+          role: "Broadband MIR-OPO / Globar infrared source"
+        - id: "BS_FTIR"
+          component: "bs_plate"
+          in_library: true
+          fallback_component: null
+          role: "CaF2 / KBr MIR interferometer beamsplitter"
+        - id: "M_FIX"
+          component: "mirror_flat_45"
+          in_library: true
+          fallback_component: null
+          role: "FTIR fixed gold end mirror"
+        - id: "M_SCAN"
+          component: "piezo_mirror_stage"
+          in_library: false
+          fallback_component: "mirror_flat_45"
+          role: "FTIR scanning moving mirror (optical path delay)"
+        - id: "GAS_CELL"
+          component: "gas_cell_cuvette"
+          in_library: false
+          fallback_component: "sample_stage"
+          role: "Gas-phase CH4 absorption cell with CaF2 windows"
+        - id: "OAP_MCT"
+          component: "oap_mirror"
+          in_library: true
+          fallback_component: null
+          role: "Gold OAP focusing MIR onto MCT detector"
+        - id: "PD_MCT"
+          component: "detector_photodiode"
+          in_library: true
+          fallback_component: null
+          role: "Mid-IR MCT photodetector (FTIR arm)"
+        - id: "DM_UPCONV"
+          component: "dichroic_mirror"
+          in_library: true
+          fallback_component: null
+          role: "MIR + NIR dichroic beam combiner"
+        - id: "PPLN_SFG"
+          component: "nonlinear_crystal"
+          in_library: false
+          fallback_component: "znte_crystal"
+          role: "PPLN crystal for MIR-to-NIR upconversion"
+        - id: "SPF_UP"
+          component: "optical_filter_bandpass_notch"
+          in_library: false
+          fallback_component: "thz_filter"
+          role: "Short-pass / bandpass filter isolating upconverted NIR"
+        - id: "FC_DCF"
+          component: "fiber_collimator"
+          in_library: false
+          fallback_component: "lens_plano_convex"
+          role: "Fiber coupler launching into DCF"
+        - id: "DCF_FIBER"
+          component: "single_mode_fiber_patch"
+          in_library: false
+          fallback_component: null
+          role: "10–60 km dispersion-compensating fiber spool (DFT)"
+        - id: "PD_FAST"
+          component: "detector_photodiode"
+          in_library: true
+          fallback_component: null
+          role: "High-speed InGaAs photodiode (UC-TSIR readout)"
+      branches:
+        - branch_id: "ftir_fixed_arm"
+          beam_id: "b_mir_src"
+          path: ["MIR_OPO", "BS_FTIR", "M_FIX", "BS_FTIR", "GAS_CELL", "OAP_MCT", "PD_MCT"]
+          relation: "Michelson fixed arm returning through beamsplitter to gas cell and MCT."
+        - branch_id: "ftir_scan_arm"
+          beam_id: "b_mir_src"
+          path: ["BS_FTIR", "M_SCAN", "BS_FTIR"]
+          relation: "Scanning mirror arm creating optical path difference for interferogram."
+        - branch_id: "tsir_upconversion"
+          beam_id: "b_sfg_upconv"
+          path: ["GAS_CELL", "DM_UPCONV", "PPLN_SFG", "SPF_UP", "FC_DCF", "DCF_FIBER", "PD_FAST"]
+          relation: "Upconverted MIR spectrum stretched in time via DCF spool onto fast NIR PD."
+    camera_composition:
+      preset: "B"
+      projection: "ORTHO"
+      azimuth_deg: 28.0
+      elevation_deg: 22.0
+      style_tier: "S1"
+      target_width_mm: 174
+      label_mode: "callout"
+      not_to_scale: true
+      notes: "Show FTIR Michelson (left) and PPLN + coiled DCF time-stretch (right) as cleanly separated panels; mark fiber coil length (10–60 km) as schematic / not to scale."
+    components:
+      covered:
+        - "laser_source"
+        - "bs_plate"
+        - "mirror_flat_45"
+        - "oap_mirror"
+        - "detector_photodiode"
+        - "dichroic_mirror"
+      gaps:
+        - id: "piezo_mirror_stage"
+          name_en: "Scanning linear / piezo mirror stage"
+          name_zh: "扫描平移/压电反射镜台"
+          category: "actuator"
+          closest_fallback: "mirror_flat_45"
+          reason: "FTIR moving mirror needs an axial scanning actuator cue."
+        - id: "gas_cell_cuvette"
+          name_en: "Gas absorption cell / optical cuvette"
+          name_zh: "气体吸收池 / 液体比色皿"
+          category: "sample_cell"
+          closest_fallback: "sample_stage"
+          reason: "Cylindrical gas cell with wedged CaF2 windows is iconic in FTIR/MIR spectroscopy."
+        - id: "nonlinear_crystal"
+          name_en: "Periodically poled nonlinear crystal (PPLN)"
+          name_zh: "周期极化非线性晶体 (PPLN)"
+          category: "crystal"
+          closest_fallback: "znte_crystal"
+          reason: "PPLN grating domain striping + oven mount for SFG upconversion."
+        - id: "optical_filter_bandpass_notch"
+          name_en: "Spectral bandpass / short-pass filter"
+          name_zh: "带通 / 短通光学滤光片"
+          category: "passive_filter"
+          closest_fallback: "thz_filter"
+          reason: "Isolates upconverted NIR signal from pump and MIR."
+        - id: "fiber_collimator"
+          name_en: "Fiber collimator / coupler"
+          name_zh: "光纤准直/耦合器"
+          category: "fiber_optics"
+          closest_fallback: "lens_plano_convex"
+          reason: "Couples free-space SFG beam into dispersive fiber."
+        - id: "single_mode_fiber_patch"
+          name_en: "Single-mode / dispersive optical fiber spool"
+          name_zh: "单模 / 色散补偿光纤（含光纤盘）"
+          category: "fiber_optics"
+          closest_fallback: null
+          reason: "Core dispersive Fourier-transform element; no fiber curve primitive exists in the 27-component spec."
+    materials:
+      covered:
+        - "metal_gold"
+        - "metal_aluminum"
+        - "metal_anodized_black"
+        - "glass_fused_silica"
+      gaps:
+        - id: "glass_caf2_znse_kbr"
+          name_en: "MIR window/beamsplitter substrate (CaF2 / ZnSe / KBr)"
+          name_zh: "中红外光学基底 (CaF2 / ZnSe / KBr)"
+          optical_class: "ir_glass_crystal"
+          ior_or_note: "n ≈ 1.41 (CaF2) or 2.43 (ZnSe, amber tint), transparent 2–15 µm"
+        - id: "crystal_linbo3_single"
+          name_en: "Single-crystal LiNbO3 / PPLN"
+          name_zh: "单晶铌酸锂 / PPLN"
+          optical_class: "nonlinear_crystal"
+          ior_or_note: "n_e ≈ 2.14, distinct from polycrystalline film_poly_linbo3"
+        - id: "semiconductor_ingaas_mct"
+          name_en: "MCT (HgCdTe) & InGaAs IR detector material"
+          name_zh: "MCT (碲镉汞) 与 InGaAs 红外探测材料"
+          optical_class: "detector_semiconductor"
+          ior_or_note: "MIR MCT and high-speed NIR InGaAs sensor faces"
+
+  - source_id: "thz_03_confocal_raman_mmf"
+    title: "Unsupervised data driven approaches to Raman imaging through a multimode optical fiber"
+    title_zh: "多模光纤波前整形共聚焦拉曼光谱成像光路"
+    category: "terahertz_spectroscopy"
+    subcategory: "raman_spectrometer_coupling"
+    source_mode: "topology"
+    provenance:
+      source_type: "oa_journal"
+      doi: "10.1364/OE.537094"
+      arxiv_id: null
+      pmcid: "PMC11595247"
+      url: "https://doi.org/10.1364/OE.537094"
+      journal_or_vendor: "Optics Express"
+      year: 2024
+      authors: "Liam Collard, Mohammadrahim Kazemzadeh, Massimo De Vittorio et al."
+      figure_ref: "Fig. 1A"
+      license: "Optica Open Access Publishing Agreement v2 (VOR-OA)"
+      attribution_note: "Structured topology abstraction directly extracted from PMC11595247 Fig. 1A caption (HWP, L, SLM, FM, BS, DC, MO, MMF, CCD, NF, spectrometer); no figure image copied."
+    beams:
+      - id: "b_raman_exc"
+        label: "785 nm CW Raman Excitation Laser"
+        band: "NIR"
+        wavelength_nm: 785
+        color_hex: "#D81E0E"
+        false_color: true
+        profile: "collimated"
+        style_note: "Narrow-linewidth NIR Raman excitation laser."
+      - id: "b_raman_stokes"
+        label: "Stokes-Shifted Raman Signal (800–980 nm)"
+        band: "NIR"
+        wavelength_nm: 860
+        color_hex: "#FF8C00"
+        false_color: true
+        profile: "collimated"
+        style_note: "Warm orange pseudo-color clearly separating weak Stokes Raman signal from 785 nm excitation."
+    topology:
+      summary: "A narrow-linewidth CW Raman excitation laser passes through a half-wave plate and relay lenses onto a reflective spatial light modulator (SLM) for wavefront shaping. The shaped beam reflects off a long-pass dichroic mirror (DC) into microscope objective MO1 and couples into a multimode optical fiber (MMF) illuminating pharmaceutical microclusters on the sample stage. Back-scattered Stokes Raman light returns through the MMF and MO1, transmits through the long-pass dichroic mirror and a high-OD Rayleigh notch filter (NF), and couples into a grating spectrometer (while a flip mirror + BS + MO2 + CCD arm calibrates the transmission matrix / brightfield)."
+      nodes:
+        - id: "CW_LASER"
+          component: "laser_source"
+          in_library: true
+          fallback_component: null
+          role: "785 nm narrow-linewidth CW Raman laser"
+        - id: "HWP_IN"
+          component: "waveplate_half"
+          in_library: true
+          fallback_component: null
+          role: "Linear polarization alignment to SLM axis"
+        - id: "L_EXP"
+          component: "lens_plano_convex"
+          in_library: true
+          fallback_component: null
+          role: "Beam expander / relay lens pair"
+        - id: "SLM"
+          component: "slm_dmd_modulator"
+          in_library: false
+          fallback_component: "mirror_flat_45"
+          role: "Liquid-crystal Spatial Light Modulator (wavefront shaping)"
+        - id: "DC_LP"
+          component: "dichroic_mirror"
+          in_library: true
+          fallback_component: null
+          role: "Long-pass dichroic mirror (reflects 785 nm, transmits Raman)"
+        - id: "MO1"
+          component: "objective_lens"
+          in_library: true
+          fallback_component: null
+          role: "Coupling microscope objective MO1"
+        - id: "MMF"
+          component: "single_mode_fiber_patch"
+          in_library: false
+          fallback_component: null
+          role: "Multimode optical fiber endoscope probe"
+        - id: "SAMPLE"
+          component: "sample_stage"
+          in_library: true
+          fallback_component: null
+          role: "Pharmaceutical microcluster sample"
+        - id: "MO2"
+          component: "objective_lens"
+          in_library: true
+          fallback_component: null
+          role: "Distal calibration / brightfield objective MO2"
+        - id: "CCD_CAL"
+          component: "camera_ccd"
+          in_library: true
+          fallback_component: null
+          role: "Calibration & brightfield CCD camera"
+        - id: "NF_RAY"
+          component: "optical_filter_bandpass_notch"
+          in_library: false
+          fallback_component: "thz_filter"
+          role: "High-OD (>6) Rayleigh rejection notch filter"
+        - id: "L_SPEC"
+          component: "aspheric_achromatic_lens"
+          in_library: false
+          fallback_component: "lens_biconvex"
+          role: "Spectrometer slit coupling lens"
+        - id: "SPEC_RAMAN"
+          component: "spectrometer"
+          in_library: true
+          fallback_component: null
+          role: "Grating Raman spectrometer (1200 l/mm + cooled CCD)"
+      branches:
+        - branch_id: "excitation_mmf"
+          beam_id: "b_raman_exc"
+          path: ["CW_LASER", "HWP_IN", "L_EXP", "SLM", "DC_LP", "MO1", "MMF", "SAMPLE"]
+          relation: "Wavefront-shaped 785 nm excitation focused via MMF onto sample."
+        - branch_id: "raman_collection"
+          beam_id: "b_raman_stokes"
+          path: ["SAMPLE", "MMF", "MO1", "DC_LP", "NF_RAY", "L_SPEC", "SPEC_RAMAN"]
+          relation: "Epi-collected Stokes Raman passes DC_LP and notch filter into spectrometer."
+        - branch_id: "distal_calibration"
+          beam_id: "b_raman_exc"
+          path: ["SAMPLE", "MO2", "CCD_CAL"]
+          relation: "Transmission calibration arm imaging MMF distal speckle pattern."
+    camera_composition:
+      preset: "B"
+      projection: "ORTHO"
+      azimuth_deg: 30.0
+      elevation_deg: 20.0
+      style_tier: "S1"
+      target_width_mm: 174
+      label_mode: "callout"
+      not_to_scale: true
+      notes: "Use gentle curved spline for MMF connecting MO1 to sample; display excitation (red) and returning Stokes Raman (orange) as slightly offset coaxial envelopes inside MO1–DC_LP."
+    components:
+      covered:
+        - "laser_source"
+        - "waveplate_half"
+        - "lens_plano_convex"
+        - "dichroic_mirror"
+        - "objective_lens"
+        - "sample_stage"
+        - "camera_ccd"
+        - "spectrometer"
+      gaps:
+        - id: "slm_dmd_modulator"
+          name_en: "Spatial light modulator (SLM / DMD)"
+          name_zh: "空间光调制器 (SLM / DMD)"
+          category: "modulator"
+          closest_fallback: "mirror_flat_45"
+          reason: "Reflective microdisplay panel with active pixel grid bezel is distinct from plain mirror."
+        - id: "single_mode_fiber_patch"
+          name_en: "Optical fiber patch / multimode fiber probe"
+          name_zh: "单模 / 多模光纤跳线与探针"
+          category: "fiber_optics"
+          closest_fallback: null
+          reason: "Flexible curved fiber tube with ferrule ends required to depict fiber-coupled spectroscopy."
+        - id: "optical_filter_bandpass_notch"
+          name_en: "Rayleigh notch / edge optical filter"
+          name_zh: "拉曼瑞利陷波 / 截止滤光片"
+          category: "passive_filter"
+          closest_fallback: "thz_filter"
+          reason: "Essential in every Raman & fluorescence detection arm."
+        - id: "aspheric_achromatic_lens"
+          name_en: "Achromatic doublet / molded aspheric lens"
+          name_zh: "消色差双胶合 / 非球面透镜"
+          category: "passive_refractive"
+          closest_fallback: "lens_biconvex"
+          reason: "Broadband Raman Stokes collection requires achromatic focusing into spectrograph slit."
+        - id: "diffraction_grating"
+          name_en: "Spectrograph diffraction grating (internal callout)"
+          name_zh: "光谱仪衍射光栅"
+          category: "passive_diffractive"
+          closest_fallback: "mirror_flat_45"
+          reason: "Often drawn when expanding the spectrometer dispersion path."
+    materials:
+      covered:
+        - "glass_NBK7"
+        - "glass_fused_silica"
+        - "metal_aluminum"
+        - "metal_anodized_black"
+      gaps:
+        - id: "coating_ito_dichroic"
+          name_en: "Long-pass dichroic & VHG notch filter coating"
+          name_zh: "长通二向色 / 体布拉格陷波镀膜"
+          optical_class: "thin_film_coating"
+          ior_or_note: "OD > 6 Rayleigh rejection coating"
+        - id: "dielectric_ta2o5"
+          name_en: "Tantalum pentoxide (Ta2O5) interference filter layer"
+          name_zh: "五氧化二钽 (Ta2O5) 高折射率滤光膜"
+          optical_class: "high_index_dielectric"
+          ior_or_note: "n ≈ 2.08–2.12, standard hard-coated Raman/fluorescence filter material"

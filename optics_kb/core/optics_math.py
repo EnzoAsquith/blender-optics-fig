@@ -140,3 +140,28 @@ def is_monotone(seq: list) -> bool:
     """半径序列是否单调（非严格）。"""
     return all(b[1] >= a[1] - 1e-12 for a, b in zip(seq, seq[1:])) or \
         all(b[1] <= a[1] + 1e-12 for a, b in zip(seq, seq[1:]))
+
+
+# ----------------------------------------------------------------- 材料物理折射率
+def material_ior(
+    material_id: str,
+    wavelength_nm: float | None = None,
+    polarization: str = "o",
+) -> float:
+    """从单一材质源 references/materials_spec.json 查询材料在指定波长与偏振下的物理折射率 n(λ)。"""
+    from optics_kb.core import materials as _mats  # noqa: PLC0415
+    return _mats.get_ior(material_id, wavelength_nm=wavelength_nm, polarization=polarization)
+
+
+def fresnel_R_material(
+    mat1: str,
+    mat2: str,
+    wavelength_nm: float | None = None,
+    theta_deg: float = 0.0,
+    pol1: str = "o",
+    pol2: str = "o",
+) -> float:
+    """基于单一材质源物理折射率计算两光学材料界面的菲涅耳功率反射率。"""
+    n1 = 1.0 if mat1.lower() in ("air", "vacuum") else material_ior(mat1, wavelength_nm, pol1)
+    n2 = 1.0 if mat2.lower() in ("air", "vacuum") else material_ior(mat2, wavelength_nm, pol2)
+    return fresnel_R(n1, n2, theta_deg=theta_deg)

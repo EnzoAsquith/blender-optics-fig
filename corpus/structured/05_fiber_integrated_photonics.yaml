@@ -1,0 +1,459 @@
+schema_version: "1.0.0"
+category: "fiber_integrated_photonics"
+category_zh: "光纤与集成光子耦合"
+
+entries:
+  - source_id: "fib_01_thorlabs_smf_freespace"
+    title: "Mode Field Diameter (MFD) Matters When Coupling into Single-Mode Fibers (FiberPort Bench)"
+    title_zh: "自由空间激光-单模光纤准直耦合平台 (Thorlabs 经典应用笔记)"
+    category: "fiber_integrated_photonics"
+    subcategory: "fiber_collimator_freespace_coupling"
+    source_mode: "topology"
+    provenance:
+      source_type: "vendor_app_note"
+      doi: null
+      arxiv_id: null
+      pmcid: null
+      url: "https://www.thorlabs.com/mode-field-diameter-mfd-matters-when-coupling-into-single-mode-fibers"
+      journal_or_vendor: "Thorlabs Application Note / Technical Tutorial"
+      year: 2024
+      authors: "Thorlabs Fiber Optics Engineering Team"
+      figure_ref: "SMF MFD-Matched Free-Space Coupling & FiberPort Alignment Schematic"
+      license: "Thorlabs Proprietary Technical Note (topology abstraction only; zero vendor images or STEP files copied)"
+      attribution_note: "Verified HTTP 200 official Thorlabs application note; only abstract optical topology and functional component list extracted."
+    beams:
+      - id: "b_smf_1550"
+        label: "1550 nm Free-Space to SMF-28 Coupled Beam"
+        band: "NIR"
+        wavelength_nm: 1550
+        color_hex: "#E6001A"
+        false_color: true
+        profile: "focused_cone"
+        style_note: "Show Gaussian beam waist matching SMF-28 MFD (~10.4 µm) at the focal plane of the molded aspheric FiberPort lens."
+    topology:
+      summary: "A 1550 nm laser diode passes through a free-space Faraday optical isolator, a half-wave plate + PBS power/polarization conditioning stage, and a two-mirror kinematic beam-walking pair (M1, M2) providing independent transverse and angular degrees of freedom. The collimated beam enters a 5-axis FiberPort coupler housing a molded aspheric lens (f selected to match beam diameter to fiber MFD) and launches into an FC/APC-terminated single-mode fiber patch cable. At the distal end, a second FiberPort collimator re-collimates the beam into an optical power meter for coupling-efficiency optimization."
+      nodes:
+        - id: "LD_1550"
+          component: "laser_source"
+          in_library: true
+          fallback_component: null
+          role: "1550 nm single-mode diode laser"
+        - id: "ISO_FIBER"
+          component: "optical_isolator"
+          in_library: false
+          fallback_component: "polarizer"
+          role: "Free-space Faraday optical isolator blocking FC/APC facet reflections"
+        - id: "HWP_COND"
+          component: "waveplate_half"
+          in_library: true
+          fallback_component: null
+          role: "Polarization alignment HWP"
+        - id: "PBS_COND"
+          component: "polarizing_bs_cube"
+          in_library: false
+          fallback_component: "bs_cube"
+          role: "Polarization purification / variable tap PBS"
+        - id: "M_WALK1"
+          component: "mirror_flat_45"
+          in_library: true
+          fallback_component: null
+          role: "Beam-walking steering mirror M1"
+        - id: "M_WALK2"
+          component: "mirror_flat_45"
+          in_library: true
+          fallback_component: null
+          role: "Beam-walking steering mirror M2"
+        - id: "ASPH_FP1"
+          component: "aspheric_achromatic_lens"
+          in_library: false
+          fallback_component: "lens_plano_convex"
+          role: "Molded aspheric focusing lens inside FiberPort 1 (MFD matched)"
+        - id: "FP_LAUNCH"
+          component: "fiber_collimator"
+          in_library: false
+          fallback_component: "lens_plano_convex"
+          role: "5-axis FiberPort SMF launch receptacle (FC/APC)"
+        - id: "SMF_PATCH"
+          component: "single_mode_fiber_patch"
+          in_library: false
+          fallback_component: null
+          role: "FC/APC SMF-28 yellow-jacket patch cable"
+        - id: "FP_COLL"
+          component: "fiber_collimator"
+          in_library: false
+          fallback_component: "lens_plano_convex"
+          role: "Output FiberPort collimator"
+        - id: "PM_HEAD"
+          component: "power_meter_osa"
+          in_library: false
+          fallback_component: "detector_photodiode"
+          role: "InGaAs optical power meter sensor head"
+      branches:
+        - branch_id: "freespace_launch"
+          beam_id: "b_smf_1550"
+          path: ["LD_1550", "ISO_FIBER", "HWP_COND", "PBS_COND", "M_WALK1", "M_WALK2", "ASPH_FP1", "FP_LAUNCH"]
+          relation: "Isolated, beam-walked free-space beam matched to SMF MFD via molded asphere."
+        - branch_id: "fiber_guided_output"
+          beam_id: "b_smf_1550"
+          path: ["FP_LAUNCH", "SMF_PATCH", "FP_COLL", "PM_HEAD"]
+          relation: "Fiber-guided propagation through FC/APC patch cable and re-collimation onto power meter."
+    camera_composition:
+      preset: "B"
+      projection: "ORTHO"
+      azimuth_deg: -30.0
+      elevation_deg: 24.0
+      style_tier: "S2"
+      target_width_mm: 120
+      label_mode: "direct"
+      not_to_scale: true
+      notes: "Include a zoomed callout inset at the FiberPort focus illustrating the 8° angled FC/APC ferrule and Gaussian waist matching the 10.4 µm MFD."
+    components:
+      covered:
+        - "laser_source"
+        - "waveplate_half"
+        - "mirror_flat_45"
+      gaps:
+        - id: "optical_isolator"
+          name_en: "Faraday optical isolator"
+          name_zh: "法拉第光隔离器"
+          category: "passive_polarization"
+          closest_fallback: "polarizer"
+          reason: "Prevents fiber-facet back-reflections from destabilizing the laser diode."
+        - id: "polarizing_bs_cube"
+          name_en: "Polarizing beamsplitter cube (PBS)"
+          name_zh: "偏振分束立方 (PBS)"
+          category: "passive_splitter"
+          closest_fallback: "bs_cube"
+          reason: "Sets clean linear polarization for PM/SMF coupling."
+        - id: "aspheric_achromatic_lens"
+          name_en: "Molded aspheric coupling lens"
+          name_zh: "模压非球面耦合透镜"
+          category: "passive_refractive"
+          closest_fallback: "lens_plano_convex"
+          reason: "Eliminates spherical aberration for diffraction-limited MFD matching."
+        - id: "fiber_collimator"
+          name_en: "FiberPort / fiber collimator mount (FC/APC)"
+          name_zh: "光纤准直器 / FiberPort 耦合座"
+          category: "fiber_optics"
+          closest_fallback: "lens_plano_convex"
+          reason: "Signature barrel + threaded FC/APC ferrule receptacle."
+        - id: "single_mode_fiber_patch"
+          name_en: "Single-mode optical fiber patch cable"
+          name_zh: "单模光纤跳线（FC/APC 陶瓷插芯+护套）"
+          category: "fiber_optics"
+          closest_fallback: null
+          reason: "Flexible 3D Bezier fiber routing between launch and output couplers."
+        - id: "power_meter_osa"
+          name_en: "Optical power meter sensor head"
+          name_zh: "光功率计探头"
+          category: "detector"
+          closest_fallback: "detector_photodiode"
+          reason: "Flat disc-style integrating/photodiode power head widely used in fiber coupling benches."
+    materials:
+      covered:
+        - "glass_fused_silica"
+        - "metal_protected_silver"
+        - "metal_aluminum"
+        - "metal_anodized_black"
+      gaps:
+        - id: "crystal_tgg_yig"
+          name_en: "YIG Faraday rotator crystal (1550 nm)"
+          name_zh: "YIG 通信波段法拉第磁光晶体"
+          optical_class: "magneto_optic"
+          ior_or_note: "1550 nm isolator core"
+        - id: "semiconductor_ingaas_mct"
+          name_en: "InGaAs power sensor window"
+          name_zh: "InGaAs 光功率计光敏面"
+          optical_class: "detector_semiconductor"
+          ior_or_note: "Standard telecom 900–1700 nm photodiode window"
+
+  - source_id: "fib_02_grating_coupler_2d_soi"
+    title: "Experimental Demonstration of Efficient and Polarization-Diversity Fiber-Chip Coupling by 2D Grating Couplers with 193-nm DUV Lithography"
+    title_zh: "垂直二维光栅耦合器-硅光芯片 (SOI) 偏振分集耦合平台"
+    category: "fiber_integrated_photonics"
+    subcategory: "vertical_grating_coupler_chip"
+    source_mode: "hybrid_topology_stack"
+    provenance:
+      source_type: "arxiv_preprint"
+      doi: "10.48550/arXiv.2407.14432"
+      arxiv_id: "2407.14432v2"
+      pmcid: null
+      url: "https://arxiv.org/abs/2407.14432"
+      journal_or_vendor: "arXiv physics.optics"
+      year: 2024
+      authors: "Wu Zhou, Kaihang Lu, Shijie Kang, Xiaoxiao Wu, Yeyu Tong"
+      figure_ref: "Fig. 1, Fig. 2a & Fig. 3a (2D vertical SOI grating coupler)"
+      license: "arXiv.org perpetual non-exclusive license"
+      attribution_note: "Structured topology & chip-interface abstraction directly extracted from arXiv:2407.14432v2 HTML captions; no original figure image copied."
+    beams:
+      - id: "b_cband_fiber"
+        label: "1550 nm C-Band Vertical Fiber Mode (Dual Polarization)"
+        band: "NIR"
+        wavelength_nm: 1550
+        color_hex: "#E6001A"
+        false_color: true
+        profile: "fiber_guided"
+        style_note: "Normal-incidence (0° tilt) vertical single-mode fiber mode illuminating 2D grating coupler."
+      - id: "b_te_wg1"
+        label: "Orthogonal TE0 Guided Waveguide Mode (Port 1 & Port 2)"
+        band: "NIR"
+        wavelength_nm: 1550
+        color_hex: "#00B4FF"
+        false_color: true
+        profile: "chip_waveguide"
+        style_note: "Color-split orthogonal polarization outputs guided along perpendicular 220 nm SOI strip waveguides."
+    topology:
+      summary: "A tunable C-band 1550 nm laser passes through a fiber polarization controller (FPC) into a vertically aligned cleaved single-mode fiber positioned directly normal (0°) above a silicon-on-insulator (SOI) photonic chip. A bi-level 2D photonic-crystal grating coupler (silicon tooth array + 70 nm shallow-etched hole array on 220 nm Si over SiO2 BOX) splits orthogonal input polarizations into two perpendicular tapered silicon strip waveguides. Output 1D/2D grating couplers couple the guided waveguide modes back into output fibers connected to an optical power meter / optical spectrum analyzer (OSA)."
+      nodes:
+        - id: "TLS_1550"
+          component: "laser_source"
+          in_library: true
+          fallback_component: null
+          role: "1550 nm tunable C-band laser source"
+        - id: "FPC_IN"
+          component: "fiber_polarization_controller"
+          in_library: false
+          fallback_component: null
+          role: "Input fiber polarization controller"
+        - id: "SMF_VERT"
+          component: "single_mode_fiber_patch"
+          in_library: false
+          fallback_component: null
+          role: "Vertically mounted cleaved SMF-28 probe (0° normal incidence)"
+        - id: "GC_2D"
+          component: "fiber_chip_coupler"
+          in_library: false
+          fallback_component: "multilayer_sample"
+          role: "Bi-level 2D Si grating coupler (tooth + 70 nm shallow-etched holes)"
+        - id: "SOI_WG"
+          component: "photonic_waveguide_chip"
+          in_library: false
+          fallback_component: "multilayer_sample"
+          role: "Orthogonal 220 nm SOI strip waveguides + adiabatic tapers on SiO2 BOX"
+        - id: "GC_OUT"
+          component: "fiber_chip_coupler"
+          in_library: false
+          fallback_component: "multilayer_sample"
+          role: "Output grating couplers (Port X & Port Y)"
+        - id: "SMF_OUT"
+          component: "single_mode_fiber_patch"
+          in_library: false
+          fallback_component: null
+          role: "Output collection single-mode fibers"
+        - id: "OSA_PM"
+          component: "power_meter_osa"
+          in_library: false
+          fallback_component: "spectrometer"
+          role: "Multi-channel optical power meter / OSA"
+      branches:
+        - branch_id: "vertical_fiber_injection"
+          beam_id: "b_cband_fiber"
+          path: ["TLS_1550", "FPC_IN", "SMF_VERT", "GC_2D"]
+          relation: "Polarization-controlled 1550 nm light injected vertically into 2D SOI grating."
+        - branch_id: "chip_pol_diversity_wg"
+          beam_id: "b_te_wg1"
+          path: ["GC_2D", "SOI_WG", "GC_OUT", "SMF_OUT", "OSA_PM"]
+          relation: "Orthogonal TE waveguide arms routed across SOI chip and coupled out to OSA/power meter."
+    camera_composition:
+      preset: "C"
+      projection: "PERSP"
+      azimuth_deg: 38.0
+      elevation_deg: 28.0
+      style_tier: "S3"
+      target_width_mm: 120
+      label_mode: "direct"
+      not_to_scale: true
+      notes: "3/4 hero perspective showing translucent glass fiber cylinder hovering directly over etched 2D silicon grating nanopattern and two orthogonal glowing waveguide arms; declare not to scale (fiber 125 µm vs. grating pitch 536 nm)."
+    components:
+      covered:
+        - "laser_source"
+      gaps:
+        - id: "fiber_polarization_controller"
+          name_en: "Fiber polarization controller (FPC)"
+          name_zh: "光纤偏振控制器"
+          category: "fiber_optics"
+          closest_fallback: null
+          reason: "Controls input SOP to verify polarization-diversity splitting."
+        - id: "single_mode_fiber_patch"
+          name_en: "Cleaved / angled single-mode optical fiber probe"
+          name_zh: "单模光纤端面探针（纤芯+包层）"
+          category: "fiber_optics"
+          closest_fallback: null
+          reason: "Core-cladding glass cylinder above chip surface is the iconic fiber-to-chip visual anchor."
+        - id: "fiber_chip_coupler"
+          name_en: "On-chip grating coupler (1D / 2D)"
+          name_zh: "片上光栅耦合器（1D / 2D）"
+          category: "integrated_photonics"
+          closest_fallback: "multilayer_sample"
+          reason: "Etched periodic grating grooves/holes + fan taper cannot be modeled by flat multilayer_sample."
+        - id: "photonic_waveguide_chip"
+          name_en: "Photonic integrated waveguide chip (SOI / SiN / TFLN)"
+          name_zh: "集成光子波导芯片（脊形/条形波导）"
+          category: "integrated_photonics"
+          closest_fallback: "multilayer_sample"
+          reason: "3D extruded ridge/strip waveguide paths with bends and tapers on layered substrate."
+        - id: "power_meter_osa"
+          name_en: "Optical spectrum analyzer / power meter"
+          name_zh: "光纤光谱分析仪 / 多通道光功率计"
+          category: "detector"
+          closest_fallback: "spectrometer"
+          reason: "Fiber-input telecom characterization readout."
+    materials:
+      covered:
+        - "glass_Si"
+        - "glass_SiO2"
+        - "glass_fused_silica"
+      gaps:
+        - id: "semiconductor_ingaas_mct"
+          name_en: "InGaAs telecom OSA/power meter photodiode"
+          name_zh: "InGaAs 通信波段探测材料"
+          optical_class: "detector_semiconductor"
+          ior_or_note: "C-band 1550 nm receiver"
+
+  - source_id: "fib_03_edge_coupler_sin_visible"
+    title: "Low-loss broadband bi-layer edge couplers for visible light"
+    title_zh: "可见光双层氮化硅 (Si3N4) 端面耦合器与芯片测试平台"
+    category: "fiber_integrated_photonics"
+    subcategory: "edge_coupling_chip_platform"
+    source_mode: "hybrid_topology_stack"
+    provenance:
+      source_type: "oa_journal"
+      doi: "10.1364/OE.435669"
+      arxiv_id: null
+      pmcid: null
+      url: "https://doi.org/10.1364/OE.435669"
+      journal_or_vendor: "Optics Express"
+      year: 2021
+      authors: "Yiding Lin, Jason C. C. Mak, Hong Chen, Xin Mu, Andrei Stalmashonak, Joyce K. S. Poon"
+      figure_ref: "Bi-layer Si3N4 edge coupler 3D schematic & fiber-chip characterization bench (Vol. 29, Issue 21, pp. 34565–34576)"
+      license: "Optica Open Access Publishing Agreement v1 (VOR-OA)"
+      attribution_note: "Structured topology & device abstraction from Optica OA article on visible-light bi-layer SiN edge couplers (Nufern S405-XP fiber); no figure image copied."
+    beams:
+      - id: "b_vis_445"
+        label: "445 / 532 / 638 nm Visible Edge-Coupled Mode"
+        band: "VIS"
+        wavelength_nm: 445
+        color_hex: "#2E6BFF"
+        false_color: false
+        profile: "chip_waveguide"
+        style_note: "Visible blue guided mode expanding at inverse taper tip to match Nufern S405-XP fiber mode field."
+    topology:
+      summary: "Visible laser lines (405–640 nm) pass through a fiber polarization controller into a cleaved/lensed single-mode fiber (Nufern S405-XP) mounted on a multi-axis nanopositioner aligned horizontally to the polished facet of a silicon nitride (Si3N4) photonic chip. Inside the SiO2 cladding on a Si substrate, a bi-layer inverse-taper Si3N4 edge coupler adiabatically transfers the fiber mode into a high-confinement Si3N4 strip waveguide. Light exits the opposite facet via a symmetric edge coupler into an output lensed fiber (or collection microscope objective) feeding a power meter, while a top-view alignment microscope camera monitors facet coupling."
+      nodes:
+        - id: "LASER_VIS"
+          component: "laser_source"
+          in_library: true
+          fallback_component: null
+          role: "Visible multi-line laser (405–640 nm)"
+        - id: "FPC_VIS"
+          component: "fiber_polarization_controller"
+          in_library: false
+          fallback_component: null
+          role: "Visible-band fiber polarization controller"
+        - id: "LENSED_IN"
+          component: "single_mode_fiber_patch"
+          in_library: false
+          fallback_component: null
+          role: "Nufern S405-XP cleaved/lensed input fiber on nanopositioner"
+        - id: "EC_IN"
+          component: "fiber_chip_coupler"
+          in_library: false
+          fallback_component: "multilayer_sample"
+          role: "Bi-layer Si3N4 inverse-taper edge coupler (input facet)"
+        - id: "SIN_CHIP"
+          component: "photonic_waveguide_chip"
+          in_library: false
+          fallback_component: "multilayer_sample"
+          role: "Si3N4 photonic integrated waveguide chip in SiO2 cladding"
+        - id: "EC_OUT"
+          component: "fiber_chip_coupler"
+          in_library: false
+          fallback_component: "multilayer_sample"
+          role: "Symmetric output bi-layer Si3N4 edge coupler"
+        - id: "OBJ_OUT"
+          component: "objective_lens"
+          in_library: true
+          fallback_component: null
+          role: "Output facet collection objective / lensed fiber"
+        - id: "PM_VIS"
+          component: "power_meter_osa"
+          in_library: false
+          fallback_component: "detector_photodiode"
+          role: "Si photodiode optical power meter"
+        - id: "TOP_OBJ"
+          component: "objective_lens"
+          in_library: true
+          fallback_component: null
+          role: "Top-view alignment microscope objective"
+        - id: "TOP_CAM"
+          component: "camera_ccd"
+          in_library: true
+          fallback_component: null
+          role: "Top-view alignment CMOS camera"
+      branches:
+        - branch_id: "edge_coupled_transmission"
+          beam_id: "b_vis_445"
+          path: ["LASER_VIS", "FPC_VIS", "LENSED_IN", "EC_IN", "SIN_CHIP", "EC_OUT", "OBJ_OUT", "PM_VIS"]
+          relation: "Horizontal butt/edge coupling from fiber into bi-layer Si3N4 waveguide and out to power meter."
+        - branch_id: "top_alignment_monitor"
+          beam_id: "b_vis_445"
+          path: ["EC_IN", "TOP_OBJ", "TOP_CAM"]
+          relation: "Overhead microscope monitoring fiber-facet gap and scattered visible light."
+    camera_composition:
+      preset: "C"
+      projection: "PERSP"
+      azimuth_deg: -35.0
+      elevation_deg: 22.0
+      style_tier: "S3"
+      target_width_mm: 174
+      label_mode: "callout"
+      not_to_scale: true
+      notes: "Use semi-transparent SiO2 top cladding so the staggered bi-layer Si3N4 inverse taper geometry inside the oxide is clearly visible from a 3/4 perspective; mark not to scale."
+    components:
+      covered:
+        - "laser_source"
+        - "objective_lens"
+        - "camera_ccd"
+      gaps:
+        - id: "fiber_polarization_controller"
+          name_en: "Fiber polarization controller"
+          name_zh: "光纤偏振控制器"
+          category: "fiber_optics"
+          closest_fallback: null
+          reason: "Sets TE vs. TM polarization for edge-coupler loss characterization."
+        - id: "single_mode_fiber_patch"
+          name_en: "Cleaved / lensed single-mode fiber on stage"
+          name_zh: "锥形透镜光纤 / 平端面单模光纤"
+          category: "fiber_optics"
+          closest_fallback: null
+          reason: "Horizontal butt-coupled glass fiber with tapered tip."
+        - id: "fiber_chip_coupler"
+          name_en: "Inverse-taper edge coupler (single/bi-layer)"
+          name_zh: "端面逆锥耦合器（单层/双层）"
+          category: "integrated_photonics"
+          closest_fallback: "multilayer_sample"
+          reason: "Dual-layer tapered Si3N4 tips expanding mode field at chip facet."
+        - id: "photonic_waveguide_chip"
+          name_en: "Photonic integrated waveguide chip (Si3N4)"
+          name_zh: "氮化硅集成光子波导芯片"
+          category: "integrated_photonics"
+          closest_fallback: "multilayer_sample"
+          reason: "Multi-layer embedded waveguides inside transparent SiO2 cladding."
+        - id: "power_meter_osa"
+          name_en: "Optical power meter"
+          name_zh: "光功率计"
+          category: "detector"
+          closest_fallback: "detector_photodiode"
+          reason: "Measures facet-to-facet insertion loss."
+    materials:
+      covered:
+        - "glass_Si"
+        - "glass_SiO2"
+        - "glass_fused_silica"
+        - "metal_aluminum"
+      gaps:
+        - id: "dielectric_si3n4"
+          name_en: "Silicon nitride (Si3N4) waveguide core"
+          name_zh: "氮化硅 (Si3N4) 波导芯层材料"
+          optical_class: "integrated_waveguide"
+          ior_or_note: "n ≈ 2.00–2.04 (visible–NIR), low-loss dielectric waveguide missing from material_hints"

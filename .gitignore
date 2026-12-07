@@ -35,6 +35,7 @@ ehthumbs.db
 *.blend1
 *.blend2
 *.blend@
+*.blend[0-9]*
 
 # === Project generated outputs & local-only private/third-party assets ===
 out/
@@ -44,5 +45,8 @@ corpus/img/
 raw_refs/
 local/
 docs/archive/_backups/
+.cache/
+corpus/structured/*.tmp
+*.bak
 *.tmp
 *.log

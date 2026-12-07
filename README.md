@@ -15,7 +15,7 @@ A declarative, physically verified 3D scientific optical figure pipeline powered
 
 ## Showcase
 
-| 3D THz-TDS Optical Path (`120 mm`) | Multilayer Photonic Crystal Device (`85 mm`) | 27-Component Procedural Library |
+| 3D THz-TDS Optical Path (`120 mm`) | Multilayer Photonic Crystal Device (`85 mm`) | 32-Component Procedural Library |
 | :---: | :---: | :---: |
 | ![THz-TDS Showcase](docs/assets/thz_tds_showcase.png) | ![Fig.1 Device Showcase](docs/assets/fig1_device_showcase.png) | ![Contact Sheet Showcase](docs/assets/contact_sheet_showcase.png) |
 
@@ -23,7 +23,7 @@ A declarative, physically verified 3D scientific optical figure pipeline powered
 
 ## Key Capabilities
 
-- **Single-Source Optical Component Vocabulary (`references/components_spec.json`)**: 27 parametric optical elements (lenses, mirrors, OAPs, cubes, waveplates, delay stages, multilayer stacks, detectors) with dual LOD (`schematic` ≤ 2k tris / `hero` ≤ 50k tris).
+- **Single-Source Optical Component Vocabulary (`references/components_spec.json`, v1.3.0)**: 32 parametric optical elements (lenses, achromatic/aspheric doublets, mirrors, OAPs, cubes, waveplates, bandpass/notch filters, Faraday isolators, fiber collimators, 3D Bezier/spool fiber patches, delay stages, multilayer stacks, detectors) backed by 30 canonical optical materials (`references/materials_spec.json`) with dual LOD (`schematic` ≤ 2k tris / `hero` ≤ 50k tris).
 - **3D Physics Layout Solver (`optics_kb.core.layout_solver`)**: Solves abstract optical topologies into physically valid 3D coordinates & orientations (port axis error < 0.01°, AABB clearance ≥ 5 mm) with structured failure codes.
 - **Gaussian Beam Optics (`optics_kb.core.optics_math`)**: Analytical $w(z)$, Rayleigh range $z_R$, ABCD propagation, NA half-angle, and Fresnel reflectivity driving 3D beam envelopes.
 - **Declarative Figure DSL (`optics_kb.pipeline.figure`)**: Single command `build | render | annotate | all --check` with single-parameter `--set` overrides and deterministic provenance (`optics_kb.pipeline.provenance`).
@@ -59,13 +59,17 @@ blender-optics-fig/
 ### 1. Host Python Environment (Python 3.12+)
 
 ```bash
-git clone https://github.com/<your-username>/blender-optics-fig.git
+git clone https://github.com/EnzoAsquith/blender-optics-fig.git
 cd blender-optics-fig
 
-pip install -r requirements.txt
-# Editable install exposes `optics-*` CLI commands across any local project:
+# Standard wheel install (bundles references/ automatically; works from any directory):
+pip install .
+
+# Or editable dev install (exposes `optics-*` CLI commands directly from the repo):
 pip install -e .
 ```
+
+> **Versioning note**: Package / pipeline release is `v2.0.0` (`pyproject.toml`); the optical asset vocabulary tracks its own schema version (`components_spec.json` `v1.3.0`, 32 components; `materials_spec.json` `v1.0.0`, 30 canonical materials + 7 aliases).
 
 ### 2. Blender 5.0+ (Tested on Blender 5.1.0)
 
@@ -107,8 +111,8 @@ python -m optics_kb.pipeline.figure all specs/thz_tds.yaml --out out/thz_532nm -
 python -m optics_kb.pipeline.provenance record specs/fig1_device.yaml --out out/prov_demo
 python -m optics_kb.pipeline.provenance --reproduce out/prov_demo/provenance.json
 
-# 5. Render 27-component LOD contact sheets in Blender headless mode
-blender -b --python-exit-code 1 -P build_all.py -- --lod both --res 1600 1200 --out out/
+# 5. Render 32-component LOD contact sheets in Blender headless mode
+blender -b --python-exit-code 1 -P build_all.py -- --lod both --res 3200 2000 --out out/
 ```
 
 If installed via `pip install -e .`, you can also invoke short CLI commands directly (`optics-figure`, `optics-layout`, `optics-validate`, `optics-provenance`, `optics-export`).
@@ -121,7 +125,7 @@ This repository conforms to the open [`SKILL.md`](SKILL.md) specification and wo
 
 ```bash
 # Example: install globally for Claude Code (or use ~/.codex/skills/, ~/.gemini/antigravity/skills/, ~/.cursor/skills/)
-git clone https://github.com/<your-username>/blender-optics-fig.git ~/.claude/skills/blender-optics-fig
+git clone https://github.com/EnzoAsquith/blender-optics-fig.git ~/.claude/skills/blender-optics-fig
 ```
 
 ---
@@ -149,7 +153,14 @@ This repository keeps engine code cleanly decoupled from private project assets:
 ## Testing & Corpus Reproduction
 
 ```bash
-# Pure-Python test suite (no Blender required)
+# Asset ingestion QA & SKILL.md routing index sync
+python scripts/sync_skill_index.py --check
+python scripts/validate_assets.py --blender auto
+python eval/run_all.py --assets-only
+python corpus/verify_structured_corpus.py --offline
+
+# Pure-Python & pytest test suite (no Blender required; Blender tests auto-skip if absent)
+pytest tests/test_materials.py tests/test_wave1_components.py tests/test_asset_pipeline.py -v
 python tests/test_optics_math.py
 python tests/test_layout.py
 python tests/test_annotate.py
@@ -165,7 +176,7 @@ blender -b --python-exit-code 1 -P tests/test_builders.py
 blender -b --python-exit-code 1 -P tests/test_lod.py
 blender -b --python-exit-code 1 -P tests/test_stacks.py
 
-# End-to-end figure, provenance & regression tests (require Blender)
+# End-to-end figure, provenance & regression tests (require Blender >= 5.0)
 python tests/test_figure.py
 python tests/test_provenance.py
 python tests/test_eval.py

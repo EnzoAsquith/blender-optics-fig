@@ -38,7 +38,7 @@ TOL_NA_DEG = 0.5
 
 #: 不透光（光束不允许穿过本体）的元件
 OPAQUE = {"mirror_flat_45", "oap_mirror", "detector_photodiode", "camera_ccd",
-          "spectrometer", "beam_dump", "prism_retroreflector"}
+          "spectrometer", "beam_dump", "prism_retroreflector", "optical_isolator"}
 #: 分束类元件：两臂功率守恒
 SPLITTERS = {"bs_cube", "bs_plate", "dichroic_mirror"}
 
@@ -51,6 +51,11 @@ def _unit(v):
 def _ang(a, b):
     d = abs(sum(x * y for x, y in zip(_unit(a), _unit(b))))
     return math.degrees(math.acos(max(0.0, min(1.0, d))))
+
+
+def _signed_ang(a, b):
+    d = sum(x * y for x, y in zip(_unit(a), _unit(b)))
+    return math.degrees(math.acos(max(-1.0, min(1.0, d))))
 
 
 def _inside(p, lo, hi, pad=0.0):
@@ -81,10 +86,20 @@ def check_layout(lay: dict) -> dict:
                 continue
             if p.get("kind") != "propagation":
                 continue
+            port_name = b[f"{side}_port"]
+            if cg.is_unidirectional(node["component"]):
+                if (side == "to" and port_name != "in") or (side == "from" and port_name != "out"):
+                    errs.append({"code": "E_ISOLATOR_REVERSE", "beam": b["id"], "node": nid,
+                                 "port": port_name,
+                                 "detail": f"{node['component']} 为单向元件，禁止 {side} 端接入 '{port_name}'"})
+                elif _signed_ang(p["dir"], b["dir"]) > 90.0:
+                    errs.append({"code": "E_ISOLATOR_REVERSE", "beam": b["id"], "node": nid,
+                                 "port": port_name,
+                                 "detail": f"{node['component']} 光束与单向正向方向相反"})
             ang = _ang(p["dir"], b["dir"])
             if ang > TOL_ANGLE:
                 errs.append({"code": "E_PORT_DIR", "beam": b["id"], "node": nid,
-                             "port": b[f"{side}_port"], "angle_deg": round(ang, 4),
+                             "port": port_name, "angle_deg": round(ang, 4),
                              "detail": f"{p['dir']} vs {b['dir']}"})
 
     for nid in nodes:
@@ -193,8 +208,24 @@ def check_layout(lay: dict) -> dict:
                 errs.append({"code": "E_TO_SCALE", "node": nid,
                              "detail": "层厚非等比，缺少 thickness_to_scale=false"})
 
-    # ---------------- E_SOLID（光束穿实体）
+    # ---------------- E_SOLID（光束穿实体 + 曲线光纤避障净空校验）
+    for nid, node in nodes.items():
+        route = node.get("fiber_route")
+        if route and route.get("curved"):
+            for tag, key in (("in", "entry_tangent_err_deg"), ("out", "exit_tangent_err_deg")):
+                err_deg = float(route.get(key, 0.0))
+                if err_deg > TOL_ANGLE:
+                    errs.append({"code": "E_PORT_DIR", "node": nid, "port": tag,
+                                 "angle_deg": round(err_deg, 4),
+                                 "detail": f"fiber Bezier {tag} tangent error {err_deg:.4f}°"})
+            clr = route.get("min_clearance_mm")
+            if clr is not None and float(clr) < 5.0:
+                errs.append({"code": "E_SOLID", "node": nid,
+                             "detail": f"曲线光纤净空 {float(clr):.2f} mm < 5.0 mm"})
+
     for b in beams:
+        if b.get("kind") == "fiber_coupling" or float(b.get("length", 0.0)) < 1e-6:
+            continue
         a, t = b["from"], b["to"]
         p0, p1 = b["from_pos"], b["to_pos"]
         for nid, node in nodes.items():

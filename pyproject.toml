@@ -15,6 +15,7 @@ dependencies = [
   "matplotlib>=3.9",
   "PyMuPDF>=1.24",
   "PyYAML>=6.0",
+  "jsonschema>=4.20",
 ]
 
 [project.optional-dependencies]
@@ -35,10 +36,25 @@ optics-reconstruct = "optics_kb.reconstruct.pipeline:main"
 optics-physics-check = "optics_kb.checks.physics:main"
 optics-visual-check = "optics_kb.checks.visual:main"
 
-[tool.setuptools.packages.find]
-where = ["."]
-include = ["optics_kb*"]
+[tool.setuptools]
+packages = [
+  "optics_kb",
+  "optics_kb.blender",
+  "optics_kb.checks",
+  "optics_kb.core",
+  "optics_kb.pipeline",
+  "optics_kb.reconstruct",
+  "optics_kb._bundled_references",
+  "optics_kb._bundled_references.schemas",
+]
+
+[tool.setuptools.package-dir]
+"optics_kb" = "optics_kb"
+"optics_kb._bundled_references" = "references"
+"optics_kb._bundled_references.schemas" = "references/schemas"
 
 [tool.setuptools.package-data]
 "optics_kb.checks" = ["thresholds.json"]
 "optics_kb.reconstruct" = ["ground_truth_thz_tds.json"]
+"optics_kb._bundled_references" = ["*.json", "*.md"]
+"optics_kb._bundled_references.schemas" = ["*.json"]

@@ -33,7 +33,8 @@ import math
 import os
 import sys
 
-from optics_kb.paths import COMPONENTS_SPEC, TOPOLOGY_TEMPLATES
+from optics_kb.core import materials as mats_db
+from optics_kb.paths import COMPONENTS_SPEC, MATERIALS_SPEC, TOPOLOGY_TEMPLATES
 
 C_PATH = COMPONENTS_SPEC
 T_PATH = TOPOLOGY_TEMPLATES
@@ -197,6 +198,29 @@ def main(argv=None):
         for pid, p in c.get("ports", {}).items():
             if len(p.get("dir", [])) != 3:
                 errors.append(f"component {cid} port {pid}: dir must be vec3")
+        for prim in c.get("geometry", {}).get("primitives", []):
+            mname = prim.get("material")
+            if mname and not (prim.get("type") == "layer_stack" and mname == "layer_list"):
+                if not mats_db.has_material(mname):
+                    errors.append(f"component {cid} primitive '{prim.get('name')}': unknown material '{mname}'")
+        for lyr in c.get("layers", []):
+            mname = lyr.get("material")
+            if mname and not mats_db.has_material(mname):
+                errors.append(f"component {cid} layer: unknown material '{mname}'")
+
+    # Validate single-source materials_spec.json reference & compat view
+    mat_doc = mats_db.load_materials_doc(MATERIALS_SPEC)
+    mat_keys = set(mat_doc.get("materials", {}).keys())
+    mh_meta = comp_doc.get("meta", {}).get("material_hints", {})
+    if mh_meta.get("$ref") != "materials_spec.json":
+        hint_keys = set(mh_meta.keys())
+        if mat_keys != hint_keys:
+            errors.append(
+                f"materials_spec.json ({len(mat_keys)}) out of sync with "
+                f"components_spec.meta.material_hints ({len(hint_keys)})"
+            )
+    if set(mats_db.material_hints_view().keys()) != mat_keys:
+        errors.append("materials.material_hints_view() out of sync with materials_spec.json")
 
     for tp in topo_doc["templates"]:
         tid = tp.get("id", "?")

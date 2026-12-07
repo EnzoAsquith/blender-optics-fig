@@ -45,6 +45,7 @@ REGRESSION_TOL = {
 def collect_spec_hashes(manifest_path: str = MANIFEST_PATH) -> dict[str, str]:
     targets = [
         "references/components_spec.json",
+        "references/materials_spec.json",
         "references/topology_templates.json",
         "optics_kb/checks/thresholds.json",
         "specs/pump_probe_demo.yaml",
@@ -148,6 +149,22 @@ def eval_figure(entry: dict, manifest_path: str = MANIFEST_PATH) -> dict:
     }
 
 
+def eval_assets_gate(blender_mode: str = "skip") -> dict:
+    """运行光学素材增量入库质检门禁（Schema / 引用完整性 / 物理底线 / SKILL.md 同步）。"""
+    t0 = time.perf_counter()
+    scripts_dir = os.path.join(ROOT, "scripts")
+    if scripts_dir not in sys.path:
+        sys.path.insert(0, scripts_dir)
+    import validate_assets  # noqa: PLC0415
+
+    rep = validate_assets.run_asset_validation(
+        blender_mode=blender_mode,
+        verify_skill_sync=True,
+    )
+    rep["elapsed_s"] = round(time.perf_counter() - t0, 3)
+    return rep
+
+
 def compare_with_baseline(current: dict, baseline: dict) -> list[str]:
     regressions = []
     base_cases = {c["id"]: c for c in baseline.get("cases", [])}
@@ -200,10 +217,28 @@ def main(argv=None) -> int:
     ap.add_argument("--update-baseline", help="将本次结果写为基线 JSON")
     ap.add_argument("--json-out", help="保存本次评测结果 JSON")
     ap.add_argument("--workers", type=int, default=3, help="并行评测线程数（默认 3）")
+    ap.add_argument("--assets-only", action="store_true", help="仅运行素材增量入库质检门禁（Schema/引用/物理/SKILL.md 同步）")
+    ap.add_argument("--assets-blender", choices=("auto", "require", "skip"), default="skip",
+                    help="素材质检是否同时拉起 Blender 校验双 LOD 面数（默认 skip，避免重复启动 Blender）")
     args = ap.parse_args(argv)
 
-    manifest_path = os.path.abspath(os.path.expandvars(os.path.expanduser(args.manifest)))
     t0 = time.perf_counter()
+    assets_qa = eval_assets_gate(blender_mode=args.assets_blender)
+    if args.assets_only:
+        c = assets_qa["counts"]
+        print(f"ASSETS QA {'PASS' if assets_qa['ok'] else 'FAIL'} | "
+              f"{c['components']} components, {c['materials']} materials, "
+              f"{c['templates']} templates, {c['corpus_entries']} corpus entries | "
+              f"{len(assets_qa['errors'])} error(s) in {assets_qa['elapsed_s']:.2f}s")
+        for err in assets_qa["errors"]:
+            print("  FAIL", err)
+        if args.json_out:
+            os.makedirs(os.path.dirname(os.path.abspath(args.json_out)), exist_ok=True)
+            with open(args.json_out, "w", encoding="utf-8", newline="\n") as f:
+                json.dump(assets_qa, f, ensure_ascii=False, indent=2)
+        return 0 if assets_qa["ok"] else 1
+
+    manifest_path = os.path.abspath(os.path.expandvars(os.path.expanduser(args.manifest)))
     with open(manifest_path, encoding="utf-8") as f:
         manifest = json.load(f)
 
@@ -227,11 +262,23 @@ def main(argv=None) -> int:
         "spec_hashes": collect_spec_hashes(manifest_path),
         "regression_tol": REGRESSION_TOL,
         "elapsed_s": round(time.perf_counter() - t0, 3),
+        "assets_qa": {
+            "ok": assets_qa["ok"],
+            "counts": assets_qa["counts"],
+            "errors": assets_qa["errors"],
+            "elapsed_s": assets_qa["elapsed_s"],
+        },
         "cases": cases,
-        "all_ok": all(c["ok"] for c in cases),
+        "all_ok": bool(assets_qa["ok"]) and all(c["ok"] for c in cases),
     }
 
     print_table(result)
+    print(f"Assets QA: {'PASS' if assets_qa['ok'] else 'FAIL'} "
+          f"({assets_qa['counts']['components']} comps / {assets_qa['counts']['materials']} mats / "
+          f"{assets_qa['counts']['corpus_entries']} corpus, {len(assets_qa['errors'])} error(s))")
+    if not assets_qa["ok"]:
+        for err in assets_qa["errors"]:
+            print("  FAIL", err)
 
     if args.json_out:
         os.makedirs(os.path.dirname(os.path.abspath(args.json_out)), exist_ok=True)
@@ -249,10 +296,12 @@ def main(argv=None) -> int:
         with open(args.baseline, encoding="utf-8") as f:
             base = json.load(f)
         regs = compare_with_baseline(result, base)
-        if regs:
+        if regs or not assets_qa["ok"]:
             print("REGRESSIONS DETECTED:")
             for r in regs:
                 print("  -", r)
+            for err in assets_qa["errors"]:
+                print("  - [assets_qa]", err)
             return 1
         print(f"REGRESSION CHECK PASSED (baseline: {base.get('generated_at')}, {base.get('blender_version')})")
         return 0

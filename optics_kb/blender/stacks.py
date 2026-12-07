@@ -35,20 +35,12 @@ except Exception:                     # noqa: BLE001
     Vector = None
 
 
-# 默认材料视觉样式（sRGB hex, metallic, roughness, transmission, alpha）
-LAYER_STYLES: dict[str, dict] = {
-    "glass_fused_silica": {"hex": "#DCE8F2", "rough": 0.12, "metal": 0.0, "trans": 0.55, "alpha": 0.85, "label": "Fused silica"},
-    "metal_gold":         {"hex": "#E8B33C", "rough": 0.22, "metal": 1.0, "trans": 0.0,  "alpha": 1.0,  "label": "Au"},
-    "film_poly_linbo3":   {"hex": "#38AC9B", "rough": 0.18, "metal": 0.0, "trans": 0.45, "alpha": 0.82, "label": "LiNbO3"},
-    "phc_sio2":           {"hex": "#BFD9EE", "rough": 0.15, "metal": 0.0, "trans": 0.50, "alpha": 0.78, "label": "SiO2"},
-    "phc_ta2o5":          {"hex": "#6E9BC5", "rough": 0.18, "metal": 0.0, "trans": 0.45, "alpha": 0.82, "label": "Ta2O5"},
-    "ito":                {"hex": "#9CC6B0", "rough": 0.20, "metal": 0.2, "trans": 0.50, "alpha": 0.80, "label": "ITO"},
-    "silicon":            {"hex": "#4A525A", "rough": 0.25, "metal": 0.4, "trans": 0.0,  "alpha": 1.0,  "label": "Si"},
-}
-
-
+from optics_kb.core import materials as _mats
 from optics_kb.core.utils import hex_to_linear as _hex_lin, srgb_to_linear as _srgb_to_linear
 from optics_kb.paths import COMPONENTS_SPEC
+
+# 从单一数据源 references/materials_spec.json 派生叠层材质样式表（含 phc_ta2o5 / phc_sio2 等兼容别名）
+LAYER_STYLES: dict[str, dict] = _mats.all_stack_styles()
 
 
 def format_thickness(nm: float) -> str:
@@ -107,8 +99,8 @@ def fig1_layers(spec_path: str | None = None) -> list[dict]:
         "role": "front Bragg mirror",
         "repeat": 10,
         "sublayers": [
-            {"material": "phc_ta2o5", "label": "Ta2O5", "real_thickness_nm": 95, "display_thickness": 0.11},
-            {"material": "phc_sio2",  "label": "SiO2",  "real_thickness_nm": 135, "display_thickness": 0.11},
+            {"material": "dielectric_ta2o5", "label": "Ta2O5", "real_thickness_nm": 95, "display_thickness": 0.11},
+            {"material": "glass_SiO2",       "label": "SiO2",  "real_thickness_nm": 135, "display_thickness": 0.11},
         ],
     }
     return base + [phc]
@@ -155,8 +147,13 @@ def generate_caption(layers: list[dict], to_scale: bool = False, lang: str = "en
 
 # ============================================================ Blender 3D 构建
 def _get_or_make_mat(mat_key: str, hex_override: str | None = None):
-    style = LAYER_STYLES.get(mat_key, {"hex": "#B0B8C2", "rough": 0.35, "metal": 0.0, "trans": 0.0, "alpha": 1.0})
-    mname = f"StackMat_{mat_key}" + (f"_{hex_override.lstrip('#')}" if hex_override else "")
+    if _mats.has_material(mat_key):
+        canonical = _mats.resolve_name(mat_key)
+        style = _mats.to_stack_style(canonical)
+    else:
+        canonical = mat_key
+        style = _mats.to_stack_style("sample_material")
+    mname = f"StackMat_{canonical}" + (f"_{hex_override.lstrip('#')}" if hex_override else "")
     existing = bpy.data.materials.get(mname)
     if existing is not None:
         return existing
@@ -164,16 +161,33 @@ def _get_or_make_mat(mat_key: str, hex_override: str | None = None):
     m.use_nodes = True
     nt = m.node_tree
     b = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
-    col = _hex_lin(hex_override or style["hex"])
+    col = _hex_lin(hex_override) if hex_override else tuple(style["base_color"])
     b.inputs["Base Color"].default_value = (*col, 1.0)
     b.inputs["Metallic"].default_value = float(style.get("metal", 0.0))
     b.inputs["Roughness"].default_value = float(style.get("rough", 0.35))
+    if "IOR" in b.inputs:
+        b.inputs["IOR"].default_value = float(style.get("visual_ior", style.get("ior", 1.5)))
     if "Transmission Weight" in b.inputs:
         b.inputs["Transmission Weight"].default_value = float(style.get("trans", 0.0))
+    if "Coat Weight" in b.inputs and float(style.get("coat_weight", 0.0)) > 0.0:
+        b.inputs["Coat Weight"].default_value = float(style["coat_weight"])
     alpha = float(style.get("alpha", 1.0))
     b.inputs["Alpha"].default_value = alpha
-    if alpha < 1.0:
+    if alpha < 1.0 and hasattr(m, "surface_render_method"):
         m.surface_render_method = "DITHERED"
+    if style.get("transparent_shadow", False):
+        out = next((n for n in nt.nodes if n.type == "OUTPUT_MATERIAL"), None)
+        if out is None:
+            out = nt.nodes.new("ShaderNodeOutputMaterial")
+        lp = nt.nodes.new("ShaderNodeLightPath")
+        tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+        mix = nt.nodes.new("ShaderNodeMixShader")
+        for lk in list(out.inputs["Surface"].links):
+            nt.links.remove(lk)
+        nt.links.new(lp.outputs["Is Shadow Ray"], mix.inputs["Fac"])
+        nt.links.new(b.outputs["BSDF"], mix.inputs[1])
+        nt.links.new(tr.outputs["BSDF"], mix.inputs[2])
+        nt.links.new(mix.outputs["Shader"], out.inputs["Surface"])
     return m
 
 

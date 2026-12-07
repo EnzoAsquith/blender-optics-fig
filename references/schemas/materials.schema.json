@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/EnzoAsquith/blender-optics-fig/main/references/schemas/materials.schema.json",
+  "title": "Optical Materials Specification (Physics + Blender 5.1+ PBR)",
+  "type": "object",
+  "required": ["meta", "aliases", "materials"],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": ["schema_version", "title", "blender_target"],
+      "properties": {
+        "schema_version": { "type": "string" },
+        "title": { "type": "string" },
+        "blender_target": { "type": "string" },
+        "units": { "type": "string" },
+        "note": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "aliases": {
+      "type": "object",
+      "additionalProperties": { "type": "string", "pattern": "^[A-Za-z0-9_]+$" }
+    },
+    "materials": {
+      "type": "object",
+      "minProperties": 1,
+      "patternProperties": {
+        "^[A-Za-z0-9_]+$": { "$ref": "#/$defs/material" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "$defs": {
+    "rgb": {
+      "type": "array",
+      "items": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "n_entry": {
+      "oneOf": [
+        { "type": "number", "minimum": 1.0 },
+        {
+          "type": "object",
+          "required": ["n_o", "n_e"],
+          "properties": {
+            "n_o": { "type": "number", "minimum": 1.0 },
+            "n_e": { "type": "number", "minimum": 1.0 }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["n_x", "n_y", "n_z"],
+          "properties": {
+            "n_x": { "type": "number", "minimum": 1.0 },
+            "n_y": { "type": "number", "minimum": 1.0 },
+            "n_z": { "type": "number", "minimum": 1.0 }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "material": {
+      "type": "object",
+      "required": ["name_en", "name_zh", "label", "material_class", "physics", "pbr"],
+      "properties": {
+        "name_en": { "type": "string", "minLength": 1 },
+        "name_zh": { "type": "string", "minLength": 1 },
+        "label": { "type": "string", "minLength": 1 },
+        "material_class": {
+          "type": "string",
+          "enum": [
+            "glass",
+            "metal",
+            "semiconductor",
+            "crystal",
+            "dielectric",
+            "coating",
+            "polymer",
+            "liquid",
+            "generic"
+          ]
+        },
+        "physics": {
+          "type": "object",
+          "required": ["birefringent", "transparent_band_um", "source"],
+          "properties": {
+            "birefringent": { "type": "boolean" },
+            "n_default": { "type": "number", "minimum": 1.0 },
+            "n_by_wavelength": {
+              "type": "object",
+              "additionalProperties": { "$ref": "#/$defs/n_entry" }
+            },
+            "complex_nk": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "required": ["n", "k"],
+                "properties": {
+                  "n": { "type": "number", "minimum": 0.0 },
+                  "k": { "type": "number", "minimum": 0.0 }
+                },
+                "additionalProperties": false
+              }
+            },
+            "transparent_band_um": { "type": "string", "minLength": 1 },
+            "source": { "type": "string", "minLength": 1 },
+            "note": { "type": "string" }
+          },
+          "additionalProperties": true
+        },
+        "pbr": {
+          "type": "object",
+          "required": [
+            "base_color",
+            "metallic",
+            "roughness",
+            "ior",
+            "visual_ior",
+            "transmission_weight",
+            "transparent_shadow"
+          ],
+          "properties": {
+            "base_color": { "$ref": "#/$defs/rgb" },
+            "hex": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+            "metallic": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+            "roughness": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+            "ior": { "type": "number", "minimum": 1.0 },
+            "visual_ior": { "type": "number", "minimum": 1.0 },
+            "transmission_weight": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+            "alpha": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+            "coat_weight": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+            "transparent_shadow": { "type": "boolean" }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

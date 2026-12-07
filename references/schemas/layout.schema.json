@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://local/optics/layout.schema.json",
+  "$id": "https://raw.githubusercontent.com/EnzoAsquith/blender-optics-fig/main/references/schemas/layout.schema.json",
   "title": "Solved 3D layout (layout_solver.py output)",
   "description": "一个拓扑模板解算后的世界坐标布局。所有坐标为 mm，右手系，+Z 上。",
   "type": "object",

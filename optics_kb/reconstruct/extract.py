@@ -4,7 +4,7 @@ reconstruct/extract.py — D1 从 2D 光学示意图提取元件与光束像素�
 
 功能：
   1. 解析参考 PDF 真文字层：分离底部图例区（编号 -> 语义描述）与主图区（编号 -> 归一化 2D 坐标）。
-  2. 将图例文本自动映射到 components_spec.json 的 27 类标准元件词表，记录精确匹配与功能近似降级。
+  2. 将图例文本自动映射到 components_spec.json 的标准元件词表，记录精确匹配与功能近似降级。
   3. 对参考 PNG 执行 RGB 颜色分割，提取 800 nm 红光掩膜与 THz 橙光掩膜，计算任意两检测元件之间
      2D 连线走廊的光束像素覆盖率（用于后续拓扑连接推断）。
   4. 支持对旧版描边 PDF（通过 `--legacy-pdf` 传入）做对照诊断，如实暴露
@@ -182,13 +182,13 @@ def extract_from_reference(pdf_path: str, png_path: str, legacy_pdf_path: str | 
         if cid is None:
             failures.append({
                 "code": "F_UNKNOWN_COMPONENT",
-                "detail": f"标号 {n} ({desc}) 无法映射到 27 类元件词表",
+                "detail": f"标号 {n} ({desc}) 无法映射到标准元件词表",
             })
             continue
         if match_kind == "approx":
             failures.append({
                 "code": "F_VOCAB_APPROX",
-                "detail": f"标号 {n} ({desc}) 在 27 元件词表中无同名件，功能近似映射为 `{cid}`",
+                "detail": f"标号 {n} ({desc}) 在标准元件词表中无同名件，功能近似映射为 `{cid}`",
             })
         type_counts[cid] = type_counts.get(cid, 0) + 1
         nodes.append({

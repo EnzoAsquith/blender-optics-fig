@@ -1,12 +1,13 @@
 {
-  "generated_at": "2026-12-02T16:18:08",
+  "generated_at": "2026-12-07T10:47:55",
   "blender_version": "Blender 5.1.0",
   "spec_hashes": {
-    "references/components_spec.json": "60461f3c7184272e716e8ba94a247f293d3e45e469a5c6867f9b1163b2aa58cb",
+    "references/components_spec.json": "ef081ccb4d0bb129f3e084111709897943a74381941fe50b7b4463be36a6c8db",
+    "references/materials_spec.json": "837e7cdcd371ae9c69d71e50513b764ec6ae8efe8a67b77da0ff08e1cd073fe9",
     "references/topology_templates.json": "9176d84457dc23f10a7166e2ad816ee7c8717ab10a93ec3b2985d0ea5d55bb08",
     "optics_kb/checks/thresholds.json": "0067a851eed8beac8de168d285522f1e3fc48464fd8310f0900d52bbbd14702a",
     "specs/pump_probe_demo.yaml": "98a6f730fc872feb77437f0acad8992e183cf904a71900c0af2ebc3a7721e5c3",
-    "specs/fig1_device.yaml": "0fc0407e3a078036c0f38e72d95b455df0a244c0c052bd19ec6e37c44ff3e67a"
+    "specs/fig1_device.yaml": "182903b0bc57c185862972ee9df12d53dd7014eb294c7a10fc1f17ff91cd3f3b"
   },
   "regression_tol": {
     "max_angle_rise_deg": 0.005,
@@ -15,7 +16,19 @@
     "max_delta_e_rise": 1.0,
     "max_bbox_diff_rise": 0.01
   },
-  "elapsed_s": 10.231,
+  "elapsed_s": 20.861,
+  "assets_qa": {
+    "ok": true,
+    "counts": {
+      "components": 32,
+      "materials": 30,
+      "material_aliases": 7,
+      "templates": 5,
+      "corpus_entries": 18
+    },
+    "errors": [],
+    "elapsed_s": 0.931
+  },
   "cases": [
     {
       "kind": "template",
@@ -25,7 +38,7 @@
       "physics_errors": 0,
       "worst_angle_deg": 0.00424,
       "min_gap_mm": 5.301,
-      "elapsed_s": 3.75
+      "elapsed_s": 4.066
     },
     {
       "kind": "template",
@@ -35,7 +48,7 @@
       "physics_errors": 0,
       "worst_angle_deg": 0.0,
       "min_gap_mm": 57.0,
-      "elapsed_s": 0.063
+      "elapsed_s": 0.068
     },
     {
       "kind": "template",
@@ -45,7 +58,7 @@
       "physics_errors": 0,
       "worst_angle_deg": 0.0,
       "min_gap_mm": 5.303,
-      "elapsed_s": 1.006
+      "elapsed_s": 1.06
     },
     {
       "kind": "template",
@@ -55,7 +68,7 @@
       "physics_errors": 0,
       "worst_angle_deg": 1e-06,
       "min_gap_mm": 19.447,
-      "elapsed_s": 0.124
+      "elapsed_s": 0.141
     },
     {
       "kind": "template",
@@ -77,10 +90,10 @@
       "bbox_max_diff": null,
       "max_label_iou": 0.0,
       "min_font_pt": 6.2,
-      "whitespace_ratio": 0.7746,
+      "whitespace_ratio": 0.7747,
       "physics_ok": true,
       "visual_ok": true,
-      "elapsed_s": 5.674
+      "elapsed_s": 14.476
     },
     {
       "kind": "figure",
@@ -92,10 +105,10 @@
       "bbox_max_diff": null,
       "max_label_iou": 0.0,
       "min_font_pt": 5.8,
-      "whitespace_ratio": 0.3518,
+      "whitespace_ratio": 0.3562,
       "physics_ok": null,
       "visual_ok": true,
-      "elapsed_s": 4.425
+      "elapsed_s": 5.27
     }
   ],
   "all_ok": true

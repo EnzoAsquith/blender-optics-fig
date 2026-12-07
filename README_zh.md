@@ -15,7 +15,7 @@
 
 ## 效果展示
 
-| 3D THz-TDS 光路图（`120 mm`） | 多层光子晶体器件图（`85 mm` 单栏图） | 27 个程序化光学元件库 |
+| 3D THz-TDS 光路图（`120 mm`） | 多层光子晶体器件图（`85 mm` 单栏图） | 32 个程序化光学元件库 |
 | :---: | :---: | :---: |
 | ![THz-TDS 效果展示](docs/assets/thz_tds_showcase.png) | ![Fig.1 器件效果展示](docs/assets/fig1_device_showcase.png) | ![元件接触表效果展示](docs/assets/contact_sheet_showcase.png) |
 
@@ -23,7 +23,7 @@
 
 ## 核心能力
 
-- **单一事实源光学元件词表（`references/components_spec.json`）**：内置 27 类参数化光学元件（透镜、反射镜、离轴抛物面镜 OAP、立方分束器、波片、光学延迟线、多层膜叠层、探测器等），支持双档细节等级 LOD（`schematic` 示意档 ≤ 2,000 面 / `hero` 精细档 ≤ 50,000 面）。
+- **单一事实源光学元件词表（`references/components_spec.json`, v1.3.0）**：内置 32 类参数化光学元件（透镜、消色差/非球面双胶合透镜、反射镜、离轴抛物面镜 OAP、立方分束器、波片、带通/陷波滤光片、法拉第光隔离器、光纤准直器、3D Bezier/盘绕卷单模光纤跳线、光学延迟线、多层膜叠层、探测器等），依托 30 种标准光学材料（`references/materials_spec.json`），支持双档细节等级 LOD（`schematic` 示意档 ≤ 2,000 面 / `hero` 精细档 ≤ 50,000 面）。
 - **3D 物理布局求解器（`optics_kb.core.layout_solver`）**：将抽象光路拓扑求解为物理成立的 3D 坐标与姿态（端口轴线夹角误差 < 0.01°，元件包围盒间距 ≥ 5 mm），不可解时输出结构化冲突错误码。
 - **高斯光束物理计算（`optics_kb.core.optics_math`）**：内置解析光斑半径 $w(z)$、瑞利长度 $z_R$、ABCD 矩阵传播、数值孔径 NA 半角与菲涅耳反射率计算，直接驱动 3D 光束包络建模。
 - **声明式图规格 DSL（`optics_kb.pipeline.figure`）**：单条命令完成 `build | render | annotate | all --check`，支持 `--set` 单参数覆盖与全链路哈希溯源复现（`optics_kb.pipeline.provenance`）。
@@ -59,13 +59,17 @@ blender-optics-fig/
 ### 1. 宿主 Python 环境（Python 3.12+）
 
 ```bash
-git clone https://github.com/<your-username>/blender-optics-fig.git
+git clone https://github.com/EnzoAsquith/blender-optics-fig.git
 cd blender-optics-fig
 
-pip install -r requirements.txt
-# 以可编辑模式安装后，可在任意本地项目中直接调用 `optics-*` CLI 命令：
+# 标准非可编辑安装（wheel 自动随包附带 references/ 资产，可在任意目录直接调用）：
+pip install .
+
+# 或可编辑开发安装（在任意本地项目中直接调用 `optics-*` CLI 命令）：
 pip install -e .
 ```
+
+> **版本号说明**：包与流水线引擎版本为 `v2.0.0`（`pyproject.toml`）；光学资产词表独立演进（`components_spec.json` 为 `v1.3.0` / 32 个元件，`materials_spec.json` 为 `v1.0.0` / 30 种标准材质 + 7 别名）。
 
 ### 2. Blender 5.0+（已在 Blender 5.1.0 验证）
 
@@ -107,8 +111,8 @@ python -m optics_kb.pipeline.figure all specs/thz_tds.yaml --out out/thz_532nm -
 python -m optics_kb.pipeline.provenance record specs/fig1_device.yaml --out out/prov_demo
 python -m optics_kb.pipeline.provenance --reproduce out/prov_demo/provenance.json
 
-# 5. 在 Blender 无头模式下渲染 27 元件双档 LOD 接触表
-blender -b --python-exit-code 1 -P build_all.py -- --lod both --res 1600 1200 --out out/
+# 5. 在 Blender 无头模式下渲染 32 元件双档 LOD 接触表
+blender -b --python-exit-code 1 -P build_all.py -- --lod both --res 3200 2000 --out out/
 ```
 
 执行 `pip install -e .` 后，还可直接使用简短命令：`optics-figure`、`optics-layout`、`optics-validate`、`optics-provenance`、`optics-export`。
@@ -121,7 +125,7 @@ blender -b --python-exit-code 1 -P build_all.py -- --lod both --res 1600 1200 --
 
 ```bash
 # 示例：克隆至 Claude Code 全局技能目录（或 ~/.codex/skills/、~/.gemini/antigravity/skills/、~/.cursor/skills/）
-git clone https://github.com/<your-username>/blender-optics-fig.git ~/.claude/skills/blender-optics-fig
+git clone https://github.com/EnzoAsquith/blender-optics-fig.git ~/.claude/skills/blender-optics-fig
 ```
 
 ---
@@ -149,7 +153,14 @@ git clone https://github.com/<your-username>/blender-optics-fig.git ~/.claude/sk
 ## 测试与顶刊语料复现
 
 ```bash
-# 纯 Python 测试套件（无需 Blender）
+# 素材增量入库质检与 SKILL.md 路由索引同步校验
+python scripts/sync_skill_index.py --check
+python scripts/validate_assets.py --blender auto
+python eval/run_all.py --assets-only
+python corpus/verify_structured_corpus.py --offline
+
+# 纯 Python 与 pytest 测试套件（无需 Blender；未安装 Blender 时自动优雅跳过渲染子测试）
+pytest tests/test_materials.py tests/test_wave1_components.py tests/test_asset_pipeline.py -v
 python tests/test_optics_math.py
 python tests/test_layout.py
 python tests/test_annotate.py
@@ -165,7 +176,7 @@ blender -b --python-exit-code 1 -P tests/test_builders.py
 blender -b --python-exit-code 1 -P tests/test_lod.py
 blender -b --python-exit-code 1 -P tests/test_stacks.py
 
-# 端到端出图、溯源与基线回归测试（需要 Blender）
+# 端到端出图、溯源与基线回归测试（需要 Blender >= 5.0）
 python tests/test_figure.py
 python tests/test_provenance.py
 python tests/test_eval.py

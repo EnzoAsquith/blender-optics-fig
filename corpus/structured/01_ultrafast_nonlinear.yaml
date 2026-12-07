@@ -1,0 +1,613 @@
+schema_version: "1.0.0"
+category: "ultrafast_nonlinear"
+category_zh: "超快与非线性光学"
+
+entries:
+  - source_id: "uf_01_pump_probe_tomography"
+    title: "Ultrafast pump-probe phase-randomized tomography"
+    title_zh: "超快泵浦-探测相位随机化量子层析光路"
+    category: "ultrafast_nonlinear"
+    subcategory: "pump_probe_and_shg"
+    source_mode: "topology"
+    provenance:
+      source_type: "oa_journal"
+      doi: "10.1038/s41377-025-01789-y"
+      arxiv_id: null
+      pmcid: "PMC11882910"
+      url: "https://doi.org/10.1038/s41377-025-01789-y"
+      journal_or_vendor: "Light: Science & Applications"
+      year: 2025
+      authors: "Filippo Glerean, Enrico Maria Rigoni, Giacomo Jarc et al."
+      figure_ref: "Fig. 2a"
+      license: "CC-BY-4.0"
+      attribution_note: "Structured topology abstraction extracted from OA Fig. 2a caption and experimental description; no original figure image copied."
+    beams:
+      - id: "b_opa_sig"
+        label: "OPA Signal (pump / probe)"
+        band: "NIR"
+        wavelength_nm: 1300
+        color_hex: "#E6001A"
+        false_color: true
+        profile: "collimated"
+        style_note: "NIR telecom/SWIR false-color crimson; annotate false-color in legend."
+      - id: "b_opa_idl"
+        label: "OPA Idler (ω_IDL -> SHG)"
+        band: "MIR"
+        wavelength_nm: 2600
+        color_hex: "#CC3300"
+        false_color: true
+        profile: "collimated"
+        style_note: "SWIR/MIR idler driving frequency doubling to match ω_SIG = 2ω_IDL."
+      - id: "b_lo_shg"
+        label: "Local Oscillator (SHG of idler)"
+        band: "NIR"
+        wavelength_nm: 1300
+        color_hex: "#FF6B35"
+        false_color: true
+        profile: "collimated"
+        style_note: "Distinct warm orange-red pseudo-color to distinguish LO from probe arm before homodyne mixing."
+    topology:
+      summary: "Dual-output OPA produces synchronized signal (ω_SIG) and idler (ω_IDL) femtosecond pulses. The signal splits into a chopped pump arm with mechanical delay line and a weak probe arm interrogating the sample; the idler is frequency-doubled in a nonlinear BBO crystal and phase-modulated by a piezo mirror to serve as a local oscillator (LO) that interferes with the transmitted probe on a 50:50 beamsplitter into a balanced homodyne photodetector."
+      nodes:
+        - id: "OPA"
+          component: "laser_source"
+          in_library: true
+          fallback_component: null
+          role: "Ultrafast OPA source (signal + idler)"
+        - id: "DM_SEP"
+          component: "dichroic_mirror"
+          in_library: true
+          fallback_component: null
+          role: "Signal / idler separator"
+        - id: "PBS_SPLIT"
+          component: "polarizing_bs_cube"
+          in_library: false
+          fallback_component: "bs_cube"
+          role: "Pump / probe variable splitter (with HWP)"
+        - id: "HWP1"
+          component: "waveplate_half"
+          in_library: true
+          fallback_component: null
+          role: "Pump/probe power ratio control"
+        - id: "CHOP"
+          component: "optical_chopper"
+          in_library: false
+          fallback_component: "pinhole"
+          role: "Pump lock-in modulation chopper"
+        - id: "DL_PUMP"
+          component: "delay_line"
+          in_library: true
+          fallback_component: null
+          role: "Pump-probe optical delay τ"
+        - id: "L_FOC"
+          component: "aspheric_achromatic_lens"
+          in_library: false
+          fallback_component: "lens_biconvex"
+          role: "Achromatic focusing lens onto sample"
+        - id: "SAMPLE"
+          component: "sample_stage"
+          in_library: true
+          fallback_component: null
+          role: "Condensed-matter sample"
+        - id: "L_COL"
+          component: "aspheric_achromatic_lens"
+          in_library: false
+          fallback_component: "lens_biconvex"
+          role: "Probe recollimation lens"
+        - id: "BPF_PROBE"
+          component: "optical_filter_bandpass_notch"
+          in_library: false
+          fallback_component: "thz_filter"
+          role: "Spectral bandpass filter rejecting scattered pump"
+        - id: "BBO_SHG"
+          component: "nonlinear_crystal"
+          in_library: false
+          fallback_component: "znte_crystal"
+          role: "BBO crystal for idler SHG (2ω_IDL = ω_SIG)"
+        - id: "PZT_LO"
+          component: "piezo_mirror_stage"
+          in_library: false
+          fallback_component: "mirror_flat_45"
+          role: "Piezo phase shifter scanning LO phase φ"
+        - id: "BS_HOMO"
+          component: "bs_cube"
+          in_library: true
+          fallback_component: null
+          role: "50:50 homodyne mixer beamsplitter"
+        - id: "BPD"
+          component: "balanced_photodetector"
+          in_library: false
+          fallback_component: "detector_photodiode"
+          role: "Balanced homodyne photodiode detector"
+      branches:
+        - branch_id: "pump_branch"
+          beam_id: "b_opa_sig"
+          path: ["OPA", "DM_SEP", "HWP1", "PBS_SPLIT", "CHOP", "DL_PUMP", "L_FOC", "SAMPLE"]
+          relation: "Pump arm split at PBS_SPLIT, modulated by chopper, delayed by τ, and focused onto SAMPLE."
+        - branch_id: "probe_branch"
+          beam_id: "b_opa_sig"
+          path: ["PBS_SPLIT", "L_FOC", "SAMPLE", "L_COL", "BPF_PROBE", "BS_HOMO", "BPD"]
+          relation: "Weak probe passes through SAMPLE, filtered from stray pump, and mixes at BS_HOMO."
+        - branch_id: "lo_shg_branch"
+          beam_id: "b_opa_idl"
+          path: ["DM_SEP", "BBO_SHG"]
+          relation: "Idler reflected from DM_SEP enters BBO crystal for SHG."
+        - branch_id: "lo_heterodyne_branch"
+          beam_id: "b_lo_shg"
+          path: ["BBO_SHG", "PZT_LO", "BS_HOMO", "BPD"]
+          relation: "SHG local oscillator phase-swept via PZT_LO and combined with probe at BS_HOMO for balanced detection."
+    camera_composition:
+      preset: "B"
+      projection: "ORTHO"
+      azimuth_deg: 32.0
+      elevation_deg: 24.0
+      style_tier: "S1"
+      target_width_mm: 174
+      label_mode: "callout"
+      not_to_scale: false
+      notes: "Three-arm parallel layout (pump, probe, LO) reads cleanly in 3/4 orthographic axonometric view; keep delay stage and piezo arrow axes aligned with +X/+Y."
+    components:
+      covered:
+        - "laser_source"
+        - "dichroic_mirror"
+        - "waveplate_half"
+        - "delay_line"
+        - "sample_stage"
+        - "bs_cube"
+      gaps:
+        - id: "polarizing_bs_cube"
+          name_en: "Polarizing beamsplitter cube (PBS)"
+          name_zh: "偏振分束立方 (PBS)"
+          category: "passive_splitter"
+          closest_fallback: "bs_cube"
+          reason: "Variable pump/probe splitting with HWP requires distinct s/p polarization semantics."
+        - id: "optical_chopper"
+          name_en: "Optical chopper wheel"
+          name_zh: "光学斩波器"
+          category: "modulator"
+          closest_fallback: "pinhole"
+          reason: "Slotted rotating wheel icon is universal in lock-in pump-probe schematics."
+        - id: "aspheric_achromatic_lens"
+          name_en: "Achromatic doublet / molded aspheric lens"
+          name_zh: "消色差双胶合 / 非球面透镜"
+          category: "passive_refractive"
+          closest_fallback: "lens_biconvex"
+          reason: "Broadband ultrafast focusing requires cemented doublet profile rather than thick singlet."
+        - id: "optical_filter_bandpass_notch"
+          name_en: "Spectral bandpass / edge / notch filter"
+          name_zh: "带通 / 截止 / 陷波光学滤光片"
+          category: "passive_filter"
+          closest_fallback: "thz_filter"
+          reason: "Normal-incidence dielectric spectral filter for UV/VIS/NIR, distinct from Si THz wafer."
+        - id: "nonlinear_crystal"
+          name_en: "Nonlinear optical crystal (BBO/LBO/PPLN/PPKTP)"
+          name_zh: "非线性光学晶体（SHG/SFG/OPA/SPDC）"
+          category: "crystal"
+          closest_fallback: "znte_crystal"
+          reason: "General χ(2) frequency-conversion crystal with phase-matching mount/oven."
+        - id: "piezo_mirror_stage"
+          name_en: "Piezo-actuated mirror / translation stage (PZT)"
+          name_zh: "压电微动反射镜 / 平移台 (PZT)"
+          category: "actuator"
+          closest_fallback: "mirror_flat_45"
+          reason: "Sub-wavelength optical phase modulation requires PZT actuator visual cue."
+        - id: "balanced_photodetector"
+          name_en: "Balanced photodetector (BPD)"
+          name_zh: "平衡光电探测器 (BPD)"
+          category: "detector"
+          closest_fallback: "detector_photodiode"
+          reason: "Dual-port differential photodiode housing for homodyne/EOS readout."
+    materials:
+      covered:
+        - "glass_NBK7"
+        - "glass_fused_silica"
+        - "metal_protected_silver"
+        - "metal_aluminum"
+        - "metal_anodized_black"
+      gaps:
+        - id: "crystal_bbo_lbo"
+          name_en: "Borate nonlinear crystal (BBO / LBO / YCOB)"
+          name_zh: "硼酸盐非线性晶体 (BBO/LBO/YCOB)"
+          optical_class: "nonlinear_crystal"
+          ior_or_note: "n ≈ 1.61–1.67, transparent UV–NIR clear crystal with subtle cyan-tint highlight"
+        - id: "coating_ito_dichroic"
+          name_en: "Dichroic / ITO interference coating"
+          name_zh: "二向色 / ITO 干涉镀膜"
+          optical_class: "thin_film_coating"
+          ior_or_note: "Angle-dependent iridescent multilayer coating missing from material_hints"
+        - id: "semiconductor_ingaas_mct"
+          name_en: "InGaAs / MCT infrared photodiode window"
+          name_zh: "InGaAs / MCT 红外光敏半导体"
+          optical_class: "detector_semiconductor"
+          ior_or_note: "SWIR/MIR active area for 1.3–10 µm detection"
+
+  - source_id: "uf_02_zscan_biocl"
+    title: "Third-order optical nonlinearity and passively Q-switching operation with BiOCl nanosheets at 1.3 µm"
+    title_zh: "1.34 µm 开孔/闭孔 Z-scan 三阶非线性测量光路"
+    category: "ultrafast_nonlinear"
+    subcategory: "z_scan"
+    source_mode: "topology"
+    provenance:
+      source_type: "oa_journal"
+      doi: "10.1364/OE.483978"
+      arxiv_id: null
+      pmcid: null
+      url: "https://doi.org/10.1364/OE.483978"
+      journal_or_vendor: "Optics Express"
+      year: 2023
+      authors: "Cong Zhang, Hongwei Chu, Zhongben Pan et al."
+      figure_ref: "Z-scan experimental setup (Vol. 31, Issue 4, pp. 6704–6712)"
+      license: "Optica Open Access Publishing Agreement v2 (VOR-OA)"
+      attribution_note: "Structured topology abstraction derived from Optica OA article metadata and experimental Z-scan description; no figure image copied."
+    beams:
+      - id: "b_1340"
+        label: "1.34 µm Pulsed Excitation"
+        band: "NIR"
+        wavelength_nm: 1340
+        color_hex: "#E6001A"
+        false_color: true
+        profile: "focused_cone"
+        style_note: "Gaussian beam waist at focal plane z = 0 must show realistic converging/diverging cone envelope."
+    topology:
+      summary: "A 1.34 µm pulsed laser passes through a HWP+PBS variable attenuator and a reference beamsplitter (BS1 -> PD_REF) to monitor pulse energy. A focusing lens creates a tight Gaussian waist through which a BiOCl nanosheet cuvette is scanned along ±Z on a motorized linear translation stage. Behind the sample, BS2 splits the transmitted beam into an open-aperture (OA) detector branch measuring β_eff and a closed-aperture (CA) branch with a far-field variable iris diaphragm measuring n2."
+      nodes:
+        - id: "LASER"
+          component: "laser_source"
+          in_library: true
+          fallback_component: null
+          role: "1.34 µm pulsed laser source"
+        - id: "HWP"
+          component: "waveplate_half"
+          in_library: true
+          fallback_component: null
+          role: "Attenuator half-wave plate"
+        - id: "PBS_ATT"
+          component: "polarizing_bs_cube"
+          in_library: false
+          fallback_component: "bs_cube"
+          role: "Variable attenuator PBS (dumps rejected polarization)"
+        - id: "DUMP"
+          component: "beam_dump"
+          in_library: true
+          fallback_component: null
+          role: "Attenuator rejected beam trap"
+        - id: "BS_REF"
+          component: "bs_plate"
+          in_library: true
+          fallback_component: null
+          role: "Reference tap beamsplitter"
+        - id: "PD_REF"
+          component: "detector_photodiode"
+          in_library: true
+          fallback_component: null
+          role: "Reference pulse-energy InGaAs detector"
+        - id: "L_FOCUS"
+          component: "lens_plano_convex"
+          in_library: true
+          fallback_component: null
+          role: "Z-scan focusing lens (forms waist at z=0)"
+        - id: "STAGE_Z"
+          component: "piezo_mirror_stage"
+          in_library: false
+          fallback_component: "sample_stage"
+          role: "Motorized linear Z-translation stage"
+        - id: "CUVETTE"
+          component: "gas_cell_cuvette"
+          in_library: false
+          fallback_component: "sample_stage"
+          role: "Quartz cuvette containing BiOCl nanosheet dispersion"
+        - id: "BS_OACA"
+          component: "bs_cube"
+          in_library: true
+          fallback_component: null
+          role: "50:50 splitter separating OA and CA detection arms"
+        - id: "L_OA"
+          component: "lens_plano_convex"
+          in_library: true
+          fallback_component: null
+          role: "Open-aperture collection lens"
+        - id: "PD_OA"
+          component: "detector_photodiode"
+          in_library: true
+          fallback_component: null
+          role: "Open-aperture InGaAs detector (β_eff)"
+        - id: "IRIS_CA"
+          component: "iris_aperture"
+          in_library: false
+          fallback_component: "pinhole"
+          role: "Far-field closed-aperture variable iris (S ≈ 0.2)"
+        - id: "PD_CA"
+          component: "detector_photodiode"
+          in_library: true
+          fallback_component: null
+          role: "Closed-aperture InGaAs detector (n2)"
+      branches:
+        - branch_id: "attenuator_dump"
+          beam_id: "b_1340"
+          path: ["LASER", "HWP", "PBS_ATT", "DUMP"]
+          relation: "Rejected polarization sent to beam dump for smooth intensity control."
+        - branch_id: "reference_arm"
+          beam_id: "b_1340"
+          path: ["PBS_ATT", "BS_REF", "PD_REF"]
+          relation: "Small fraction tapped to reference detector to normalize laser fluctuations."
+        - branch_id: "open_aperture_arm"
+          beam_id: "b_1340"
+          path: ["BS_REF", "L_FOCUS", "CUVETTE", "BS_OACA", "L_OA", "PD_OA"]
+          relation: "Full transmitted beam focused through scanning cuvette and collected onto PD_OA."
+        - branch_id: "closed_aperture_arm"
+          beam_id: "b_1340"
+          path: ["BS_OACA", "IRIS_CA", "PD_CA"]
+          relation: "Reflected arm clipped by variable iris diaphragm before PD_CA to resolve Kerr self-focusing."
+    camera_composition:
+      preset: "A"
+      projection: "ORTHO"
+      azimuth_deg: 0.0
+      elevation_deg: 6.0
+      style_tier: "S1"
+      target_width_mm: 120
+      label_mode: "direct"
+      not_to_scale: false
+      notes: "Linear optical axis makes near-front orthographic preset A ideal so the ±z translation arrow and Gaussian beam waist envelope are unmistakable."
+    components:
+      covered:
+        - "laser_source"
+        - "waveplate_half"
+        - "beam_dump"
+        - "bs_plate"
+        - "detector_photodiode"
+        - "lens_plano_convex"
+        - "bs_cube"
+      gaps:
+        - id: "polarizing_bs_cube"
+          name_en: "Polarizing beamsplitter cube (PBS)"
+          name_zh: "偏振分束立方 (PBS)"
+          category: "passive_splitter"
+          closest_fallback: "bs_cube"
+          reason: "Standard variable optical attenuator pairs HWP with a PBS."
+        - id: "piezo_mirror_stage"
+          name_en: "Piezo / motorized linear translation stage"
+          name_zh: "压电 / 电动一维平移台"
+          category: "actuator"
+          closest_fallback: "sample_stage"
+          reason: "Z-scan requires an explicit axial ±z rail stage distinct from static sample platform."
+        - id: "gas_cell_cuvette"
+          name_en: "Optical cuvette / gas sample cell"
+          name_zh: "液体比色皿 / 气体样品池"
+          category: "sample_cell"
+          closest_fallback: "sample_stage"
+          reason: "Transparent quartz liquid cell with meniscus/interior medium is standard for Z-scan and spectroscopy."
+        - id: "iris_aperture"
+          name_en: "Variable iris diaphragm"
+          name_zh: "可变孔径光阑"
+          category: "support"
+          closest_fallback: "pinhole"
+          reason: "Macroscopic adjustable iris (mm-scale) with leaf-blade visual cue differs from 50 µm confocal pinhole."
+    materials:
+      covered:
+        - "glass_NBK7"
+        - "glass_fused_silica"
+        - "metal_aluminum"
+        - "metal_anodized_black"
+      gaps:
+        - id: "semiconductor_ingaas_mct"
+          name_en: "InGaAs / MCT infrared photodiode window"
+          name_zh: "InGaAs / MCT 红外光敏半导体"
+          optical_class: "detector_semiconductor"
+          ior_or_note: "Required for 1.34 µm NIR photodiode sensor faces"
+
+  - source_id: "uf_03_opcpa_grating_compressor"
+    title: "Experimental demonstration on 400 nm-scale bandwidth optical parametric chirped-pulse amplification based on mixed cascaded crystals"
+    title_zh: "级联晶体宽带 OPCPA 与光栅压缩器超快系统"
+    category: "ultrafast_nonlinear"
+    subcategory: "opcpa_and_grating_compressor"
+    source_mode: "topology"
+    provenance:
+      source_type: "oa_journal"
+      doi: "10.1364/OE.517431"
+      arxiv_id: null
+      pmcid: null
+      url: "https://doi.org/10.1364/OE.517431"
+      journal_or_vendor: "Optics Express"
+      year: 2024
+      authors: "Lijuan Qiu, Meizhi Sun, Xinglong Xie et al."
+      figure_ref: "OPCPA optical layout schematic (Vol. 32, Issue 5, pp. 7633–7639)"
+      license: "Optica Open Access Publishing Agreement v2 (VOR-OA)"
+      attribution_note: "Structured topology abstraction extracted from Optica OA article describing cascaded LBO/YCOB OPCPA with 532 nm SHG pump and grating-pair compressor; no figure image copied."
+    beams:
+      - id: "b_1064"
+        label: "1064 nm Nd:YAG Pump Fundamental"
+        band: "NIR"
+        wavelength_nm: 1064
+        color_hex: "#B5174F"
+        false_color: true
+        profile: "collimated"
+        style_note: "1064 nm pump fundamental before KTP SHG."
+      - id: "b_532"
+        label: "532 nm SHG Pump"
+        band: "VIS"
+        wavelength_nm: 532
+        color_hex: "#19B34D"
+        false_color: false
+        profile: "collimated"
+        style_note: "Green pump driving non-collinear OPA stages."
+      - id: "b_seed_bb"
+        label: "650–1050 nm Broadband Chirped Seed / Signal"
+        band: "NIR"
+        wavelength_nm: 800
+        color_hex: "#D81E0E"
+        false_color: true
+        profile: "collimated"
+        style_note: "Broadband 400 nm bandwidth signal; spatially dispersed rainbow fan between compressor gratings."
+    topology:
+      summary: "A 1064 nm Nd:YAG pump laser is frequency-doubled in a type-II KTP crystal to 532 nm and routed via dichroic mirrors into four cascaded non-collinear OPA stages (two LBO crystals tuned near 880 nm + two YCOB crystals tuned near 750 nm). A broadband chirped seed pulse passes through a grating stretcher, receives 10^8 total gain across the mixed cascaded crystals, is separated from residual pump/idler via dichroic filters and iris, and is compressed to ~9.4 fs by a double-pass reflection grating-pair compressor plus chirped mirrors before entering the spectrometer/temporal diagnostic."
+      nodes:
+        - id: "PUMP_1064"
+          component: "laser_source"
+          in_library: true
+          fallback_component: null
+          role: "1064 nm Nd:YAG pump laser"
+        - id: "KTP_SHG"
+          component: "nonlinear_crystal"
+          in_library: false
+          fallback_component: "znte_crystal"
+          role: "Type-II KTP crystal for 532 nm SHG"
+        - id: "DM_SHG"
+          component: "dichroic_mirror"
+          in_library: true
+          fallback_component: null
+          role: "532/1064 nm dichroic separator"
+        - id: "DUMP_1064"
+          component: "beam_dump"
+          in_library: true
+          fallback_component: null
+          role: "Residual 1064 nm pump dump"
+        - id: "SEED_SRC"
+          component: "laser_source"
+          in_library: true
+          fallback_component: null
+          role: "Broadband Ti:sapphire / supercontinuum seed"
+        - id: "ISO_SEED"
+          component: "optical_isolator"
+          in_library: false
+          fallback_component: "polarizer"
+          role: "Seed optical isolator"
+        - id: "GR_STR"
+          component: "diffraction_grating"
+          in_library: false
+          fallback_component: "mirror_flat_45"
+          role: "Offner pulse-stretcher diffraction grating"
+        - id: "CM_STR"
+          component: "curved_cavity_mirror"
+          in_library: false
+          fallback_component: "oap_mirror"
+          role: "Concave spherical Offner stretcher mirror"
+        - id: "OPA_LBO"
+          component: "nonlinear_crystal"
+          in_library: false
+          fallback_component: "znte_crystal"
+          role: "Cascaded LBO OPA stages (880 nm gain)"
+        - id: "OPA_YCOB"
+          component: "nonlinear_crystal"
+          in_library: false
+          fallback_component: "znte_crystal"
+          role: "Cascaded YCOB OPA stages (750 nm gain)"
+        - id: "IRIS_IDL"
+          component: "iris_aperture"
+          in_library: false
+          fallback_component: "pinhole"
+          role: "Spatial iris blocking non-collinear idler and residual 532 nm"
+        - id: "GR_C1"
+          component: "diffraction_grating"
+          in_library: false
+          fallback_component: "mirror_flat_45"
+          role: "Compressor diffraction grating G1"
+        - id: "GR_C2"
+          component: "diffraction_grating"
+          in_library: false
+          fallback_component: "mirror_flat_45"
+          role: "Compressor diffraction grating G2"
+        - id: "ROOF_RETRO"
+          component: "prism_retroreflector"
+          in_library: true
+          fallback_component: null
+          role: "Vertical roof mirror / retroreflector for double-pass compression"
+        - id: "CM_CHIRP"
+          component: "mirror_flat_45"
+          in_library: true
+          fallback_component: null
+          role: "Dispersive chirped-mirror fine compensator"
+        - id: "SPEC_DIAG"
+          component: "spectrometer"
+          in_library: true
+          fallback_component: null
+          role: "Broadband spectrometer / pulse diagnostic"
+      branches:
+        - branch_id: "pump_shg_branch"
+          beam_id: "b_1064"
+          path: ["PUMP_1064", "KTP_SHG", "DM_SHG", "DUMP_1064"]
+          relation: "Fundamental 1064 nm doubled in KTP; unconverted 1064 nm dumped."
+        - branch_id: "pump_532_branch"
+          beam_id: "b_532"
+          path: ["DM_SHG", "OPA_LBO", "OPA_YCOB"]
+          relation: "532 nm pump routed into cascaded LBO and YCOB OPA stages at non-collinear angle."
+        - branch_id: "seed_amp_compress"
+          beam_id: "b_seed_bb"
+          path: ["SEED_SRC", "ISO_SEED", "GR_STR", "CM_STR", "OPA_LBO", "OPA_YCOB", "IRIS_IDL", "GR_C1", "GR_C2", "ROOF_RETRO", "CM_CHIRP", "SPEC_DIAG"]
+          relation: "Broadband seed stretched, parametrically amplified across LBO+YCOB, spatially filtered, double-pass compressed by G1/G2 + chirped mirrors, and characterized."
+    camera_composition:
+      preset: "B"
+      projection: "ORTHO"
+      azimuth_deg: 35.0
+      elevation_deg: 22.0
+      style_tier: "S2"
+      target_width_mm: 174
+      label_mode: "callout"
+      not_to_scale: false
+      notes: "Use two-tier modular optical table layout (top row: pump SHG + OPA cascade; bottom row: grating compressor with subtle spectral fan between GR_C1 and GR_C2)."
+    components:
+      covered:
+        - "laser_source"
+        - "dichroic_mirror"
+        - "beam_dump"
+        - "prism_retroreflector"
+        - "mirror_flat_45"
+        - "spectrometer"
+      gaps:
+        - id: "nonlinear_crystal"
+          name_en: "Nonlinear optical crystal (BBO/LBO/YCOB/KTP)"
+          name_zh: "非线性光学晶体（SHG/SFG/OPA/SPDC）"
+          category: "crystal"
+          closest_fallback: "znte_crystal"
+          reason: "Central functional elements (KTP, LBO, YCOB) with angle-tuned crystal housings."
+        - id: "diffraction_grating"
+          name_en: "Diffraction grating (reflection/transmission)"
+          name_zh: "衍射光栅（反射/透射式）"
+          category: "passive_diffractive"
+          closest_fallback: "mirror_flat_45"
+          reason: "Ruled/holographic groove texture and angular dispersion geometry essential for stretchers & compressors."
+        - id: "curved_cavity_mirror"
+          name_en: "Concave spherical / curved mirror"
+          name_zh: "凹面球面反射镜"
+          category: "passive_reflective"
+          closest_fallback: "oap_mirror"
+          reason: "Offner stretcher and reflective telescopes require symmetric concave spherical mirrors."
+        - id: "optical_isolator"
+          name_en: "Faraday optical isolator"
+          name_zh: "法拉第光隔离器"
+          category: "passive_polarization"
+          closest_fallback: "polarizer"
+          reason: "Prevents amplified spontaneous emission / back-reflections into seed oscillator."
+        - id: "iris_aperture"
+          name_en: "Variable iris diaphragm"
+          name_zh: "可变孔径光阑"
+          category: "support"
+          closest_fallback: "pinhole"
+          reason: "Blocks non-collinear idler and residual pump spatially."
+    materials:
+      covered:
+        - "glass_fused_silica"
+        - "metal_gold"
+        - "metal_protected_silver"
+        - "metal_aluminum"
+        - "metal_anodized_black"
+      gaps:
+        - id: "crystal_bbo_lbo"
+          name_en: "Borate nonlinear crystal (BBO / LBO / YCOB)"
+          name_zh: "硼酸盐非线性晶体 (BBO/LBO/YCOB)"
+          optical_class: "nonlinear_crystal"
+          ior_or_note: "LBO (n ≈ 1.61) and YCOB (n ≈ 1.69) cascaded OPA crystals"
+        - id: "crystal_ktp_ppktp"
+          name_en: "KTP / PPKTP nonlinear crystal"
+          name_zh: "KTP / PPKTP 磷酸钛氧钾晶体"
+          optical_class: "nonlinear_crystal"
+          ior_or_note: "n ≈ 1.74–1.83, type-II 1064->532 nm SHG crystal"
+        - id: "crystal_tgg_yig"
+          name_en: "TGG / YIG magneto-optic Faraday crystal"
+          name_zh: "TGG / YIG 法拉第磁光晶体"
+          optical_class: "magneto_optic"
+          ior_or_note: "n ≈ 1.95 (TGG), core of free-space Faraday optical isolators"
+        - id: "coating_ito_dichroic"
+          name_en: "Dichroic / chirped multilayer dielectric coating"
+          name_zh: "二向色 / 啁啾多层介质镀膜"
+          optical_class: "thin_film_coating"
+          ior_or_note: "High-damage-threshold dichroic and chirped mirror coating"

@@ -5,7 +5,7 @@ tests/test_builders.py — A2 验收（必须在 Blender 内跑）
   blender -b --python-exit-code 1 -P tests/test_builders.py
 
 检查
-  1. BUILDERS 覆盖 27 个元件
+  1. BUILDERS 覆盖 32 个元件
   2. 逐个实例化：≥1 对象、≥1 材质、包围盒与 spec 派生 AABB 误差 ≤10%
   3. ports_world() 的方向与 spec 夹角 < 0.1°
   4. 未知 id 抛 KeyError 且消息含可用 id 列表
@@ -54,7 +54,7 @@ def bbox(objs):
 
 def main():
     print("[1] 注册表")
-    check(len(builders.BUILDERS) == 27, f"BUILDERS = {len(builders.BUILDERS)}")
+    check(len(builders.BUILDERS) == 32, f"BUILDERS = {len(builders.BUILDERS)}")
 
     print("[2] 逐个实例化（对象 / 材质 / 包围盒）")
     clear()

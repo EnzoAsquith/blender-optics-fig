@@ -1,0 +1,560 @@
+schema_version: "1.0.0"
+category: "microscopy_imaging"
+category_zh: "显微与微区成像"
+
+entries:
+  - source_id: "mic_01_confocal_spad"
+    title: "Confocal-based fluorescence fluctuation spectroscopy with a SPAD array detector"
+    title_zh: "激光扫描共聚焦荧光显微与 SPAD 阵列探测光路"
+    category: "microscopy_imaging"
+    subcategory: "confocal_laser_scanning"
+    source_mode: "topology"
+    provenance:
+      source_type: "oa_journal"
+      doi: "10.1038/s41377-021-00475-z"
+      arxiv_id: null
+      pmcid: "PMC7862647"
+      url: "https://doi.org/10.1038/s41377-021-00475-z"
+      journal_or_vendor: "Light: Science & Applications"
+      year: 2021
+      authors: "Eli Slenders, Marco Castello, Mauro Buttafava et al."
+      figure_ref: "Fig. 1 & Confocal ISM/FCS optical setup"
+      license: "CC-BY-4.0"
+      attribution_note: "Structured topology abstraction from OA Light: Science & Applications article (PMC7862647); no original figure image copied."
+    beams:
+      - id: "b_exc_488"
+        label: "488 nm Pulsed Excitation"
+        band: "VIS"
+        wavelength_nm: 488
+        color_hex: "#00B4FF"
+        false_color: false
+        profile: "focused_cone"
+        style_note: "Cyan-blue excitation cone matching NA = 1.4 oil-immersion objective."
+      - id: "b_em_525"
+        label: "525 nm Alexa-488 Fluorescence Emission"
+        band: "VIS"
+        wavelength_nm: 525
+        color_hex: "#19B34D"
+        false_color: false
+        profile: "focused_cone"
+        style_note: "Green fluorescence returning coaxially through galvo scanner and dichroic mirror to 5×5 SPAD array."
+    topology:
+      summary: "A 488 nm pulsed diode laser is spatially cleaned via a single-mode fiber and fiber collimator, reflected by a dichroic mirror onto an X-Y galvanometer scanner pair, relayed through a scan lens and tube lens to fill the back aperture of a high-NA oil-immersion objective focusing into the fluorescent specimen. Returning 525 nm fluorescence is descanned by the galvos, passes through the dichroic mirror and an emission bandpass filter, and is imaged onto a 5×5 SPAD array detector acting as an addressable virtual confocal pinhole."
+      nodes:
+        - id: "LASER_488"
+          component: "laser_source"
+          in_library: true
+          fallback_component: null
+          role: "488 nm pulsed diode laser"
+        - id: "SMF_CLEAN"
+          component: "single_mode_fiber_patch"
+          in_library: false
+          fallback_component: null
+          role: "Single-mode fiber spatial filter"
+        - id: "FC_EXC"
+          component: "fiber_collimator"
+          in_library: false
+          fallback_component: "lens_plano_convex"
+          role: "Excitation fiber collimator"
+        - id: "DM_495"
+          component: "dichroic_mirror"
+          in_library: true
+          fallback_component: null
+          role: "495 nm long-pass dichroic beam splitter"
+        - id: "GALVO_XY"
+          component: "galvo_scanner_pair"
+          in_library: false
+          fallback_component: "mirror_flat_45"
+          role: "X-Y galvanometer laser scanning mirrors"
+        - id: "L_SCAN"
+          component: "aspheric_achromatic_lens"
+          in_library: false
+          fallback_component: "lens_biconvex"
+          role: "Achromatic scan lens"
+        - id: "L_TUBE"
+          component: "aspheric_achromatic_lens"
+          in_library: false
+          fallback_component: "lens_biconvex"
+          role: "Infinity-corrected microscope tube lens"
+        - id: "OBJ_OIL"
+          component: "objective_lens"
+          in_library: true
+          fallback_component: null
+          role: "High-NA (1.4) oil-immersion objective"
+        - id: "SAMPLE"
+          component: "sample_stage"
+          in_library: true
+          fallback_component: null
+          role: "Fluorescent sample coverslip on piezo stage"
+        - id: "EM_FILT"
+          component: "optical_filter_bandpass_notch"
+          in_library: false
+          fallback_component: "thz_filter"
+          role: "525/50 nm fluorescence emission bandpass filter"
+        - id: "L_DET"
+          component: "aspheric_achromatic_lens"
+          in_library: false
+          fallback_component: "lens_biconvex"
+          role: "Magnifying relay lens onto SPAD array"
+        - id: "SPAD_5X5"
+          component: "single_photon_detector"
+          in_library: false
+          fallback_component: "detector_photodiode"
+          role: "5×5 SPAD single-photon detector array (virtual pinhole)"
+      branches:
+        - branch_id: "confocal_exc"
+          beam_id: "b_exc_488"
+          path: ["LASER_488", "SMF_CLEAN", "FC_EXC", "DM_495", "GALVO_XY", "L_SCAN", "L_TUBE", "OBJ_OIL", "SAMPLE"]
+          relation: "Excitation delivered via SMF, scanned by galvos, focused into sample."
+        - branch_id: "confocal_em"
+          beam_id: "b_em_525"
+          path: ["SAMPLE", "OBJ_OIL", "L_TUBE", "L_SCAN", "GALVO_XY", "DM_495", "EM_FILT", "L_DET", "SPAD_5X5"]
+          relation: "Fluorescence descanned back through galvos, transmitted via DM_495 & EM_FILT onto 5×5 SPAD array."
+    camera_composition:
+      preset: "B"
+      projection: "ORTHO"
+      azimuth_deg: 35.0
+      elevation_deg: 20.0
+      style_tier: "S2"
+      target_width_mm: 174
+      label_mode: "callout"
+      not_to_scale: false
+      notes: "Use vertical objective-sample axis (+Z) with horizontal scan/detection optical bench; clearly render the 5×5 active pixel grid on the SPAD array face."
+    components:
+      covered:
+        - "laser_source"
+        - "dichroic_mirror"
+        - "objective_lens"
+        - "sample_stage"
+      gaps:
+        - id: "single_mode_fiber_patch"
+          name_en: "Single-mode optical fiber patch"
+          name_zh: "单模光纤跳线"
+          category: "fiber_optics"
+          closest_fallback: null
+          reason: "Standard spatial-mode delivery in modern confocal microscopes."
+        - id: "fiber_collimator"
+          name_en: "Fiber collimator"
+          name_zh: "光纤准直器"
+          category: "fiber_optics"
+          closest_fallback: "lens_plano_convex"
+          reason: "Collimates fiber output to match galvo clear aperture."
+        - id: "galvo_scanner_pair"
+          name_en: "X-Y galvanometer mirror scanner pair"
+          name_zh: "双轴振镜扫描器 (Galvo X-Y)"
+          category: "scanner"
+          closest_fallback: "mirror_flat_45"
+          reason: "Orthogonal dual-mirror motor pair essential to every laser-scanning confocal / two-photon setup."
+        - id: "aspheric_achromatic_lens"
+          name_en: "Achromatic doublet scan / tube lens"
+          name_zh: "消色差扫描透镜 / 管镜"
+          category: "passive_refractive"
+          closest_fallback: "lens_biconvex"
+          reason: "Infinity-corrected microscopy relies on cemented achromatic scan and tube lenses."
+        - id: "optical_filter_bandpass_notch"
+          name_en: "Fluorescence emission bandpass filter"
+          name_zh: "荧光发射带通滤光片"
+          category: "passive_filter"
+          closest_fallback: "thz_filter"
+          reason: "Blocks residual excitation laser before single-photon detector."
+        - id: "single_photon_detector"
+          name_en: "SPAD array / single-photon detector"
+          name_zh: "单光子雪崩二极管阵列 (SPAD)"
+          category: "detector"
+          closest_fallback: "detector_photodiode"
+          reason: "5×5 pixelated active sensor face is the defining feature of ISM/confocal SPAD figures."
+    materials:
+      covered:
+        - "glass_NBK7"
+        - "glass_fused_silica"
+        - "metal_aluminum"
+        - "metal_anodized_black"
+      gaps:
+        - id: "oil_immersion_index"
+          name_en: "Microscope immersion oil (n = 1.518)"
+          name_zh: "高数值孔径显微浸润油"
+          optical_class: "immersion_medium"
+          ior_or_note: "n = 1.518 droplet bridging objective nose and coverslip"
+        - id: "coating_ito_dichroic"
+          name_en: "Fluorescence long-pass dichroic coating"
+          name_zh: "荧光二向色分束镀膜"
+          optical_class: "thin_film_coating"
+          ior_or_note: "Sharp cutoff between 488 nm excitation and 525 nm emission"
+        - id: "dielectric_ta2o5"
+          name_en: "Ta2O5 hard-coated fluorescence filter stack"
+          name_zh: "Ta2O5 硬膜荧光滤光片层"
+          optical_class: "high_index_dielectric"
+          ior_or_note: "n ≈ 2.10, alternating with SiO2 in sputtered bandpass filters"
+        - id: "dielectric_tio2"
+          name_en: "TiO2 high-index optical coating"
+          name_zh: "TiO2 高折射率光学介质膜"
+          optical_class: "high_index_dielectric"
+          ior_or_note: "n ≈ 2.40 @ 532 nm, visible dielectric mirror/filter coatings"
+
+  - source_id: "mic_02_inverted_spinning_disk"
+    title: "High-fidelity tissue super-resolution imaging achieved with confocal2 spinning-disk image scanning microscopy"
+    title_zh: "倒置转盘共聚焦超分辨荧光显微光路 (C2SD-ISM)"
+    category: "microscopy_imaging"
+    subcategory: "inverted_fluorescence_spinning_disk"
+    source_mode: "topology"
+    provenance:
+      source_type: "oa_journal"
+      doi: "10.1038/s41377-025-01930-x"
+      arxiv_id: null
+      pmcid: "PMC12319088"
+      url: "https://doi.org/10.1038/s41377-025-01930-x"
+      journal_or_vendor: "Light: Science & Applications"
+      year: 2025
+      authors: "Qianxi Liang, Wei Ren, Boya Jin et al."
+      figure_ref: "Fig. 1a"
+      license: "CC-BY-4.0"
+      attribution_note: "Structured topology abstraction directly from PMC12319088 Fig. 1a caption (MMF, CL, DMD, RL1-RL3, DM, SD, TL, OB, sCMOS); no original figure image copied."
+    beams:
+      - id: "b_exc_561"
+        label: "488 / 561 nm Multi-Line Structured Excitation"
+        band: "VIS"
+        wavelength_nm: 561
+        color_hex: "#A8E000"
+        false_color: false
+        profile: "focused_cone"
+        style_note: "Multi-foci patterned excitation beamlets formed by DMD and spinning-disk microlenses."
+      - id: "b_em_610"
+        label: "610 nm Red-Shifted Tissue Fluorescence"
+        band: "VIS"
+        wavelength_nm: 610
+        color_hex: "#FF5500"
+        false_color: false
+        profile: "focused_cone"
+        style_note: "Emission passes spinning-disk pinholes and dichroic mirror to sCMOS camera."
+    topology:
+      summary: "Multi-wavelength laser illumination emerges from a multimode fiber (MMF), is collimated (CL), and strikes a digital micromirror device (DMD) generating patterned illumination. Relay lenses RL1–RL2 project the beam through a dichroic mirror (DM) onto a Yokogawa-style spinning disk (SD) containing matched microlens and pinhole arrays. The tube lens (TL) and inverted objective lens (OB, pointing +Z upward from below the sample stage) focus multifocal spots into tissue. Fluorescence returns downward through OB, TL, and SD pinholes, reflects/transmits at DM through an emission filter and relay lens RL3 onto an sCMOS camera."
+      nodes:
+        - id: "LASER_ML"
+          component: "laser_source"
+          in_library: true
+          fallback_component: null
+          role: "Multi-line CW fluorescence laser combiner (488/561/640 nm)"
+        - id: "MMF_ILL"
+          component: "single_mode_fiber_patch"
+          in_library: false
+          fallback_component: null
+          role: "Multimode fiber homogenizer"
+        - id: "CL"
+          component: "fiber_collimator"
+          in_library: false
+          fallback_component: "lens_plano_convex"
+          role: "Collimating lens (CL)"
+        - id: "DMD"
+          component: "slm_dmd_modulator"
+          in_library: false
+          fallback_component: "mirror_flat_45"
+          role: "Digital micromirror device (DMD) structured patterner"
+        - id: "RL1_2"
+          component: "aspheric_achromatic_lens"
+          in_library: false
+          fallback_component: "lens_biconvex"
+          role: "4f relay lenses RL1 & RL2"
+        - id: "DM_SD"
+          component: "dichroic_mirror"
+          in_library: true
+          fallback_component: null
+          role: "Multi-band dichroic mirror (DM)"
+        - id: "SD_DISK"
+          component: "spinning_disk_microlens"
+          in_library: false
+          fallback_component: "pinhole"
+          role: "Dual-layer microlens / pinhole spinning disk (SD)"
+        - id: "TL"
+          component: "aspheric_achromatic_lens"
+          in_library: false
+          fallback_component: "lens_biconvex"
+          role: "Inverted microscope tube lens (TL)"
+        - id: "M_INV"
+          component: "mirror_flat_45"
+          in_library: true
+          fallback_component: null
+          role: "45° upward fold mirror under inverted turret"
+        - id: "OB_INV"
+          component: "objective_lens"
+          in_library: true
+          fallback_component: null
+          role: "Inverted oil-immersion objective (pointing +Z)"
+        - id: "STAGE_TISSUE"
+          component: "sample_stage"
+          in_library: true
+          fallback_component: null
+          role: "Inverted sample stage holding tissue slide"
+        - id: "EM_FILT_SD"
+          component: "optical_filter_bandpass_notch"
+          in_library: false
+          fallback_component: "thz_filter"
+          role: "Emission bandpass filter"
+        - id: "RL3"
+          component: "aspheric_achromatic_lens"
+          in_library: false
+          fallback_component: "lens_biconvex"
+          role: "Camera relay lens RL3"
+        - id: "SCMOS"
+          component: "camera_ccd"
+          in_library: true
+          fallback_component: null
+          role: "sCMOS imaging camera"
+      branches:
+        - branch_id: "inverted_exc"
+          beam_id: "b_exc_561"
+          path: ["LASER_ML", "MMF_ILL", "CL", "DMD", "RL1_2", "SD_DISK", "DM_SD", "TL", "M_INV", "OB_INV", "STAGE_TISSUE"]
+          relation: "DMD + spinning-disk multifocal excitation routed upward through inverted objective."
+        - branch_id: "inverted_em"
+          beam_id: "b_em_610"
+          path: ["STAGE_TISSUE", "OB_INV", "M_INV", "TL", "DM_SD", "SD_DISK", "EM_FILT_SD", "RL3", "SCMOS"]
+          relation: "Fluorescence returns through spinning-disk pinholes and relays to sCMOS."
+    camera_composition:
+      preset: "B"
+      projection: "ORTHO"
+      azimuth_deg: -35.0
+      elevation_deg: 22.0
+      style_tier: "S2"
+      target_width_mm: 174
+      label_mode: "callout"
+      not_to_scale: false
+      notes: "Invert objective orientation (+Z upward toward bottom of translucent glass slide) to clearly distinguish inverted fluorescence microscopy from upright reflection setups."
+    components:
+      covered:
+        - "laser_source"
+        - "dichroic_mirror"
+        - "mirror_flat_45"
+        - "objective_lens"
+        - "sample_stage"
+        - "camera_ccd"
+      gaps:
+        - id: "single_mode_fiber_patch"
+          name_en: "Multimode / single-mode fiber patch"
+          name_zh: "多模 / 单模光纤跳线"
+          category: "fiber_optics"
+          closest_fallback: null
+          reason: "Delivers homogenized laser illumination into microscope chassis."
+        - id: "fiber_collimator"
+          name_en: "Fiber collimator"
+          name_zh: "光纤准直器"
+          category: "fiber_optics"
+          closest_fallback: "lens_plano_convex"
+          reason: "Collimates MMF output onto DMD."
+        - id: "slm_dmd_modulator"
+          name_en: "Digital micromirror device (DMD / SLM)"
+          name_zh: "数字微镜阵列 / 空间光调制器 (DMD/SLM)"
+          category: "modulator"
+          closest_fallback: "mirror_flat_45"
+          reason: "Structured-illumination patterning device."
+        - id: "spinning_disk_microlens"
+          name_en: "Spinning-disk microlens & pinhole rotor"
+          name_zh: "共聚焦转盘（微透镜与针孔阵列盘）"
+          category: "imaging"
+          closest_fallback: "pinhole"
+          reason: "Rotating multi-pinhole Nipkow disk cannot be represented by a single pinhole."
+        - id: "aspheric_achromatic_lens"
+          name_en: "Achromatic doublet relay / tube lens"
+          name_zh: "消色差中继透镜 / 管镜"
+          category: "passive_refractive"
+          closest_fallback: "lens_biconvex"
+          reason: "RL1–RL3 and TL require cemented achromatic doublets."
+        - id: "optical_filter_bandpass_notch"
+          name_en: "Emission bandpass filter"
+          name_zh: "荧光发射带通滤光片"
+          category: "passive_filter"
+          closest_fallback: "thz_filter"
+          reason: "Essential spectral blocker before sCMOS."
+    materials:
+      covered:
+        - "glass_NBK7"
+        - "glass_fused_silica"
+        - "metal_aluminum"
+        - "metal_anodized_black"
+      gaps:
+        - id: "oil_immersion_index"
+          name_en: "Microscope immersion oil (n = 1.518)"
+          name_zh: "显微浸润油"
+          optical_class: "immersion_medium"
+          ior_or_note: "Index-matching medium between inverted objective and coverslip"
+        - id: "coating_ito_dichroic"
+          name_en: "Multi-band fluorescence dichroic coating"
+          name_zh: "多波段荧光二向色镀膜"
+          optical_class: "thin_film_coating"
+          ior_or_note: "Multi-notch excitation/emission separation"
+        - id: "dielectric_ta2o5"
+          name_en: "Ta2O5 interference filter dielectric"
+          name_zh: "Ta2O5 介质滤光膜层"
+          optical_class: "high_index_dielectric"
+          ior_or_note: "Hard-coated emission bandpass stack"
+        - id: "dielectric_tio2"
+          name_en: "TiO2 dielectric coating"
+          name_zh: "TiO2 介质光学膜"
+          optical_class: "high_index_dielectric"
+          ior_or_note: "High-index visible dielectric mirror/filter layer"
+
+  - source_id: "mic_03_bfp_kspace_fourier"
+    title: "Imaging Mueller matrix ellipsometry with sub-micron resolution based on back focal plane scanning"
+    title_zh: "角分辨 k-space 后焦面 (BFP) 傅里叶显微与偏振成像光路"
+    category: "microscopy_imaging"
+    subcategory: "k_space_bfp_fourier_microscopy"
+    source_mode: "topology"
+    provenance:
+      source_type: "oa_journal"
+      doi: "10.1364/OE.439941"
+      arxiv_id: null
+      pmcid: null
+      url: "https://doi.org/10.1364/OE.439941"
+      journal_or_vendor: "Optics Express"
+      year: 2021
+      authors: "Chao Chen, Xiuguo Chen, Cai Wang et al."
+      figure_ref: "BFP scanning / Fourier microscopy setup (Vol. 29, Issue 20, pp. 32712–32726)"
+      license: "Optica Open Access Publishing Agreement v1 (VOR-OA)"
+      attribution_note: "Structured topology abstraction from Optica OA article on BFP angle-resolved ellipsometric microscopy (410–700 nm, 0°–65° incidence); no figure image copied."
+    beams:
+      - id: "b_vis_ill"
+        label: "410–700 nm Tunable Visible Illumination (630 nm ref)"
+        band: "VIS"
+        wavelength_nm: 630
+        color_hex: "#FF0000"
+        false_color: false
+        profile: "focused_cone"
+        style_note: "Off-axis pencil ray through BFP maps lateral BFP coordinate (k_x, k_y) to incidence angle θ (0°–65°) at sample."
+      - id: "b_vis_bfp"
+        label: "Angle-Resolved Reflected k-Space Signal"
+        band: "VIS"
+        wavelength_nm: 630
+        color_hex: "#FF5E3A"
+        false_color: false
+        profile: "focused_cone"
+        style_note: "Conjugate Fourier plane relayed via Bertrand/4f lens onto polarization state analyzer and CMOS camera."
+    topology:
+      summary: "Tunable visible light (410–700 nm) passes through a spectral filter, polarization state generator (linear polarizer + rotating quarter-wave plate), and a scanning pinhole/iris conjugated to the back focal plane (BFP) of a high-NA objective (NA = 0.9). A 50:50 non-polarizing beamsplitter directs illumination into the objective so lateral displacement across the BFP selects incidence angle θ ∈ [0°, 65°] on the nanostructured sample. Reflected light returns through the objective, passes through the beamsplitter, a 4f / Bertrand relay lens pair projecting the conjugate Fourier k-space plane, and a polarization state analyzer (rotating QWP + polarizer) onto a CMOS imaging camera."
+      nodes:
+        - id: "SRC_VIS"
+          component: "laser_source"
+          in_library: true
+          fallback_component: null
+          role: "Broadband / tunable visible source (410–700 nm)"
+        - id: "BPF_WL"
+          component: "optical_filter_bandpass_notch"
+          in_library: false
+          fallback_component: "thz_filter"
+          role: "Narrowband wavelength-selection filter"
+        - id: "PSG_POL"
+          component: "polarizer"
+          in_library: true
+          fallback_component: null
+          role: "Polarization State Generator (PSG) linear polarizer"
+        - id: "PSG_QWP"
+          component: "waveplate_quarter"
+          in_library: true
+          fallback_component: null
+          role: "PSG rotating compensator (λ/4)"
+        - id: "IRIS_BFP"
+          component: "iris_aperture"
+          in_library: false
+          fallback_component: "pinhole"
+          role: "Scanning BFP illumination aperture selecting (k_x, k_y)"
+        - id: "L_ILL"
+          component: "aspheric_achromatic_lens"
+          in_library: false
+          fallback_component: "lens_biconvex"
+          role: "Conjugate BFP relay lens"
+        - id: "BS_NP"
+          component: "bs_cube"
+          in_library: true
+          fallback_component: null
+          role: "Non-polarizing 50:50 cube beamsplitter"
+        - id: "OBJ_HINA"
+          component: "objective_lens"
+          in_library: true
+          fallback_component: null
+          role: "High-NA (0.90) dry objective (θ up to 65°)"
+        - id: "SAMPLE"
+          component: "sample_stage"
+          in_library: true
+          fallback_component: null
+          role: "Micro/nanostructured sample"
+        - id: "L_TUBE_BFP"
+          component: "aspheric_achromatic_lens"
+          in_library: false
+          fallback_component: "lens_biconvex"
+          role: "Tube lens forming intermediate image plane"
+        - id: "L_BERTRAND"
+          component: "aspheric_achromatic_lens"
+          in_library: false
+          fallback_component: "lens_biconvex"
+          role: "Bertrand / k-space Fourier imaging lens"
+        - id: "PSA_QWP"
+          component: "waveplate_quarter"
+          in_library: true
+          fallback_component: null
+          role: "Polarization State Analyzer (PSA) rotating λ/4"
+        - id: "PSA_POL"
+          component: "polarizer"
+          in_library: true
+          fallback_component: null
+          role: "PSA analyzing linear polarizer"
+        - id: "CMOS_K"
+          component: "camera_ccd"
+          in_library: true
+          fallback_component: null
+          role: "CMOS camera capturing real-space / k-space BFP image"
+      branches:
+        - branch_id: "bfp_illumination"
+          beam_id: "b_vis_ill"
+          path: ["SRC_VIS", "BPF_WL", "PSG_POL", "PSG_QWP", "IRIS_BFP", "L_ILL", "BS_NP", "OBJ_HINA", "SAMPLE"]
+          relation: "Polarization-controlled BFP-scanning illumination hits sample at oblique angle θ."
+        - branch_id: "bfp_kspace_detection"
+          beam_id: "b_vis_bfp"
+          path: ["SAMPLE", "OBJ_HINA", "BS_NP", "L_TUBE_BFP", "L_BERTRAND", "PSA_QWP", "PSA_POL", "CMOS_K"]
+          relation: "Reflected light passes tube + Bertrand Fourier relay and PSA onto CMOS sensor."
+    camera_composition:
+      preset: "A"
+      projection: "ORTHO"
+      azimuth_deg: 0.0
+      elevation_deg: 5.0
+      style_tier: "S1"
+      target_width_mm: 174
+      label_mode: "callout"
+      not_to_scale: false
+      notes: "Orthographic side/front elevation cleanly exposes conjugate image planes vs. Fourier (BFP) planes with vertical dashed reference lines."
+    components:
+      covered:
+        - "laser_source"
+        - "polarizer"
+        - "waveplate_quarter"
+        - "bs_cube"
+        - "objective_lens"
+        - "sample_stage"
+        - "camera_ccd"
+      gaps:
+        - id: "optical_filter_bandpass_notch"
+          name_en: "Wavelength selection bandpass filter"
+          name_zh: "窄带波长选择滤光片"
+          category: "passive_filter"
+          closest_fallback: "thz_filter"
+          reason: "Selects discrete measurement wavelengths across 410–700 nm."
+        - id: "iris_aperture"
+          name_en: "Adjustable BFP field / pupil iris"
+          name_zh: "后焦面可调孔径光阑"
+          category: "support"
+          closest_fallback: "pinhole"
+          reason: "Controls angular resolution Δθ in k-space."
+        - id: "aspheric_achromatic_lens"
+          name_en: "Achromatic doublet relay / Bertrand lens"
+          name_zh: "消色差中继 / 伯特兰 (Bertrand) 透镜"
+          category: "passive_refractive"
+          closest_fallback: "lens_biconvex"
+          reason: "Broadband 410–700 nm Fourier relay must minimize chromatic aberration."
+    materials:
+      covered:
+        - "glass_NBK7"
+        - "glass_fused_silica"
+        - "metal_aluminum"
+        - "metal_anodized_black"
+      gaps:
+        - id: "crystal_calcite_yvo4"
+          name_en: "Glan-Taylor calcite polarizer crystal"
+          name_zh: "方解石高消光比偏振棱镜晶体"
+          optical_class: "birefringent_crystal"
+          ior_or_note: "High extinction ratio (>10^5) required for Mueller matrix ellipsometry"

@@ -104,9 +104,13 @@ def _work_dir(spec: dict, base_dir: str, out_override: str | None) -> str:
         raw = os.path.expandvars(os.path.expanduser(spec["output"]["dir"]))
         if os.path.isabs(raw):
             d = os.path.normpath(raw)
-        else:
-            anchor = REPO_ROOT if is_within(base_dir, REPO_ROOT) else base_dir
+        elif is_within(base_dir, REPO_ROOT):
+            # 外部目录试跑 Skill 内置示例且未传 --output-dir 时，落盘到调用方 CWD 而非污染 <SKILL_DIR>/out/
+            cwd = os.getcwd()
+            anchor = REPO_ROOT if is_within(cwd, REPO_ROOT) else cwd
             d = os.path.normpath(os.path.join(anchor, raw))
+        else:
+            d = os.path.normpath(os.path.join(base_dir, raw))
     os.makedirs(d, exist_ok=True)
     return d
 

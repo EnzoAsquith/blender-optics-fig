@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://example.local/optics/components.schema.json",
+  "$id": "https://raw.githubusercontent.com/EnzoAsquith/blender-optics-fig/main/references/schemas/components.schema.json",
   "title": "Optical component spec",
   "type": "object",
   "required": ["meta", "components"],

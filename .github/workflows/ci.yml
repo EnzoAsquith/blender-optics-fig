@@ -8,22 +8,32 @@ on:
 
 jobs:
   python-tests:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.12", "3.13"]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
-      - name: Install dependencies
+          python-version: ${{ matrix.python-version }}
+      - name: Install dependencies (editable + pytest)
         run: |
           python -m pip install --upgrade pip
-          pip install -e .
-      - name: Validate schemas and style guide claims
+          pip install -e ".[dev]"
+      - name: Validate schemas, assets, and SKILL.md sync
         run: |
           python -m optics_kb.core.validate
           python -m optics_kb.pipeline.check_claims
+          python scripts/validate_assets.py --blender auto
+          python scripts/sync_skill_index.py --check
       - name: Run pure-Python test suite
         run: |
+          python corpus/verify_structured_corpus.py --offline
+          pytest tests/test_materials.py tests/test_wave1_components.py tests/test_asset_pipeline.py -v
+          python eval/run_all.py --assets-only
           python tests/test_optics_math.py
           python tests/test_layout.py
           python tests/test_annotate.py

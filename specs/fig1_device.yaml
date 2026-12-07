@@ -9,6 +9,28 @@ source:
   exploded: 0.03
   to_scale: false
   footprint: [8.0, 8.0]
+  layers:
+    - material: glass_fused_silica
+      label: "Fused silica substrate"
+      role: "substrate"
+      real_thickness_nm: 500000
+      display_thickness: 2.4
+    - material: metal_gold
+      label: "Au back mirror"
+      role: "back mirror"
+      real_thickness_nm: 30
+      display_thickness: 0.35
+    - material: film_poly_linbo3
+      label: "LiNbO3 active film"
+      role: "active chi2 film"
+      real_thickness_nm: 60
+      display_thickness: 0.55
+    - name: "SiO2/Ta2O5 1D PhC"
+      role: "front Bragg mirror"
+      repeat: 10
+      sublayers:
+        - { material: dielectric_ta2o5, label: "Ta2O5", real_thickness_nm: 95, display_thickness: 0.11 }
+        - { material: glass_SiO2, label: "SiO2", real_thickness_nm: 135, display_thickness: 0.11 }
 
 scene:
   engine: CYCLES

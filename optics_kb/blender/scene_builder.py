@@ -313,6 +313,7 @@ def build_scene_from_layout(
 
     node_pos: dict[str, list[float]] = {}
     node_zbot: dict[str, float] = {}
+    no_post_nodes: set[str] = set()
     content_objs = []
     xs, ys, zs = [], [], []
 
@@ -320,13 +321,25 @@ def build_scene_from_layout(
     for n in layout.get("nodes", []):
         if not n.get("placed"):
             continue
-        objs = builders.build(n["component"], anchor=(0, 0, 0), lod=lod)
-        R = Matrix([row + [0.0] for row in n["rotation_matrix"]] + [[0.0, 0.0, 0.0, 1.0]])
-        T = Matrix.Translation(Vector(n["position"]))
-        M = T @ R
-        for ob in objs:
-            ob.matrix_world = M @ ob.matrix_world
-            content_objs.append(ob)
+        route = n.get("fiber_route")
+        if n["component"] == "single_mode_fiber_patch" and route and route.get("curved"):
+            fparams = {
+                "mode": "patch",
+                "segments": route.get("segments"),
+                "control_points": route.get("control_points"),
+            }
+            objs = builders.build(n["component"], params=fparams, anchor=(0, 0, 0), lod=lod)
+            content_objs.extend(objs)
+            no_post_nodes.add(n["id"])
+        else:
+            bparams = {"mode": n["fiber_mode"]} if n.get("fiber_mode") else None
+            objs = builders.build(n["component"], params=bparams, anchor=(0, 0, 0), lod=lod)
+            R = Matrix([row + [0.0] for row in n["rotation_matrix"]] + [[0.0, 0.0, 0.0, 1.0]])
+            T = Matrix.Translation(Vector(n["position"]))
+            M = T @ R
+            for ob in objs:
+                ob.matrix_world = M @ ob.matrix_world
+                content_objs.append(ob)
         node_pos[n["id"]] = list(n["position"])
         aabb = n.get("aabb")
         if aabb and len(aabb) == 2:
@@ -379,6 +392,8 @@ def build_scene_from_layout(
             return False
 
         for nid, p3 in node_pos.items():
+            if nid in no_post_nodes:
+                continue
             z_top = node_zbot.get(nid, p3[2] - 8.0) + 1.5
             h_post = z_top - z_table
             if h_post <= 4.0:
@@ -426,6 +441,8 @@ def build_scene_from_layout(
     mat_cache: dict = {}
     n_beams_built = 0
     for b in layout.get("beams", []):
+        if b.get("kind") == "fiber_coupling":
+            continue
         p0 = Vector(b["from_pos"])
         p1 = Vector(b["to_pos"])
         v = p1 - p0
