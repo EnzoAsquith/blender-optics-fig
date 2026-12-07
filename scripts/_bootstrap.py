@@ -17,4 +17,7 @@ def bootstrap() -> Path:
     parts = cur.split(os.pathsep) if cur else []
     if root_str not in parts:
         os.environ["PYTHONPATH"] = root_str + (os.pathsep + cur if cur else "")
+    from optics_kb.core.utils import configure_utf8_stdio  # noqa: PLC0415
+
+    configure_utf8_stdio()
     return SKILL_ROOT

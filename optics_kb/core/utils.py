@@ -47,6 +47,28 @@ WAVELENGTH_PALETTE: list[tuple[int, str]] = [
 ]
 
 
+def configure_utf8_stdio() -> None:
+    """Safely force UTF-8 encoding with replacement fallback on stdout/stderr.
+
+    Prevents ``UnicodeEncodeError`` on English/Western Windows consoles whose
+    default code page is ``cp1252`` when printing bilingual/scientific glyphs
+    (Chinese text, ``→``, ``≤``, ``°``, ``Δ``, ``µ``, etc.). Safe under pytest
+    capture, non-TTY pipes, and stream wrappers without ``reconfigure()``.
+    """
+    for stream in (sys.stdout, sys.stderr):
+        if stream is None:
+            continue
+        reconfigure = getattr(stream, "reconfigure", None)
+        if not callable(reconfigure):
+            continue
+        try:
+            enc = (getattr(stream, "encoding", None) or "").lower()
+            if enc.replace("-", "") != "utf8" or getattr(stream, "errors", None) != "replace":
+                reconfigure(encoding="utf-8", errors="replace")
+        except Exception:  # noqa: BLE001
+            pass
+
+
 def find_blender() -> str | None:
     """探测本机 Blender 可执行文件路径；未安装时返回 None（绝不返回不存在的假路径）。"""
     env = os.environ.get("BLENDER_EXE")

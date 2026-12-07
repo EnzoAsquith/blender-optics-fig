@@ -283,6 +283,64 @@ def test_figure_external_cwd_output_isolation():
             os.chdir(orig_cwd)
 
 
+def test_cp1252_console_selftest_no_unicode_encode_error():
+    """8. 模拟英文 Windows cp1252 控制台（无 PYTHONUTF8）：physics/visual 自检零 UnicodeEncodeError。"""
+    env = os.environ.copy()
+    env["PYTHONIOENCODING"] = "cp1252"
+    env["PYTHONUTF8"] = "0"
+    for mod in ("optics_kb.checks.physics", "optics_kb.checks.visual"):
+        proc = subprocess.run(
+            [sys.executable, "-m", mod, "--selftest"],
+            cwd=str(ROOT),
+            env=env,
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            timeout=60,
+            check=False,
+        )
+        stderr_txt = (proc.stderr or b"").decode("utf-8", errors="replace")
+        stdout_txt = (proc.stdout or b"").decode("utf-8", errors="replace")
+        assert proc.returncode == 0, f"{mod} --selftest failed under cp1252:\n{stdout_txt}\n{stderr_txt}"
+        assert "UnicodeEncodeError" not in stderr_txt, f"UnicodeEncodeError under cp1252 in {mod}:\n{stderr_txt}"
+
+
+def test_visual_pdf_inspection_dejavu_sans_and_hollow_block_invariance():
+    """9. 强制 DejaVu Sans（模拟 Ubuntu Linux）：THz-TDS 通过、中空对角编号与多行标签零误报、真实压字仍报警。"""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from optics_kb.checks import visual
+
+    orig_sans = list(matplotlib.rcParams["font.sans-serif"])
+    try:
+        matplotlib.rcParams["font.sans-serif"] = ["DejaVu Sans"]
+        matplotlib.rcParams["pdf.fonttype"] = 42
+
+        assert visual.selftest() == 0, "visual.selftest() failed under forced DejaVu Sans"
+
+        with tempfile.TemporaryDirectory() as td:
+            # 1) 模拟 PyMuPDF 2.x 易聚合成中空块的对角分散编号 + 中心独立编号
+            diag_pdf = Path(td) / "diag_callouts.pdf"
+            fig = plt.figure(figsize=(100 / 25.4, 60 / 25.4), dpi=150)
+            for txt, x, y in [("6", 0.30, 0.40), ("7", 0.48, 0.50), ("8", 0.56, 0.56), ("9", 0.64, 0.62), ("3", 0.38, 0.42)]:
+                fig.text(x, y, txt, fontsize=6.2)
+            fig.text(0.10, 0.80, "Ti:sapphire laser\n800 nm / 40 fs", fontsize=6.5, linespacing=1.0)
+            fig.savefig(str(diag_pdf))
+            plt.close(fig)
+            res_diag = visual._inspect_pdf(str(diag_pdf))
+            assert res_diag["available"] and res_diag["max_iou"] == 0.0, (
+                f"unexpected false-positive overlap on scattered callouts / multiline label: {res_diag}"
+            )
+
+            # 2) 真实压字重叠必须仍能被检出（不放宽 max_label_iou = 0.01）
+            ov_pdf = Path(td) / "real_overlap.pdf"
+            visual._make_pdf_sample(str(ov_pdf), overlap=True, font_pt=7.0)
+            res_ov = visual._inspect_pdf(str(ov_pdf))
+            assert res_ov["max_iou"] > 0.01, f"real overlap missed under DejaVu Sans: {res_ov}"
+    finally:
+        matplotlib.rcParams["font.sans-serif"] = orig_sans
+
+
 def main() -> int:
     tests = [
         test_validate_assets_full_repo_pass,
@@ -292,6 +350,8 @@ def main() -> int:
         test_build_all_isolated_thumbnails_with_ports_and_bbox,
         test_missing_blender_graceful_fallback_and_require_error,
         test_figure_external_cwd_output_isolation,
+        test_cp1252_console_selftest_no_unicode_encode_error,
+        test_visual_pdf_inspection_dejavu_sans_and_hollow_block_invariance,
     ]
     for fn in tests:
         fn()

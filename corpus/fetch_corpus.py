@@ -28,6 +28,12 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+_ROOT = os.path.dirname(HERE)
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from optics_kb.core.utils import configure_utf8_stdio  # noqa: E402
+
+configure_utf8_stdio()
 IMG_DIR = os.path.join(HERE, "img")
 CSV_PATH = os.path.join(HERE, "corpus.csv")
 README_PATH = os.path.join(HERE, "README.md")

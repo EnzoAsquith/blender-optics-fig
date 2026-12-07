@@ -223,33 +223,39 @@ def _dominant_color_delta_e(
 # ============================================================ 标签 & PDF 检查
 def _inspect_pdf(pdf_path: str) -> dict:
     """
-    用 PyMuPDF 提取文本块（block）级重叠与最小字号（M5 根治版）：
-    同一多行标签（如 ax.text("line1\\nline2")）天然属于同一 block，不再需要行距阈值补丁；
-    检测：(1) 任意两个独立 block 之间的 IoU；(2) 同一 block 内处于同一基线（水平压字）的跨 span 重叠。
+    用 PyMuPDF 提取行/跨度（line/span）级真实文本重叠与最小字号：
+    避免直接使用 MuPDF 启发式聚合后的 block 外包矩形 `blk["bbox"]`——在 PyMuPDF 2.x 中，
+    对角分散的独立编号标注（如 callout 6/7/8/9）会被合并成一个中空的超大 block 矩形，
+    导致位于其空白内部的其他编号（如 3）产生跨版本误报。
+    检测：
+      (1) 同行内不同 span 之间的水平压字 IoU；
+      (2) 同 block 内不同行在垂直中心距 < 0.70 * min(h1, h2) 时的真实重叠（排除正常多行标签行距）；
+      (3) 不同 block 之间任意两行真实文本包围盒 `ln["bbox"]` 的 IoU。
     """
     if pymupdf is None:
         return {"available": False, "min_font_pt": None, "max_iou": 0.0, "n_spans": 0, "overlaps": []}
     doc = pymupdf.open(pdf_path)
-    pg = doc[0]
-    d = pg.get_text("dict")
+    try:
+        pg = doc[0]
+        d = pg.get_text("dict")
+    finally:
+        doc.close()
     min_pt = None
     n_spans = 0
     n_lines = 0
-    block_boxes: list[tuple[tuple[float, float, float, float], str]] = []
+    block_lines: list[list[tuple[tuple[float, float, float, float], str]]] = []
     overlaps: list[dict] = []
     max_iou = 0.0
 
     for blk in d.get("blocks", []):
         if blk.get("type") != 0:
             continue
-        blk_txts = []
-        same_blk_lines = []
+        same_blk_lines: list[tuple[tuple[float, float, float, float], str]] = []
         for ln in blk.get("lines", []):
             txt = "".join(s.get("text", "") for s in ln.get("spans", [])).strip()
             if not txt:
                 continue
             n_lines += 1
-            blk_txts.append(txt)
             same_blk_lines.append((tuple(float(v) for v in ln["bbox"]), txt))
             span_sizes = [float(s["size"]) for s in ln.get("spans", []) if s.get("text", "").strip()]
             if span_sizes:
@@ -270,7 +276,7 @@ def _inspect_pdf(pdf_path: str) -> dict:
                         max_iou = ov
                     if ov > 0.0:
                         overlaps.append({"a": spans[si]["text"][:24], "b": spans[sj]["text"][:24], "iou": round(ov, 4)})
-        # 同 block 内若两行基线几乎重合（例如 PyMuPDF 将两个水平压字的标签合并进了同一个 block）
+        # 同 block 内若两行垂直中心距 < 0.70 * min(h1, h2)，必然不是正常多行排版的行距而是真实压字
         for li in range(len(same_blk_lines)):
             b1, t1 = same_blk_lines[li]
             h1 = max(b1[3] - b1[1], 1e-6)
@@ -279,26 +285,25 @@ def _inspect_pdf(pdf_path: str) -> dict:
                 b2, t2 = same_blk_lines[lj]
                 h2 = max(b2[3] - b2[1], 1e-6)
                 cy2 = 0.5 * (b2[1] + b2[3])
-                if abs(cy1 - cy2) < 0.4 * min(h1, h2):
+                if abs(cy1 - cy2) < 0.70 * min(h1, h2):
                     ov = _iou(b1, b2)
                     if ov > max_iou:
                         max_iou = ov
                     if ov > 0.0:
                         overlaps.append({"a": t1[:24], "b": t2[:24], "iou": round(ov, 4)})
-        if blk_txts:
-            block_boxes.append((tuple(float(v) for v in blk["bbox"]), " ".join(blk_txts)))
-    doc.close()
+        if same_blk_lines:
+            block_lines.append(same_blk_lines)
 
-    # 跨独立文本块 IoU 检测
-    for i in range(len(block_boxes)):
-        b1, t1 = block_boxes[i]
-        for j in range(i + 1, len(block_boxes)):
-            b2, t2 = block_boxes[j]
-            ov = _iou(b1, b2)
-            if ov > max_iou:
-                max_iou = ov
-            if ov > 0.0:
-                overlaps.append({"a": t1[:24], "b": t2[:24], "iou": round(ov, 4)})
+    # 跨独立文本块按真实行包围盒逐对检测 IoU（杜绝中空聚合 block 误报）
+    for bi in range(len(block_lines)):
+        for bj in range(bi + 1, len(block_lines)):
+            for b1, t1 in block_lines[bi]:
+                for b2, t2 in block_lines[bj]:
+                    ov = _iou(b1, b2)
+                    if ov > max_iou:
+                        max_iou = ov
+                    if ov > 0.0:
+                        overlaps.append({"a": t1[:24], "b": t2[:24], "iou": round(ov, 4)})
 
     return {
         "available": True,

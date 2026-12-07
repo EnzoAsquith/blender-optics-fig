@@ -17,6 +17,11 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
+from optics_kb.core.utils import configure_utf8_stdio  # noqa: E402
+
+configure_utf8_stdio()
 
 fails = []
 
